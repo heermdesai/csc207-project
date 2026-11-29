@@ -4,6 +4,7 @@ import entity.Expense;
 import entity.Group;
 import use_case.add_expense.AddExpenseDataAccessInterface;
 import use_case.delete_expense.DeleteExpenseDataAccessInterface;
+import use_case.edit_expense.EditExpenseDataAccessInterface;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -15,7 +16,7 @@ import java.util.Map;
  * Temporary until the team's file storage for groups exists.
  */
 public class InMemoryExpenseDataAccessObject implements AddExpenseDataAccessInterface,
-        DeleteExpenseDataAccessInterface {
+        DeleteExpenseDataAccessInterface, EditExpenseDataAccessInterface {
     private final Map<String, Group> groups = new HashMap<>();
     private final List<Expense> expenses = new ArrayList<>();
 
@@ -61,6 +62,7 @@ public class InMemoryExpenseDataAccessObject implements AddExpenseDataAccessInte
     }
 
     /** Swaps the old expense for the edited one (same id, same position in the list). */
+    @Override
     public void replaceExpense(Expense newExpense) {
         for (int i = 0; i < expenses.size(); i++) {
             if (expenses.get(i).getId().equals(newExpense.getId())) {
