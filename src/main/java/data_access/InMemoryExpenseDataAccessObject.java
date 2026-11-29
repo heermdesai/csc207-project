@@ -3,6 +3,7 @@ package data_access;
 import entity.Expense;
 import entity.Group;
 import use_case.add_expense.AddExpenseDataAccessInterface;
+import use_case.delete_expense.DeleteExpenseDataAccessInterface;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,7 +14,8 @@ import java.util.Map;
  * Keeps groups and expenses in memory (lost when the app closes).
  * Temporary until the team's file storage for groups exists.
  */
-public class InMemoryExpenseDataAccessObject implements AddExpenseDataAccessInterface {
+public class InMemoryExpenseDataAccessObject implements AddExpenseDataAccessInterface,
+        DeleteExpenseDataAccessInterface {
     private final Map<String, Group> groups = new HashMap<>();
     private final List<Expense> expenses = new ArrayList<>();
 
@@ -37,6 +39,7 @@ public class InMemoryExpenseDataAccessObject implements AddExpenseDataAccessInte
     }
 
     /** Returns the expense with this id, or null if there isn't one. */
+    @Override
     public Expense getExpense(String expenseId) {
         for (Expense expense : expenses) {
             if (expense.getId().equals(expenseId)) {
@@ -47,6 +50,7 @@ public class InMemoryExpenseDataAccessObject implements AddExpenseDataAccessInte
     }
 
     /** Removes the expense with this id. */
+    @Override
     public void deleteExpense(String expenseId) {
         for (int i = 0; i < expenses.size(); i++) {
             if (expenses.get(i).getId().equals(expenseId)) {

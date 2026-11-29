@@ -52,6 +52,11 @@ public class AddExpenseState {
         this.expenseIds.add(expenseId);
     }
 
+    public void removeExpenseAt(int i) {
+        this.expenseRows.remove(i);
+        this.expenseIds.remove(i);
+    }
+
     public String getErrorMessage() {
         return errorMessage;
     }

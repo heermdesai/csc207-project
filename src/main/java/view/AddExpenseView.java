@@ -3,6 +3,7 @@ package view;
 import interface_adapter.add_expense.AddExpenseController;
 import interface_adapter.add_expense.AddExpenseState;
 import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.delete_expense.DeleteExpenseController;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -12,6 +13,7 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -42,6 +44,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
 
     private final AddExpenseViewModel addExpenseViewModel;
     private AddExpenseController addExpenseController;
+    private DeleteExpenseController deleteExpenseController;
 
     private final JTextField descriptionField = new JTextField();
     private final JTextField amountField = new JTextField();
@@ -127,6 +130,11 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         card.setBorder(BorderFactory.createEmptyBorder(22, 24, 22, 24));
         card.add(AuthLayout.text("Expenses", Font.BOLD, 16f, Theme.INK), BorderLayout.NORTH);
         card.add(body, BorderLayout.CENTER);
+
+        final SecondaryButton deleteButton = new SecondaryButton("Delete selected", Theme.ERROR, Theme.BORDER, Theme.CANVAS);
+        deleteButton.addActionListener(event -> deleteSelected());
+        card.add(deleteButton, BorderLayout.SOUTH);
+
         return card;
     }
 
@@ -173,6 +181,26 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
 
     public void setAddExpenseController(AddExpenseController addExpenseController) {
         this.addExpenseController = addExpenseController;
+    }
+
+    public void setDeleteExpenseController(DeleteExpenseController deleteExpenseController) {
+        this.deleteExpenseController = deleteExpenseController;
+    }
+
+    /** Runs when "Delete selected" is clicked. */
+    private void deleteSelected() {
+        final int row = expenseList.getSelectedIndex();
+        if (row == -1) {
+            messageLabel.setForeground(Theme.ERROR);
+            messageLabel.setText("Select an expense to delete.");
+            return;
+        }
+        final int answer = JOptionPane.showConfirmDialog(this, "Delete this expense?",
+                "Delete expense", JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            final String expenseId = addExpenseViewModel.getState().getExpenseIds().get(row);
+            deleteExpenseController.execute(expenseId);
+        }
     }
 
     private void submit() {
