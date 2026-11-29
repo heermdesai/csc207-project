@@ -35,4 +35,34 @@ public class InMemoryExpenseDataAccessObject implements AddExpenseDataAccessInte
     public List<Expense> getExpenses() {
         return expenses;
     }
+
+    /** Returns the expense with this id, or null if there isn't one. */
+    public Expense getExpense(String expenseId) {
+        for (Expense expense : expenses) {
+            if (expense.getId().equals(expenseId)) {
+                return expense;
+            }
+        }
+        return null;
+    }
+
+    /** Removes the expense with this id. */
+    public void deleteExpense(String expenseId) {
+        for (int i = 0; i < expenses.size(); i++) {
+            if (expenses.get(i).getId().equals(expenseId)) {
+                expenses.remove(i);
+                return;
+            }
+        }
+    }
+
+    /** Swaps the old expense for the edited one (same id, same position in the list). */
+    public void replaceExpense(Expense newExpense) {
+        for (int i = 0; i < expenses.size(); i++) {
+            if (expenses.get(i).getId().equals(newExpense.getId())) {
+                expenses.set(i, newExpense);
+                return;
+            }
+        }
+    }
 }
