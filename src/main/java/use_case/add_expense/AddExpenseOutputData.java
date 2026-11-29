@@ -11,16 +11,20 @@ public class AddExpenseOutputData {
     private final BigDecimal amount;
     private final String currency;
     private final String payerEmail;
+    private final String expenseId;
     private final Map<String, BigDecimal> shares;
 
-    public AddExpenseOutputData(String description, BigDecimal amount, String currency,
+    public AddExpenseOutputData(String expenseId, String description, BigDecimal amount, String currency,
                                 String payerEmail, Map<String, BigDecimal> shares) {
+        this.expenseId = expenseId;
         this.description = description;
         this.amount = amount;
         this.currency = currency;
         this.payerEmail = payerEmail;
         this.shares = shares;
     }
+
+    public String getExpenseId() {return expenseId; }
 
     public String getDescription() {
         return description;
