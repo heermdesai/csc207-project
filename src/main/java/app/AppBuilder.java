@@ -33,6 +33,13 @@ import view.HomeView;
 import view.LoginView;
 import view.SignupView;
 import view.ViewManager;
+import interface_adapter.join_group.JoinGroupController;
+import interface_adapter.join_group.JoinGroupPresenter;
+import interface_adapter.join_group.JoinGroupViewModel;
+import use_case.join_group.JoinGroupInputBoundary;
+import use_case.join_group.JoinGroupInteractor;
+import use_case.join_group.JoinGroupOutputBoundary;
+import view.JoinGroupView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -65,6 +72,8 @@ public class AppBuilder {
     private HomeView homeView;
     private CreateGroupViewModel createGroupViewModel;
     private CreateGroupView createGroupView;
+    private JoinGroupViewModel joinGroupViewModel;
+    private JoinGroupView joinGroupView;
     private final FileGroupDataAccessObject groupDataAccessObject = new FileGroupDataAccessObject("groups.json");
     private LoginView loginView;
 
@@ -141,7 +150,20 @@ public class AppBuilder {
         createGroupView.setCreateGroupController(new CreateGroupController(createGroupInteractor));
         return this;
     }
+    public AppBuilder addJoinGroupView() {
+        joinGroupViewModel = new JoinGroupViewModel();
+        joinGroupView = new JoinGroupView(joinGroupViewModel);
+        homeView.setJoinGroupView(joinGroupView);
+        return this;
+    }
 
+    public AppBuilder addJoinGroupUseCase() {
+        final JoinGroupOutputBoundary joinGroupPresenter = new JoinGroupPresenter(joinGroupViewModel);
+        final JoinGroupInputBoundary joinGroupInteractor =
+                new JoinGroupInteractor(groupDataAccessObject, joinGroupPresenter);
+        joinGroupView.setJoinGroupController(new JoinGroupController(joinGroupInteractor));
+        return this;
+    }
     public JFrame build() {
         final JFrame application = new JFrame("Splitter");
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
