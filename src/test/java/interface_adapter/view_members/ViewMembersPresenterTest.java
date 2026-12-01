@@ -27,6 +27,7 @@ class ViewMembersPresenterTest {
         assertNull(rows.get(1).getInviteHint());
         assertEquals("Ana, Ben", rows.get(1).getMembers());
         assertEquals("Ben", rows.get(1).getNameFor("b@mail.com"));
+        assertEquals("ABC234", rows.get(1).getJoinCode());
         assertEquals("c@mail.com", rows.get(1).getNameFor("c@mail.com"));
         assertEquals("Code ABC234 · USD · 2 members", rows.get(1).getDetails());
         assertEquals("g2", rows.get(1).getGroupId());
