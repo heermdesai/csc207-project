@@ -49,7 +49,7 @@ public class DBUserDataAccessObject implements SignupUserDataAccessInterface,
                 final String name = userJSONObject.getString(SERVER_ID_KEY);
                 final String password = userJSONObject.getString(PASSWORD);
 
-                return userFactory.create(name, password);
+                return userFactory.restore(name, password);
             }
             else {
                 throw new RuntimeException(responseBody.getString(MESSAGE));

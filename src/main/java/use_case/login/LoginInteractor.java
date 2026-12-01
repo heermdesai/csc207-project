@@ -29,7 +29,7 @@ public class LoginInteractor implements LoginInputBoundary {
             loginPresenter.prepareFailView("Please enter your email and password.");
         }
         else if (!userDataAccessObject.existsByEmail(email)
-                || !password.equals(userDataAccessObject.get(email).getPassword())) {
+                || !userDataAccessObject.get(email).checkPassword(password)) {
             loginPresenter.prepareFailView(INCORRECT_CREDENTIALS);
         }
         else {

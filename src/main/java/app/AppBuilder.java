@@ -2,6 +2,11 @@ package app;
 
 import data_access.FileUserDataAccessObject;
 import data_access.FileGroupDataAccessObject;
+import data_access.GroupDataAccess;
+import data_access.SupabaseClient;
+import data_access.SupabaseGroupDataAccessObject;
+import data_access.SupabaseUserDataAccessObject;
+import data_access.UserDataAccess;
 import entity.UserFactory;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_group.CreateGroupController;
@@ -44,6 +49,8 @@ import view.JoinGroupView;
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Optional;
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
@@ -52,9 +59,17 @@ public class AppBuilder {
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
     ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
 
-    // set which data access implementation to use, can be any
-    // of the classes from the data_access package
-    final FileUserDataAccessObject userDataAccessObject = createFileDataAccessObject();
+    // If supabase.properties exists, accounts and groups are stored online in Supabase
+    // (shared by every computer); otherwise they stay in local files (users.csv, groups.json)
+    private final Optional<SupabaseClient> supabase = SupabaseClient.fromConfigFile(Path.of("supabase.properties"));
+
+    final UserDataAccess userDataAccessObject = supabase
+            .<UserDataAccess>map(client -> new SupabaseUserDataAccessObject(client, userFactory))
+            .orElseGet(this::createFileDataAccessObject);
+
+    private final GroupDataAccess groupDataAccessObject = supabase
+            .<GroupDataAccess>map(SupabaseGroupDataAccessObject::new)
+            .orElseGet(() -> new FileGroupDataAccessObject("groups.json"));
 
     private FileUserDataAccessObject createFileDataAccessObject() {
         try {
@@ -74,7 +89,6 @@ public class AppBuilder {
     private CreateGroupView createGroupView;
     private JoinGroupViewModel joinGroupViewModel;
     private JoinGroupView joinGroupView;
-    private final FileGroupDataAccessObject groupDataAccessObject = new FileGroupDataAccessObject("groups.json");
     private LoginView loginView;
 
     public AppBuilder() {

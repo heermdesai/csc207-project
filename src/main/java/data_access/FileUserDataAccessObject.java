@@ -2,9 +2,6 @@ package data_access;
 
 import entity.User;
 import entity.UserFactory;
-import use_case.login.LoginUserDataAccessInterface;
-import use_case.logout.LogoutUserDataAccessInterface;
-import use_case.signup.SignupUserDataAccessInterface;
 
 import java.io.*;
 import java.util.HashMap;
@@ -14,9 +11,7 @@ import java.util.Map;
 /**
  * DAO for user data implemented using a File to persist the data.
  */
-public class FileUserDataAccessObject implements SignupUserDataAccessInterface,
-                                                 LoginUserDataAccessInterface,
-                                                 LogoutUserDataAccessInterface {
+public class FileUserDataAccessObject implements UserDataAccess {
 
     private static final String HEADER = "email,password";
 
@@ -47,7 +42,7 @@ public class FileUserDataAccessObject implements SignupUserDataAccessInterface,
                     final String[] col = row.split(",");
                     final String email = String.valueOf(col[headers.get("email")]);
                     final String password = String.valueOf(col[headers.get("password")]);
-                    final User user = userFactory.create(email, password);
+                    final User user = userFactory.restore(email, password);
                     accounts.put(email, user);
                 }
             }

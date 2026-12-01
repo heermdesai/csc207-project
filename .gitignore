@@ -4,3 +4,4 @@ target/
 *.iml
 users.csv
 groups.json
+supabase.properties

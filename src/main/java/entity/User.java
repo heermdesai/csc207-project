@@ -3,7 +3,7 @@ package entity;
 import java.util.Objects;
 
 /**
- * A user account, identified by its email address.
+ * A user account, identified by its email address. Only a hash of the password is kept.
  */
 public class User {
 
@@ -19,8 +19,18 @@ public class User {
         return email;
     }
 
+    /** Returns the stored password hash (never the password itself). */
     public String getPassword() {
         return password;
+    }
+
+    /**
+     * Checks whether a typed password is this user's password.
+     * @param typedPassword the password as typed at login
+     * @return true if it matches
+     */
+    public boolean checkPassword(String typedPassword) {
+        return PasswordHasher.matches(typedPassword, password);
     }
 
     @Override
