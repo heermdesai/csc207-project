@@ -1,0 +1,75 @@
+package entity;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Finds a smallest set of payments that clears a group's balances.
+ */
+public class TransferSuggester {
+
+    public List<SuggestedTransfer> suggest(Map<String, BigDecimal> balances) {
+        List<String> emails = new ArrayList<>(balances.keySet());
+        List<BigDecimal> remaining = new ArrayList<>(balances.values());
+        List<SuggestedTransfer> best = new ArrayList<>();
+        best.addAll(findBest(emails, remaining, new ArrayList<>(), null));
+        return best;
+    }
+
+    private List<SuggestedTransfer> findBest(List<String> emails, List<BigDecimal> balances,
+                                             List<SuggestedTransfer> payments,
+                                             List<SuggestedTransfer> best) {
+        int first = firstNonZero(balances);
+        if (first == -1) {
+            if (best == null || payments.size() < best.size()) {
+                return new ArrayList<>(payments);
+            }
+            return best;
+        }
+        if (best != null && payments.size() >= best.size()) {
+            return best;
+        }
+
+        BigDecimal firstBalance = balances.get(first);
+        BigDecimal previousOtherBalance = null;
+        for (int other = first + 1; other < balances.size(); other++) {
+            BigDecimal otherBalance = balances.get(other);
+            if (firstBalance.signum() == otherBalance.signum() || otherBalance.signum() == 0) {
+                continue;
+            }
+            // Equal balances lead to the same result, so try that choice only once.
+            if (previousOtherBalance != null && previousOtherBalance.compareTo(otherBalance) == 0) {
+                continue;
+            }
+            previousOtherBalance = otherBalance;
+
+            BigDecimal amount = firstBalance.abs().min(otherBalance.abs());
+            SuggestedTransfer payment;
+            if (firstBalance.signum() < 0) {
+                payment = new SuggestedTransfer(emails.get(first), emails.get(other), amount);
+            } else {
+                payment = new SuggestedTransfer(emails.get(other), emails.get(first), amount);
+            }
+
+            balances.set(first, BigDecimal.ZERO);
+            balances.set(other, firstBalance.add(otherBalance));
+            payments.add(payment);
+            best = findBest(emails, balances, payments, best);
+            payments.remove(payments.size() - 1);
+            balances.set(first, firstBalance);
+            balances.set(other, otherBalance);
+        }
+        return best == null ? new ArrayList<>() : best;
+    }
+
+    private int firstNonZero(List<BigDecimal> balances) {
+        for (int i = 0; i < balances.size(); i++) {
+            if (balances.get(i).signum() != 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
