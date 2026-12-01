@@ -41,6 +41,7 @@ import use_case.view_balances.ViewBalancesInputBoundary;
 import use_case.view_balances.ViewBalancesInteractor;
 import use_case.view_balances.ViewBalancesOutputBoundary;
 import view.AddExpenseView;
+import view.AppIcon;
 import view.GroupView;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_group.CreateGroupController;
@@ -304,6 +305,7 @@ public class AppBuilder {
 
     public JFrame build() {
         final JFrame application = new JFrame("Splitter");
+        AppIcon.apply(application);
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 
         application.add(cardPanel);

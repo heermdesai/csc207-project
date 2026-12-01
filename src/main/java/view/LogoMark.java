@@ -20,17 +20,20 @@ class LogoMark extends JComponent {
     @Override
     protected void paintComponent(Graphics graphics) {
         final Graphics2D g = (Graphics2D) graphics.create();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         final double size = Math.min(getWidth(), getHeight());
+        paint(g, (getWidth() - size) / 2.0, (getHeight() - size) / 2.0, size);
+        g.dispose();
+    }
+
+    static void paint(Graphics2D g, double left, double top, double size) {
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         final double gap = size * GAP_RATIO;
         final double diameter = size - gap;
-        final double x = (getWidth() - size) / 2.0;
-        final double y = (getHeight() - diameter) / 2.0;
+        final double y = top + gap / 2.0;
 
         g.setColor(Theme.LIME);
-        g.fill(new Arc2D.Double(x, y, diameter, diameter, 90, 180, Arc2D.CHORD));
+        g.fill(new Arc2D.Double(left, y, diameter, diameter, 90, 180, Arc2D.CHORD));
         g.setColor(Color.WHITE);
-        g.fill(new Arc2D.Double(x + gap, y, diameter, diameter, -90, 180, Arc2D.CHORD));
-        g.dispose();
+        g.fill(new Arc2D.Double(left + gap, y, diameter, diameter, -90, 180, Arc2D.CHORD));
     }
 }
