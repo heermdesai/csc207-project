@@ -96,6 +96,38 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
         }
     }
 
+    @Override
+    public Expense getExpense(String expenseId) {
+        for (Expense expense : expenses) {
+            if (expense.getId().equals(expenseId)) {
+                return expense;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void deleteExpense(String expenseId) {
+        for (int i = 0; i < expenses.size(); i++) {
+            if (expenses.get(i).getId().equals(expenseId)) {
+                expenses.remove(i);
+                writeFile();
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void replaceExpense(Expense newExpense) {
+        for (int i = 0; i < expenses.size(); i++) {
+            if (expenses.get(i).getId().equals(newExpense.getId())) {
+                expenses.set(i, newExpense);
+                writeFile();
+                return;
+            }
+        }
+    }
+
     private void writeFile() {
         JSONArray expensesJson = new JSONArray();
         for (Expense expense : expenses) {

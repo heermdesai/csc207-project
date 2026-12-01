@@ -2,6 +2,7 @@ package view;
 
 import interface_adapter.add_expense.AddExpenseState;
 import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.load_expenses.LoadExpensesController;
 import interface_adapter.view_balances.ViewBalancesController;
 import interface_adapter.view_balances.ViewBalancesState;
 import interface_adapter.view_balances.ViewBalancesViewModel;
@@ -46,6 +47,7 @@ public class GroupView extends JPanel implements PropertyChangeListener {
     private final PrimaryButton addExpenseButton = new PrimaryButton("+ Add expense");
 
     private ViewBalancesController viewBalancesController;
+    private LoadExpensesController loadExpensesController;
     private AddExpenseView addExpenseView;
     private AddExpenseViewModel addExpenseViewModel;
     private Runnable onBack = () -> { };
@@ -138,6 +140,10 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         return card;
     }
 
+    public void setLoadExpensesController(LoadExpensesController loadExpensesController) {
+        this.loadExpensesController = loadExpensesController;
+    }
+
     public void setViewBalancesController(ViewBalancesController viewBalancesController) {
         this.viewBalancesController = viewBalancesController;
     }
@@ -164,6 +170,9 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         detailsLabel.setText(group.getDetails());
         showMembers(group.getMemberEmails());
         prepareAddExpense(group.getMemberEmails(), group.getMemberNames(), sameGroup);
+        if (loadExpensesController != null) {
+            loadExpensesController.execute(groupId);
+        }
         addExpenseButton.setEnabled(addExpenseView != null);
         if (!sameGroup) {
             balancesList.removeAll();
@@ -223,7 +232,7 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         state.setMemberEmails(memberEmails);
         state.setMemberNames(memberNames);
         if (!sameGroup) {
-            state.setExpenseRows(new ArrayList<>());
+            state.clearExpenses();
         }
         state.setErrorMessage(null);
         state.setSuccessMessage(null);

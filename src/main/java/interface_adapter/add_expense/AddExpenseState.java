@@ -16,7 +16,7 @@ public class AddExpenseState {
     private Map<String, String> memberNames = new LinkedHashMap<>();
     private List<String> expenseRows = new ArrayList<>();
     private List<String> expenseIds = new ArrayList<>();
-    private List<ExpenseFormValues> expenseValues = new ArrayList<>();   // what each row was entered with   // expenseIds.get(i) is the id of row i
+    private List<ExpenseFormValues> expenseValues = new ArrayList<>();   // what each row was entered with
     private String errorMessage;
     private String successMessage;
 
@@ -70,6 +70,13 @@ public class AddExpenseState {
 
     public void addExpenseValues(ExpenseFormValues values) {
         this.expenseValues.add(values);
+    }
+
+    /** Empties the expense list: rows, ids and values together, so they stay lined up. */
+    public void clearExpenses() {
+        this.expenseRows.clear();
+        this.expenseIds.clear();
+        this.expenseValues.clear();
     }
 
     public void removeExpenseAt(int i) {

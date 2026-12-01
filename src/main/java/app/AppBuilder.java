@@ -15,12 +15,28 @@ import entity.UserFactory;
 import interface_adapter.add_expense.AddExpenseController;
 import interface_adapter.add_expense.AddExpensePresenter;
 import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.delete_expense.DeleteExpenseController;
+import interface_adapter.delete_expense.DeleteExpensePresenter;
+import interface_adapter.edit_expense.EditExpenseController;
+import interface_adapter.edit_expense.EditExpensePresenter;
+import interface_adapter.load_expenses.LoadExpensesController;
+import interface_adapter.load_expenses.LoadExpensesPresenter;
+
 import interface_adapter.view_balances.ViewBalancesController;
 import interface_adapter.view_balances.ViewBalancesPresenter;
 import interface_adapter.view_balances.ViewBalancesViewModel;
 import use_case.add_expense.AddExpenseInputBoundary;
 import use_case.add_expense.AddExpenseInteractor;
 import use_case.add_expense.AddExpenseOutputBoundary;
+import use_case.delete_expense.DeleteExpenseInputBoundary;
+import use_case.delete_expense.DeleteExpenseInteractor;
+import use_case.delete_expense.DeleteExpenseOutputBoundary;
+import use_case.edit_expense.EditExpenseInputBoundary;
+import use_case.edit_expense.EditExpenseInteractor;
+import use_case.edit_expense.EditExpenseOutputBoundary;
+import use_case.load_expenses.LoadExpensesInputBoundary;
+import use_case.load_expenses.LoadExpensesInteractor;
+import use_case.load_expenses.LoadExpensesOutputBoundary;
 import use_case.view_balances.ViewBalancesInputBoundary;
 import use_case.view_balances.ViewBalancesInteractor;
 import use_case.view_balances.ViewBalancesOutputBoundary;
@@ -236,6 +252,30 @@ public class AppBuilder {
         final AddExpenseInputBoundary addExpenseInteractor = new AddExpenseInteractor(
                 expenseDataAccessObject, addExpensePresenter, new EqualSplitStrategy());
         addExpenseView.setAddExpenseController(new AddExpenseController(addExpenseInteractor));
+        return this;
+    }
+
+    public AppBuilder addDeleteExpenseUseCase() {
+        final DeleteExpenseOutputBoundary deleteExpensePresenter = new DeleteExpensePresenter(addExpenseViewModel);
+        final DeleteExpenseInputBoundary deleteExpenseInteractor =
+                new DeleteExpenseInteractor(expenseDataAccessObject, deleteExpensePresenter);
+        addExpenseView.setDeleteExpenseController(new DeleteExpenseController(deleteExpenseInteractor));
+        return this;
+    }
+
+    public AppBuilder addEditExpenseUseCase() {
+        final EditExpenseOutputBoundary editExpensePresenter = new EditExpensePresenter(addExpenseViewModel);
+        final EditExpenseInputBoundary editExpenseInteractor = new EditExpenseInteractor(
+                expenseDataAccessObject, editExpensePresenter, new EqualSplitStrategy());
+        addExpenseView.setEditExpenseController(new EditExpenseController(editExpenseInteractor));
+        return this;
+    }
+
+    public AppBuilder addLoadExpensesUseCase() {
+        final LoadExpensesOutputBoundary loadExpensesPresenter = new LoadExpensesPresenter(addExpenseViewModel);
+        final LoadExpensesInputBoundary loadExpensesInteractor =
+                new LoadExpensesInteractor(expenseDataAccessObject, loadExpensesPresenter);
+        groupView.setLoadExpensesController(new LoadExpensesController(loadExpensesInteractor));
         return this;
     }
 
