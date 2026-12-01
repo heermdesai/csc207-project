@@ -3,18 +3,23 @@ package use_case.view_members;
 import entity.Group;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The View Members use case: show each group the user is in, with its join code and members.
  */
 public class ViewMembersInteractor implements ViewMembersInputBoundary {
     private final ViewMembersDataAccessInterface groupDataAccess;
+    private final MemberNameDataAccessInterface nameDataAccess;
     private final ViewMembersOutputBoundary presenter;
 
     public ViewMembersInteractor(ViewMembersDataAccessInterface groupDataAccess,
+                                 MemberNameDataAccessInterface nameDataAccess,
                                  ViewMembersOutputBoundary presenter) {
         this.groupDataAccess = groupDataAccess;
+        this.nameDataAccess = nameDataAccess;
         this.presenter = presenter;
     }
 
@@ -28,8 +33,12 @@ public class ViewMembersInteractor implements ViewMembersInputBoundary {
 
         List<GroupMembersData> groups = new ArrayList<>();
         for (Group group : groupDataAccess.getGroupsForMember(email)) {
+            Map<String, String> names = new LinkedHashMap<>();
+            for (String member : group.getMemberEmails()) {
+                names.put(member, nameDataAccess.getName(member));
+            }
             groups.add(new GroupMembersData(group.getId(), group.getName(), group.getJoinCode(),
-                    group.getBaseCurrency(), group.getMemberEmails()));
+                    group.getBaseCurrency(), group.getMemberEmails(), names));
         }
         presenter.prepareSuccessView(new ViewMembersOutputData(groups));
     }

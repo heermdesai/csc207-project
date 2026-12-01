@@ -49,6 +49,7 @@ public class HomeView extends JPanel implements PropertyChangeListener {
 
     private final LoggedInViewModel loggedInViewModel;
     private final JLabel greeting = AuthLayout.text(" ", Font.BOLD, 28f, Theme.INK);
+    private final JLabel nameLabel = AuthLayout.text(" ", Font.PLAIN, 13f, Color.WHITE);
     private final JLabel emailLabel = AuthLayout.text(" ", Font.PLAIN, 12f, SIDEBAR_MUTED);
     private final JPanel groupsSlot = slot("Groups you create or join will show up here.");
     private final JPanel balancesSlot = slot("Who owes whom will show up here.");
@@ -95,6 +96,8 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         final JPanel who = AuthLayout.formColumn();
         who.add(AuthLayout.text("Signed in as", Font.BOLD, 13f, Color.WHITE));
         who.add(Box.createVerticalStrut(4));
+        who.add(nameLabel);
+        who.add(Box.createVerticalStrut(2));
         who.add(emailLabel);
         account.add(who, BorderLayout.NORTH);
         final SecondaryButton logOut = new SecondaryButton("Log out", Color.WHITE, SIDEBAR_MUTED, SIDEBAR_HOVER);
@@ -196,7 +199,8 @@ public class HomeView extends JPanel implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
         final LoggedInState state = loggedInViewModel.getState();
-        greeting.setText(timeOfDayGreeting(LocalTime.now()) + ", " + displayName(state.getEmail()));
+        greeting.setText(timeOfDayGreeting(LocalTime.now()) + ", " + firstName(state.getName(), state.getEmail()));
+        nameLabel.setText(state.getName() == null || state.getName().isBlank() ? " " : state.getName());
         emailLabel.setText(state.getEmail());
         emailLabel.setToolTipText(state.getEmail());
         showDashboard();
@@ -242,6 +246,13 @@ public class HomeView extends JPanel implements PropertyChangeListener {
             return "Good afternoon";
         }
         return "Good evening";
+    }
+
+    static String firstName(String name, String email) {
+        if (name == null || name.isBlank()) {
+            return displayName(email);
+        }
+        return name.trim().split("\\s+")[0];
     }
 
     static String displayName(String email) {

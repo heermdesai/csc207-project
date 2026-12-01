@@ -31,7 +31,10 @@ import java.awt.event.ComponentEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The View for the Add Expense use case.
@@ -65,6 +68,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     private final JLabel emptyExpenses = AuthLayout.text("No expenses yet.", Font.PLAIN, 13f, Theme.MUTED);
 
     private List<String> shownMembers = new ArrayList<>();
+    private Map<String, String> memberNames = new LinkedHashMap<>();
 
     public AddExpenseView(AddExpenseViewModel addExpenseViewModel) {
         this.addExpenseViewModel = addExpenseViewModel;
@@ -86,6 +90,9 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         payerBox.setFont(Theme.font(Font.PLAIN, 14f));
         payerBox.setAlignmentX(LEFT_ALIGNMENT);
         payerBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
+        final ListCellRenderer<? super String> defaultPayerRenderer = payerBox.getRenderer();
+        payerBox.setRenderer((list, email, index, selected, focused) -> defaultPayerRenderer
+                .getListCellRendererComponent(list, nameFor(email), index, selected, focused));
         participantsPanel.setOpaque(false);
         participantsPanel.setAlignmentX(LEFT_ALIGNMENT);
 
@@ -156,8 +163,9 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         return card;
     }
 
-    private static ListCellRenderer<String> expenseRowRenderer() {
-        return (list, value, index, selected, focused) -> {
+    private ListCellRenderer<String> expenseRowRenderer() {
+        return (list, entry, index, selected, focused) -> {
+            final String value = withNames(entry);
             final int width = Math.max((list.getWidth() - 8) * HTML_WIDTH_PERCENT / 100, 200);
             final int split = value.indexOf(": ");
             final String text = split < 0 ? escape(value)
@@ -174,6 +182,24 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
                     BorderFactory.createEmptyBorder(ROW_PADDING, 0, ROW_PADDING, 0)));
             return row;
         };
+    }
+
+    private String nameFor(String email) {
+        if (email == null) {
+            return null;
+        }
+        final String name = memberNames.get(email);
+        return name == null || name.isBlank() ? email : name;
+    }
+
+    private String withNames(String text) {
+        String result = text;
+        final List<String> emails = new ArrayList<>(memberNames.keySet());
+        emails.sort(Comparator.comparingInt(String::length).reversed());
+        for (String email : emails) {
+            result = result.replace(email, nameFor(email));
+        }
+        return result;
     }
 
     private static String escape(String text) {
@@ -224,7 +250,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         amountField.setText(values.getAmount());
         payerBox.setSelectedItem(values.getPayerEmail());
         for (JCheckBox box : participantBoxes) {
-            box.setSelected(values.getParticipantEmails().contains(box.getText()));
+            box.setSelected(values.getParticipantEmails().contains(box.getActionCommand()));
         }
 
         editingExpenseId = state.getExpenseIds().get(row);
@@ -268,7 +294,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         final List<String> participants = new ArrayList<>();
         for (JCheckBox box : participantBoxes) {
             if (box.isSelected()) {
-                participants.add(box.getText());
+                participants.add(box.getActionCommand());
             }
         }
         final String payer = (String) payerBox.getSelectedItem();
@@ -288,7 +314,8 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     public void propertyChange(PropertyChangeEvent evt) {
         final AddExpenseState state = (AddExpenseState) evt.getNewValue();
 
-        if (!state.getMemberEmails().equals(shownMembers)) {
+        if (!state.getMemberEmails().equals(shownMembers) || !state.getMemberNames().equals(memberNames)) {
+            memberNames = state.getMemberNames();
             showMembers(state.getMemberEmails());
         }
 
@@ -318,7 +345,9 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         participantBoxes.clear();
         for (String email : memberEmails) {
             payerBox.addItem(email);
-            final JCheckBox box = new JCheckBox(email, true);
+            final JCheckBox box = new JCheckBox(nameFor(email), true);
+            box.setActionCommand(email);
+            box.setToolTipText(email);
             box.setFont(Theme.font(Font.PLAIN, 13f));
             box.setForeground(Theme.INK);
             box.setOpaque(false);

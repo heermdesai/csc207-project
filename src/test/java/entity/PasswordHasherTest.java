@@ -40,7 +40,7 @@ class PasswordHasherTest {
 
     @Test
     void factoryHashesNewAccountsAndUserChecksThePassword() {
-        User user = new UserFactory().create("saky@mail.com", "password123");
+        User user = new UserFactory().create("Saky", "saky@mail.com", "password123");
 
         assertNotEquals("password123", user.getPassword());
         assertTrue(user.checkPassword("password123"));
@@ -49,8 +49,8 @@ class PasswordHasherTest {
 
     @Test
     void restoredAccountIsNotHashedTwice() {
-        User saved = new UserFactory().create("saky@mail.com", "password123");
-        User restored = new UserFactory().restore(saved.getEmail(), saved.getPassword());
+        User saved = new UserFactory().create("Saky", "saky@mail.com", "password123");
+        User restored = new UserFactory().restore(saved.getName(), saved.getEmail(), saved.getPassword());
 
         assertTrue(restored.checkPassword("password123"));
     }

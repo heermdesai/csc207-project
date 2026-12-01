@@ -4,7 +4,6 @@ import entity.User;
 import entity.UserFactory;
 
 import java.io.*;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -13,58 +12,44 @@ import java.util.Map;
  */
 public class FileUserDataAccessObject implements UserDataAccess {
 
-    private static final String HEADER = "email,password";
+    private static final String HEADER = "email,password,name";
+    private static final String OLD_HEADER = "email,password";
 
     private final File csvFile;
-    private final Map<String, Integer> headers = new LinkedHashMap<>();
-    private final Map<String, User> accounts = new HashMap<>();
+    private final Map<String, User> accounts = new LinkedHashMap<>();
 
     public FileUserDataAccessObject(String csvPath, UserFactory userFactory) throws IOException {
-
         csvFile = new File(csvPath);
-        headers.put("email", 0);
-        headers.put("password", 1);
 
         if (csvFile.length() == 0) {
             save();
         }
         else {
-
             try (BufferedReader reader = new BufferedReader(new FileReader(csvFile))) {
                 final String header = reader.readLine();
-
-                if (!header.equals(HEADER)) {
+                if (!HEADER.equals(header) && !OLD_HEADER.equals(header)) {
                     throw new RuntimeException(String.format("header should be%n: %s%n but was:%n%s", HEADER, header));
                 }
 
                 String row;
                 while ((row = reader.readLine()) != null) {
-                    final String[] col = row.split(",");
-                    final String email = String.valueOf(col[headers.get("email")]);
-                    final String password = String.valueOf(col[headers.get("password")]);
-                    final User user = userFactory.restore(email, password);
-                    accounts.put(email, user);
+                    final String[] col = row.split(",", 3);
+                    final String name = col.length > 2 ? col[2] : "";
+                    final User user = userFactory.restore(name, col[0], col[1]);
+                    accounts.put(user.getEmail(), user);
                 }
             }
         }
     }
 
     private void save() {
-        final BufferedWriter writer;
-        try {
-            writer = new BufferedWriter(new FileWriter(csvFile));
-            writer.write(String.join(",", headers.keySet()));
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(csvFile))) {
+            writer.write(HEADER);
             writer.newLine();
-
             for (User user : accounts.values()) {
-                final String line = String.format("%s,%s",
-                        user.getEmail(), user.getPassword());
-                writer.write(line);
+                writer.write(String.join(",", user.getEmail(), user.getPassword(), user.getName()));
                 writer.newLine();
             }
-
-            writer.close();
-
         }
         catch (IOException ex) {
             throw new RuntimeException(ex);
@@ -80,6 +65,15 @@ public class FileUserDataAccessObject implements UserDataAccess {
     @Override
     public User get(String email) {
         return accounts.get(email);
+    }
+
+    @Override
+    public String getName(String email) {
+        final User user = accounts.get(email);
+        if (user == null) {
+            return UserFactory.nameFromEmail(email);
+        }
+        return user.getName();
     }
 
     @Override

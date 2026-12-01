@@ -1,7 +1,9 @@
 package interface_adapter.add_expense;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything the Add Expense screen needs to draw itself.
@@ -11,6 +13,7 @@ import java.util.List;
 public class AddExpenseState {
     private String groupId = "";
     private List<String> memberEmails = new ArrayList<>();
+    private Map<String, String> memberNames = new LinkedHashMap<>();
     private List<String> expenseRows = new ArrayList<>();
     private List<String> expenseIds = new ArrayList<>();
     private List<ExpenseFormValues> expenseValues = new ArrayList<>();   // what each row was entered with   // expenseIds.get(i) is the id of row i
@@ -31,6 +34,14 @@ public class AddExpenseState {
 
     public void setMemberEmails(List<String> memberEmails) {
         this.memberEmails = new ArrayList<>(memberEmails);
+    }
+
+    public Map<String, String> getMemberNames() {
+        return new LinkedHashMap<>(memberNames);
+    }
+
+    public void setMemberNames(Map<String, String> memberNames) {
+        this.memberNames = new LinkedHashMap<>(memberNames);
     }
 
     public List<String> getExpenseRows() {
