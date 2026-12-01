@@ -92,6 +92,12 @@ import use_case.join_group.JoinGroupInteractor;
 import use_case.join_group.JoinGroupOutputBoundary;
 import view.JoinGroupView;
 
+import use_case.settle_up.SettleUpInputBoundary;
+import use_case.settle_up.SettleUpInteractor;
+import use_case.settle_up.SettleUpOutputBoundary;
+import interface_adapter.settle_up.SettleUpController;
+import interface_adapter.settle_up.SettleUpPresenter;
+
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
@@ -299,6 +305,13 @@ public class AppBuilder {
         final ViewBalancesInputBoundary viewBalancesInteractor =
                 new ViewBalancesInteractor(expenseDataAccessObject, viewBalancesPresenter);
         groupView.setViewBalancesController(new ViewBalancesController(viewBalancesInteractor));
+        return this;
+    }
+
+    public AppBuilder addSettleUpUseCase() {
+        final SettleUpOutputBoundary settleUpPresenter = new SettleUpPresenter(viewBalancesViewModel);
+        final SettleUpInputBoundary settleUpInteractor = new SettleUpInteractor(expenseDataAccessObject, settleUpPresenter);
+        groupView.setSettleUpController(new SettleUpController(settleUpInteractor));
         return this;
     }
 

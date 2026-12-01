@@ -23,6 +23,7 @@ public class Main {
                 .addEditExpenseUseCase()
                 .addLoadExpensesUseCase()
                 .addViewBalancesUseCase()
+                .addSettleUpUseCase()
                 .addViewDashboardUseCase()
                 .build();
 
