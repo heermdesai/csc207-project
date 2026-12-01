@@ -28,7 +28,7 @@ public class ViewMembersInteractor implements ViewMembersInputBoundary {
 
         List<GroupMembersData> groups = new ArrayList<>();
         for (Group group : groupDataAccess.getGroupsForMember(email)) {
-            groups.add(new GroupMembersData(group.getName(), group.getJoinCode(),
+            groups.add(new GroupMembersData(group.getId(), group.getName(), group.getJoinCode(),
                     group.getBaseCurrency(), group.getMemberEmails()));
         }
         presenter.prepareSuccessView(new ViewMembersOutputData(groups));

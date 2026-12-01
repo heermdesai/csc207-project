@@ -70,6 +70,7 @@ class ViewMembersInteractorTest {
         assertNull(presenter.errorMessage);
         List<GroupMembersData> groups = presenter.successData.getGroups();
         assertEquals(1, groups.size());
+        assertEquals("g1", groups.get(0).getGroupId());
         assertEquals("Trip", groups.get(0).getGroupName());
         assertEquals("K7X2QP", groups.get(0).getJoinCode());
         assertEquals(List.of(ANAHITA, SAANVI), groups.get(0).getMemberEmails());

@@ -1,0 +1,88 @@
+package data_access;
+
+import entity.EqualSplitStrategy;
+import entity.Expense;
+import entity.Group;
+import entity.Settlement;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class FileExpenseDataAccessObjectTest {
+
+    private static final String ALICE = "alice@mail.com";
+    private static final String BOB = "bob@mail.com";
+
+    @TempDir
+    Path folder;
+
+    private FileGroupDataAccessObject groups;
+    private String expensesFile;
+
+    @BeforeEach
+    void setUp() {
+        groups = new FileGroupDataAccessObject(folder.resolve("groups.json").toString());
+        Group trip = new Group("g1", "Trip", "ABC123", "CAD", ALICE);
+        trip.addMember(BOB);
+        groups.save(trip);
+        expensesFile = folder.resolve("expenses.json").toString();
+    }
+
+    private static Expense dinner(String id, String groupId) {
+        return new Expense(id, groupId, "Dinner", ALICE, List.of(ALICE, BOB), new BigDecimal("60.00"), "CAD",
+                LocalDate.of(2026, 11, 30), new EqualSplitStrategy());
+    }
+
+    @Test
+    void expensesAreStillThereAfterReopening() {
+        new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).saveExpense(dinner("e1", "g1"));
+
+        FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+        List<Expense> expenses = reopened.getExpenses("g1");
+        assertEquals(1, expenses.size());
+        assertEquals("Dinner", expenses.get(0).getDescription());
+        assertEquals(new BigDecimal("60.00"), expenses.get(0).getAmount());
+        assertEquals(List.of(ALICE, BOB), expenses.get(0).getParticipantEmails());
+    }
+
+    @Test
+    void onlyThatGroupsExpensesAreReturned() {
+        FileExpenseDataAccessObject storage = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+        storage.saveExpense(dinner("e1", "g1"));
+        storage.saveExpense(dinner("e2", "g2"));
+
+        assertEquals(1, storage.getExpenses("g1").size());
+        assertTrue(storage.getExpenses("missing").isEmpty());
+    }
+
+    @Test
+    void settlementsAreSavedPerGroup() {
+        new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).saveSettlement(
+                new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("30.00"), LocalDate.of(2026, 12, 1)));
+
+        FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+        assertEquals(1, reopened.getSettlements("g1").size());
+        assertTrue(reopened.getSettlements("g2").isEmpty());
+    }
+
+    @Test
+    void groupsComeFromGroupStorageAndEmailFromWhoeverIsLoggedIn() {
+        String[] loggedIn = {ALICE};
+        FileExpenseDataAccessObject storage = new FileExpenseDataAccessObject(expensesFile, groups,
+                () -> loggedIn[0]);
+
+        assertSame(groups.getGroup("g1"), storage.getGroup("g1"));
+        assertEquals(ALICE, storage.getCurrentEmail());
+        loggedIn[0] = BOB;
+        assertEquals(BOB, storage.getCurrentEmail());
+    }
+}

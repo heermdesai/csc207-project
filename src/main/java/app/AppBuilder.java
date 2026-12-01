@@ -1,13 +1,31 @@
 package app;
 
+import data_access.ExpenseDataAccess;
+import data_access.FileExpenseDataAccessObject;
 import data_access.FileUserDataAccessObject;
 import data_access.FileGroupDataAccessObject;
 import data_access.GroupDataAccess;
 import data_access.SupabaseClient;
+import data_access.SupabaseExpenseDataAccessObject;
 import data_access.SupabaseGroupDataAccessObject;
 import data_access.SupabaseUserDataAccessObject;
 import data_access.UserDataAccess;
+import entity.EqualSplitStrategy;
 import entity.UserFactory;
+import interface_adapter.add_expense.AddExpenseController;
+import interface_adapter.add_expense.AddExpensePresenter;
+import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.view_balances.ViewBalancesController;
+import interface_adapter.view_balances.ViewBalancesPresenter;
+import interface_adapter.view_balances.ViewBalancesViewModel;
+import use_case.add_expense.AddExpenseInputBoundary;
+import use_case.add_expense.AddExpenseInteractor;
+import use_case.add_expense.AddExpenseOutputBoundary;
+import use_case.view_balances.ViewBalancesInputBoundary;
+import use_case.view_balances.ViewBalancesInteractor;
+import use_case.view_balances.ViewBalancesOutputBoundary;
+import view.AddExpenseView;
+import view.GroupView;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_group.CreateGroupController;
 import interface_adapter.create_group.CreateGroupPresenter;
@@ -77,6 +95,12 @@ public class AppBuilder {
             .<GroupDataAccess>map(SupabaseGroupDataAccessObject::new)
             .orElseGet(() -> new FileGroupDataAccessObject("groups.json"));
 
+    private final ExpenseDataAccess expenseDataAccessObject = supabase
+            .<ExpenseDataAccess>map(client -> new SupabaseExpenseDataAccessObject(client, groupDataAccessObject,
+                    userDataAccessObject::getCurrentEmail))
+            .orElseGet(() -> new FileExpenseDataAccessObject("expenses.json", groupDataAccessObject,
+                    userDataAccessObject::getCurrentEmail));
+
     private FileUserDataAccessObject createFileDataAccessObject() {
         try {
             return new FileUserDataAccessObject("users.csv", userFactory);
@@ -96,6 +120,10 @@ public class AppBuilder {
     private JoinGroupViewModel joinGroupViewModel;
     private JoinGroupView joinGroupView;
     private LoginView loginView;
+    private GroupView groupView;
+    private ViewBalancesViewModel viewBalancesViewModel;
+    private AddExpenseViewModel addExpenseViewModel;
+    private AddExpenseView addExpenseView;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -193,6 +221,32 @@ public class AppBuilder {
         homeView.setViewMembers(new ViewMembersController(viewMembersInteractor), viewMembersViewModel);
         return this;
     }
+    public AppBuilder addGroupView() {
+        viewBalancesViewModel = new ViewBalancesViewModel();
+        groupView = new GroupView(viewBalancesViewModel);
+        addExpenseViewModel = new AddExpenseViewModel();
+        addExpenseView = new AddExpenseView(addExpenseViewModel);
+        groupView.setAddExpenseView(addExpenseView, addExpenseViewModel);
+        homeView.setGroupView(groupView);
+        return this;
+    }
+
+    public AppBuilder addAddExpenseUseCase() {
+        final AddExpenseOutputBoundary addExpensePresenter = new AddExpensePresenter(addExpenseViewModel);
+        final AddExpenseInputBoundary addExpenseInteractor = new AddExpenseInteractor(
+                expenseDataAccessObject, addExpensePresenter, new EqualSplitStrategy());
+        addExpenseView.setAddExpenseController(new AddExpenseController(addExpenseInteractor));
+        return this;
+    }
+
+    public AppBuilder addViewBalancesUseCase() {
+        final ViewBalancesOutputBoundary viewBalancesPresenter = new ViewBalancesPresenter(viewBalancesViewModel);
+        final ViewBalancesInputBoundary viewBalancesInteractor =
+                new ViewBalancesInteractor(expenseDataAccessObject, viewBalancesPresenter);
+        groupView.setViewBalancesController(new ViewBalancesController(viewBalancesInteractor));
+        return this;
+    }
+
     public JFrame build() {
         final JFrame application = new JFrame("Splitter");
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

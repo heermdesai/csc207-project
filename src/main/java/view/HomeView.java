@@ -14,6 +14,7 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import java.awt.CardLayout;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -23,6 +24,8 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.beans.PropertyChangeEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeListener;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -41,6 +44,8 @@ public class HomeView extends JPanel implements PropertyChangeListener {
     private static final Color SIDEBAR_MUTED = new Color(140, 139, 133);
     private static final Color SIDEBAR_HOVER = new Color(40, 40, 40);
     private static final Color SIDEBAR_CARD = new Color(32, 32, 32);
+    private static final String DASHBOARD = "dashboard";
+    private static final String GROUP = "group";
 
     private final LoggedInViewModel loggedInViewModel;
     private final JLabel greeting = AuthLayout.text(" ", Font.BOLD, 28f, Theme.INK);
@@ -49,6 +54,10 @@ public class HomeView extends JPanel implements PropertyChangeListener {
     private final JPanel balancesSlot = slot("Who owes whom will show up here.");
     private final JPanel expensesSlot = slot("Expenses added to your groups will show up here.");
     private final JPanel sidebarGroups = AuthLayout.formColumn();
+    private final CardLayout contentLayout = new CardLayout();
+    private final JPanel content = new JPanel(contentLayout);
+    private List<ViewMembersState.GroupRow> groups = new ArrayList<>();
+    private GroupView groupView;
     private LogoutController logoutController;
     private CreateGroupView createGroupView;
     private JoinGroupView joinGroupView;
@@ -61,7 +70,9 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         setLayout(new BorderLayout());
         setBackground(Theme.CANVAS);
         add(sidebar(), BorderLayout.WEST);
-        add(mainArea(), BorderLayout.CENTER);
+        content.setOpaque(false);
+        content.add(mainArea(), DASHBOARD);
+        add(content, BorderLayout.CENTER);
     }
 
     private JPanel sidebar() {
@@ -188,7 +199,7 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         greeting.setText(timeOfDayGreeting(LocalTime.now()) + ", " + displayName(state.getEmail()));
         emailLabel.setText(state.getEmail());
         emailLabel.setToolTipText(state.getEmail());
-        refreshGroups();
+        showDashboard();
     }
 
     /** Asks the View Members use case for the logged-in user's groups. */
@@ -198,13 +209,25 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         }
     }
 
-    private void showSidebarGroups(List<ViewMembersState.GroupRow> groups) {
+    private void showSidebarGroups(List<ViewMembersState.GroupRow> latest) {
+        groups = new ArrayList<>(latest);
         sidebarGroups.removeAll();
         if (groups.isEmpty()) {
             sidebarGroups.add(AuthLayout.text("No groups yet.", Font.PLAIN, 13f, Theme.BRAND_TEXT));
         }
+        final String openId = isGroupOpen() ? groupView.getOpenGroupId() : null;
         for (ViewMembersState.GroupRow group : groups) {
-            sidebarGroups.add(AuthLayout.text(group.getName(), Font.PLAIN, 13f, Color.WHITE));
+            final boolean open = group.getGroupId() != null && group.getGroupId().equals(openId);
+            final JLabel name = AuthLayout.text(group.getName(), open ? Font.BOLD : Font.PLAIN, 13f,
+                    open ? Theme.LIME : Color.WHITE);
+            name.setToolTipText("Open " + group.getName());
+            GroupListPanel.makeClickable(name, new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    openGroup(group);
+                }
+            });
+            sidebarGroups.add(name);
             sidebarGroups.add(Box.createVerticalStrut(8));
         }
         sidebarGroups.revalidate();
@@ -271,8 +294,33 @@ public class HomeView extends JPanel implements PropertyChangeListener {
     /** Connects the "Your groups" card and the sidebar to the View Members use case. */
     public void setViewMembers(ViewMembersController controller, ViewMembersViewModel viewModel) {
         this.viewMembersController = controller;
-        setGroupsContent(new GroupListPanel(viewModel));
+        setGroupsContent(new GroupListPanel(viewModel, this::openGroup));
         viewModel.addPropertyChangeListener(evt -> showSidebarGroups(viewModel.getState().getGroups()));
+    }
+
+    public void setGroupView(GroupView groupView) {
+        this.groupView = groupView;
+        groupView.setOnBack(this::showDashboard);
+        content.add(groupView, GROUP);
+    }
+
+    private void openGroup(ViewMembersState.GroupRow group) {
+        if (groupView == null || group.getGroupId() == null) {
+            return;
+        }
+        groupView.open(group, loggedInViewModel.getState().getEmail());
+        contentLayout.show(content, GROUP);
+        showSidebarGroups(groups);
+    }
+
+    private void showDashboard() {
+        contentLayout.show(content, DASHBOARD);
+        refreshGroups();
+        showSidebarGroups(groups);
+    }
+
+    private boolean isGroupOpen() {
+        return groupView != null && groupView.isVisible();
     }
 
     public void setCreateGroupView(CreateGroupView createGroupView) {

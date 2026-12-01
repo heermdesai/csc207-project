@@ -17,6 +17,9 @@ public class Main {
                 .addCreateGroupUseCase()
                 .addJoinGroupUseCase()
                 .addViewMembersUseCase()
+                .addGroupView()
+                .addAddExpenseUseCase()
+                .addViewBalancesUseCase()
                 .build();
 
         application.setMinimumSize(new java.awt.Dimension(1100, 720));
