@@ -19,10 +19,6 @@ import java.util.function.Supplier;
 /**
  * Stores expenses and settlements in Supabase's "expenses" and "settlements" tables.
  * Groups come from the group storage it is given, so a group is only stored in one place.
- *
- * <p>getExpense, deleteExpense, replaceExpense and saveSettlement already match the
- * Delete Expense, Edit Expense and Settle Up storage interfaces from the open PRs;
- * once those are merged, add them to the implements list.</p>
  */
 public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
     private static final String EXPENSES = "expenses";
@@ -92,24 +88,24 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
         return currentEmail.get();
     }
 
-    /** Returns the expense with this id, or null if there isn't one. (Delete and Edit Expense) */
+    /** Returns the expense with this id, or null if there isn't one. */
     public Expense getExpense(String expenseId) {
         JSONArray rows = supabase.select(EXPENSES, SupabaseClient.eq(ID, expenseId));
         return rows.isEmpty() ? null : expenseFromJson(rows.getJSONObject(0));
     }
 
-    /** Removes the expense with this id. (Delete Expense) */
+    /** Removes the expense with this id. */
     public void deleteExpense(String expenseId) {
         supabase.delete(EXPENSES, SupabaseClient.eq(ID, expenseId));
     }
 
-    /** Swaps the stored expense that has the same id for this one. (Edit Expense) */
+    /** Swaps the stored expense that has the same id for this one. */
     public void replaceExpense(Expense expense) {
         // Same id, so the upsert updates the existing row and keeps its place in the list
         supabase.upsert(EXPENSES, ID, toJson(expense));
     }
 
-    /** Records a payment between two members. (Settle Up) */
+    /** Records a payment between two members. */
     public void saveSettlement(Settlement settlement) {
         JSONObject json = new JSONObject();
         json.put(ID, settlement.getId());

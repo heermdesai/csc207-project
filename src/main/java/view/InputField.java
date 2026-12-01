@@ -1,16 +1,22 @@
 package view;
 
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Insets;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 
 class InputField extends RoundedPanel {
 
     private static final int HEIGHT = 44;
+    static final String SHOW = "Show";
+    static final String HIDE = "Hide";
 
     private final JTextField field;
 
@@ -24,6 +30,9 @@ class InputField extends RoundedPanel {
         field.setCaretColor(Theme.INK);
         setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 14));
         add(field, BorderLayout.CENTER);
+        if (field instanceof JPasswordField) {
+            add(revealToggle((JPasswordField) field), BorderLayout.EAST);
+        }
         setAlignmentX(LEFT_ALIGNMENT);
         setPreferredSize(new Dimension(400, HEIGHT));
         setMaximumSize(new Dimension(Integer.MAX_VALUE, HEIGHT));
@@ -38,6 +47,26 @@ class InputField extends RoundedPanel {
                 setBorderColor(Theme.BORDER);
             }
         });
+    }
+
+    static JButton revealToggle(JPasswordField passwordField) {
+        final char hiddenChar = passwordField.getEchoChar();
+        final JButton toggle = new JButton(SHOW);
+        toggle.setFont(Theme.font(Font.BOLD, 12f));
+        toggle.setForeground(Theme.MUTED);
+        toggle.setContentAreaFilled(false);
+        toggle.setBorderPainted(false);
+        toggle.setFocusPainted(false);
+        toggle.setFocusable(false);
+        toggle.setMargin(new Insets(0, 8, 0, 0));
+        toggle.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        toggle.setToolTipText("Show or hide the password");
+        toggle.addActionListener(evt -> {
+            final boolean hidden = passwordField.getEchoChar() != 0;
+            passwordField.setEchoChar(hidden ? (char) 0 : hiddenChar);
+            toggle.setText(hidden ? HIDE : SHOW);
+        });
+        return toggle;
     }
 
     JTextField getField() {

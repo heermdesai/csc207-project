@@ -55,6 +55,9 @@ import interface_adapter.logout.LogoutPresenter;
 import interface_adapter.signup.SignupController;
 import interface_adapter.signup.SignupPresenter;
 import interface_adapter.signup.SignupViewModel;
+import interface_adapter.view_dashboard.ViewDashboardController;
+import interface_adapter.view_dashboard.ViewDashboardPresenter;
+import interface_adapter.view_dashboard.ViewDashboardViewModel;
 import interface_adapter.view_members.ViewMembersController;
 import interface_adapter.view_members.ViewMembersPresenter;
 import interface_adapter.view_members.ViewMembersViewModel;
@@ -70,6 +73,9 @@ import use_case.logout.LogoutOutputBoundary;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupOutputBoundary;
+import use_case.view_dashboard.ViewDashboardInputBoundary;
+import use_case.view_dashboard.ViewDashboardInteractor;
+import use_case.view_dashboard.ViewDashboardOutputBoundary;
 import use_case.view_members.ViewMembersInputBoundary;
 import use_case.view_members.ViewMembersInteractor;
 import use_case.view_members.ViewMembersOutputBoundary;
@@ -226,6 +232,15 @@ public class AppBuilder {
         final JoinGroupInputBoundary joinGroupInteractor =
                 new JoinGroupInteractor(groupDataAccessObject, joinGroupPresenter);
         joinGroupView.setJoinGroupController(new JoinGroupController(joinGroupInteractor));
+        return this;
+    }
+
+    public AppBuilder addViewDashboardUseCase() {
+        final ViewDashboardViewModel viewDashboardViewModel = new ViewDashboardViewModel();
+        final ViewDashboardOutputBoundary viewDashboardPresenter = new ViewDashboardPresenter(viewDashboardViewModel);
+        final ViewDashboardInputBoundary viewDashboardInteractor = new ViewDashboardInteractor(
+                groupDataAccessObject, expenseDataAccessObject, userDataAccessObject, viewDashboardPresenter);
+        homeView.setDashboard(new ViewDashboardController(viewDashboardInteractor), viewDashboardViewModel);
         return this;
     }
 

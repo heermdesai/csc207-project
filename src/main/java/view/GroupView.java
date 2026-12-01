@@ -84,9 +84,13 @@ public class GroupView extends JPanel implements PropertyChangeListener {
 
         addExpenseButton.setPreferredSize(new Dimension(160, 40));
         addExpenseButton.addActionListener(evt -> openAddExpense());
+        final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttons.setOpaque(false);
+        buttons.add(new CopyButton("Copy code", 120, 40, () -> group == null ? null : group.getJoinCode()));
+        buttons.add(addExpenseButton);
         final JPanel actions = new JPanel(new BorderLayout());
         actions.setOpaque(false);
-        actions.add(addExpenseButton, BorderLayout.SOUTH);
+        actions.add(buttons, BorderLayout.SOUTH);
 
         final JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
