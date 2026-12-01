@@ -49,12 +49,14 @@ public class TransferSuggester {
             SuggestedTransfer payment;
             if (firstBalance.signum() < 0) {
                 payment = new SuggestedTransfer(emails.get(first), emails.get(other), amount);
+                balances.set(first, firstBalance.add(amount));
+                balances.set(other, otherBalance.subtract(amount));
             } else {
                 payment = new SuggestedTransfer(emails.get(other), emails.get(first), amount);
+                balances.set(first, firstBalance.subtract(amount));
+                balances.set(other, otherBalance.add(amount));
             }
 
-            balances.set(first, BigDecimal.ZERO);
-            balances.set(other, firstBalance.add(otherBalance));
             payments.add(payment);
             best = findBest(emails, balances, payments, best);
             payments.remove(payments.size() - 1);

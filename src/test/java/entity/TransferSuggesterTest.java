@@ -33,6 +33,21 @@ class TransferSuggesterTest {
     }
 
     @Test
+    void personOwedMoneyListedFirstStillGetsPaid() {
+        Map<String, BigDecimal> balances = new LinkedHashMap<>();
+        balances.put("alice@mail.com", new BigDecimal("40.00"));
+        balances.put("bob@mail.com", new BigDecimal("-15.00"));
+        balances.put("chen@mail.com", new BigDecimal("-25.00"));
+
+        List<SuggestedTransfer> transfers = new TransferSuggester().suggest(balances);
+
+        assertEquals(2, transfers.size());
+        for (SuggestedTransfer transfer : transfers) {
+            assertEquals("alice@mail.com", transfer.getToEmail());
+        }
+    }
+
+    @Test
     void noBalancesMeansNoPayments() {
         Map<String, BigDecimal> balances = new LinkedHashMap<>();
         balances.put("alice@mail.com", BigDecimal.ZERO);
