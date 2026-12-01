@@ -16,6 +16,7 @@ public class Main {
                 .addLogoutUseCase()
                 .addCreateGroupUseCase()
                 .addJoinGroupUseCase()
+                .addViewMembersUseCase()
                 .build();
 
         application.setMinimumSize(new java.awt.Dimension(1100, 720));
