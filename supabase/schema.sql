@@ -1,13 +1,10 @@
 -- Splitter database setup for Supabase.
--- Run this whole file once in your Supabase project: SQL Editor -> New query -> paste -> Run.
--- It is safe to run again; it only creates what is missing.
 
 create table if not exists public.users (
   email text primary key,
   password_hash text not null,
   created_at timestamptz not null default now()
 );
--- If users was made by an earlier version of this file, rename password to password_hash
 do $$
 begin
   if exists (select 1 from information_schema.columns
@@ -28,7 +25,6 @@ create table if not exists public.groups (
   members jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
--- In case groups was created earlier without created_at
 alter table public.groups add column if not exists created_at timestamptz not null default now();
 
 create table if not exists public.expenses (
