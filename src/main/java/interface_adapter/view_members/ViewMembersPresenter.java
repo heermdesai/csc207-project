@@ -28,8 +28,8 @@ public class ViewMembersPresenter implements ViewMembersOutputBoundary {
             if (members.size() == 1) {
                 inviteHint = "Only you so far. Share code " + group.getJoinCode() + " so friends can join.";
             }
-            rows.add(new ViewMembersState.GroupRow(group.getGroupName(), details,
-                    String.join(", ", members), inviteHint));
+            rows.add(new ViewMembersState.GroupRow(group.getGroupId(), group.getGroupName(), details,
+                    members, inviteHint));
         }
 
         ViewMembersState state = viewMembersViewModel.getState();

@@ -8,8 +8,6 @@ import entity.SplitStrategy;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import use_case.add_expense.AddExpenseDataAccessInterface;
-import use_case.view_balances.ViewBalancesDataAccessInterface;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,8 +24,7 @@ import java.util.function.Supplier;
  * Delete Expense, Edit Expense and Settle Up storage interfaces from the open PRs;
  * once those are merged, add them to the implements list.</p>
  */
-public class SupabaseExpenseDataAccessObject implements AddExpenseDataAccessInterface,
-        ViewBalancesDataAccessInterface {
+public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
     private static final String EXPENSES = "expenses";
     private static final String SETTLEMENTS = "settlements";
     private static final String ID = "id";
