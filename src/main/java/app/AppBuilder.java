@@ -47,6 +47,7 @@ import use_case.view_balances.ViewBalancesInputBoundary;
 import use_case.view_balances.ViewBalancesInteractor;
 import use_case.view_balances.ViewBalancesOutputBoundary;
 import view.AddExpenseView;
+import view.AppIcon;
 import view.GroupView;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_group.CreateGroupController;
@@ -97,6 +98,16 @@ import use_case.join_group.JoinGroupInputBoundary;
 import use_case.join_group.JoinGroupInteractor;
 import use_case.join_group.JoinGroupOutputBoundary;
 import view.JoinGroupView;
+
+import use_case.settle_up.SuggestTransfersInputBoundary;
+import use_case.settle_up.SuggestTransfersInteractor;
+import use_case.settle_up.RecordSettlementInteractor;
+import use_case.settle_up.SettleUpOutputBoundary;
+import use_case.settle_up.RecordSettlementInputBoundary;
+import interface_adapter.settle_up.SettleUpController;
+import interface_adapter.settle_up.SettleUpPresenter;
+import interface_adapter.settle_up.SettleUpViewModel;
+import view.SettleUpView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -152,6 +163,9 @@ public class AppBuilder {
     private ViewBalancesViewModel viewBalancesViewModel;
     private AddExpenseViewModel addExpenseViewModel;
     private AddExpenseView addExpenseView;
+
+    private SettleUpViewModel settleUpViewModel;
+    private SettleUpView settleUpView;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -265,6 +279,8 @@ public class AppBuilder {
         addExpenseView = new AddExpenseView(addExpenseViewModel);
         groupView.setAddExpenseView(addExpenseView, addExpenseViewModel);
         homeView.setGroupView(groupView);
+        settleUpViewModel = new SettleUpViewModel();
+        settleUpView = new SettleUpView(settleUpViewModel);
         return this;
     }
 
@@ -317,8 +333,28 @@ public class AppBuilder {
         return this;
     }
 
+    public AppBuilder addSettleUpUseCase() {
+        final SettleUpOutputBoundary settleUpPresenter =
+                new SettleUpPresenter(settleUpViewModel);
+
+        final SuggestTransfersInputBoundary suggestTransfersInteractor =
+                new SuggestTransfersInteractor(expenseDataAccessObject, settleUpPresenter);
+
+        final RecordSettlementInputBoundary recordSettlementInteractor =
+                new RecordSettlementInteractor(expenseDataAccessObject, settleUpPresenter);
+
+        final SettleUpController settleUpController =
+                new SettleUpController(suggestTransfersInteractor, recordSettlementInteractor);
+
+        settleUpView.setSettleUpController(settleUpController);
+        settleUpView.setSettleUpController(settleUpController);
+        groupView.setSettleUpView(settleUpView, settleUpController);
+        return this;
+    }
+
     public JFrame build() {
         final JFrame application = new JFrame("Splitter");
+        AppIcon.apply(application);
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 
         application.add(cardPanel);
