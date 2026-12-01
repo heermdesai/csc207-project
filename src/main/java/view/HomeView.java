@@ -14,6 +14,7 @@ import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -44,6 +45,7 @@ public class HomeView extends JPanel implements PropertyChangeListener {
     private final JPanel expensesSlot = slot("Expenses added to your groups will show up here.");
     private LogoutController logoutController;
     private CreateGroupView createGroupView;
+    private JoinGroupView joinGroupView;
 
     public HomeView(LoggedInViewModel loggedInViewModel) {
         this.loggedInViewModel = loggedInViewModel;
@@ -98,9 +100,16 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         final PrimaryButton newGroup = new PrimaryButton("+ New group");
         newGroup.setPreferredSize(new Dimension(150, 40));
         newGroup.addActionListener(evt -> openCreateGroup());
+        final SecondaryButton joinGroup = new SecondaryButton("Join group", Theme.INK, Theme.INK, Theme.LIME);
+        joinGroup.setPreferredSize(new Dimension(130, 40));
+        joinGroup.addActionListener(evt -> openJoinGroup());
+        final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        buttons.setOpaque(false);
+        buttons.add(joinGroup);
+        buttons.add(newGroup);
         final JPanel actions = new JPanel(new BorderLayout());
         actions.setOpaque(false);
-        actions.add(newGroup, BorderLayout.NORTH);
+        actions.add(buttons, BorderLayout.NORTH);
         top.add(actions, BorderLayout.EAST);
         main.add(top, BorderLayout.NORTH);
 
@@ -209,6 +218,23 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         dialog.pack();
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
+    }
+
+    private void openJoinGroup() {
+        if (joinGroupView == null) {
+            return;
+        }
+        joinGroupView.prepare(loggedInViewModel.getState().getEmail());
+        final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Join group",
+                JDialog.ModalityType.APPLICATION_MODAL);
+        dialog.setContentPane(joinGroupView);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }
+
+    public void setJoinGroupView(JoinGroupView joinGroupView) {
+        this.joinGroupView = joinGroupView;
     }
 
     public void setCreateGroupView(CreateGroupView createGroupView) {

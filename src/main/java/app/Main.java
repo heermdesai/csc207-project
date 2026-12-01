@@ -10,10 +10,12 @@ public class Main {
                 .addSignupView()
                 .addHomeView()
                 .addCreateGroupView()
+                .addJoinGroupView()
                 .addSignupUseCase()
                 .addLoginUseCase()
                 .addLogoutUseCase()
                 .addCreateGroupUseCase()
+                .addJoinGroupUseCase()
                 .build();
 
         application.setMinimumSize(new java.awt.Dimension(1100, 720));
