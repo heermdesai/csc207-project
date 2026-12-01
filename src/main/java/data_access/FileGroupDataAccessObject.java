@@ -4,6 +4,7 @@ import entity.Group;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import use_case.create_group.CreateGroupDataAccessInterface;
+import use_case.join_group.JoinGroupDataAccessInterface;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -16,7 +17,7 @@ import java.util.Map;
 /**
  * Stores groups in a JSON file so they are still there after the app closes.
  */
-public class FileGroupDataAccessObject implements CreateGroupDataAccessInterface {
+public class FileGroupDataAccessObject implements CreateGroupDataAccessInterface, JoinGroupDataAccessInterface {
     private final Path file;
     private final Map<String, Group> groupsById = new LinkedHashMap<>();
 
@@ -44,6 +45,7 @@ public class FileGroupDataAccessObject implements CreateGroupDataAccessInterface
     }
 
     /** Returns the group with this join code, or null if there isn't one. */
+    @Override
     public Group getByJoinCode(String joinCode) {
         for (Group group : groupsById.values()) {
             if (group.getJoinCode().equals(joinCode)) {
