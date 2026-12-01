@@ -3,7 +3,6 @@ package use_case.settle_up;
 import entity.Expense;
 import entity.Group;
 import entity.Settlement;
-import entity.SuggestedTransfer;
 import entity.EqualSplitStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -91,7 +90,7 @@ class SettleUpInteractorTest {
 
         assertNull(presenter.errorMessage);
         assertEquals(1, presenter.successData.getTransfers().size());
-        SuggestedTransfer transfer = presenter.successData.getTransfers().get(0);
+        SettleUpOutputData.TransferRow transfer = presenter.successData.getTransfers().get(0);
         assertEquals(BOB, transfer.getFromEmail());
         assertEquals(ALICE, transfer.getToEmail());
         assertEquals(0, new BigDecimal("15.00").compareTo(transfer.getAmount()));

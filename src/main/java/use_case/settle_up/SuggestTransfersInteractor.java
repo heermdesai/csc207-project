@@ -46,7 +46,8 @@ public class SuggestTransfersInteractor implements SuggestTransfersInputBoundary
                 dataAccess.getExpenses(group.getId()),
                 dataAccess.getSettlements(group.getId()));
         List<SuggestedTransfer> transfers = new TransferSuggester().suggest(balances);
-        presenter.prepareSuccessView(new SettleUpOutputData(transfers, group.getBaseCurrency()));
+        presenter.prepareSuccessView(SettleUpOutputData.fromSuggestedTransfers(
+                transfers, group.getBaseCurrency()));
     }
 
     private boolean isCurrentUserMember(Group group) {

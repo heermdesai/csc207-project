@@ -70,7 +70,7 @@ public class RecordSettlementInteractor implements RecordSettlementInputBoundary
         Settlement settlement = new Settlement(UUID.randomUUID().toString(), group.getId(),
                 inputData.getFromEmail(), inputData.getToEmail(), amount, LocalDate.now());
         dataAccess.saveSettlement(settlement);
-        presenter.prepareSuccessView(new SettleUpOutputData(
+        presenter.prepareSuccessView(SettleUpOutputData.fromSuggestedTransfers(
                 getSuggestions(group), group.getBaseCurrency()));
     }
 
