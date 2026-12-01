@@ -4,4 +4,5 @@ target/
 *.iml
 users.csv
 groups.json
+expenses.json
 supabase.properties

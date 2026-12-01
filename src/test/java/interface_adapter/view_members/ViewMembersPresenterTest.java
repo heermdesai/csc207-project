@@ -17,13 +17,15 @@ class ViewMembersPresenterTest {
         ViewMembersPresenter presenter = new ViewMembersPresenter(viewModel);
 
         presenter.prepareSuccessView(new ViewMembersOutputData(List.of(
-                new GroupMembersData("Solo", "K7X2QP", "CAD", List.of("a@mail.com")),
-                new GroupMembersData("Trip", "ABC234", "USD", List.of("a@mail.com", "b@mail.com")))));
+                new GroupMembersData("g1", "Solo", "K7X2QP", "CAD", List.of("a@mail.com")),
+                new GroupMembersData("g2", "Trip", "ABC234", "USD", List.of("a@mail.com", "b@mail.com")))));
 
         List<ViewMembersState.GroupRow> rows = viewModel.getState().getGroups();
         assertEquals("Only you so far. Share code K7X2QP so friends can join.", rows.get(0).getInviteHint());
         assertNull(rows.get(1).getInviteHint());
         assertEquals("a@mail.com, b@mail.com", rows.get(1).getMembers());
         assertEquals("Code ABC234 · USD · 2 members", rows.get(1).getDetails());
+        assertEquals("g2", rows.get(1).getGroupId());
+        assertEquals(List.of("a@mail.com", "b@mail.com"), rows.get(1).getMemberEmails());
     }
 }

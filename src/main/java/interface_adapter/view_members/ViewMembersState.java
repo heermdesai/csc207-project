@@ -14,16 +14,29 @@ public class ViewMembersState {
      * One group as the screen shows it.
      */
     public static class GroupRow {
+        private final String groupId;
         private final String name;
         private final String details;
         private final String members;
         private final String inviteHint;
+        private final List<String> memberEmails;
 
-        public GroupRow(String name, String details, String members, String inviteHint) {
+        public GroupRow(String groupId, String name, String details, List<String> memberEmails,
+                        String inviteHint) {
+            this.groupId = groupId;
+            this.memberEmails = new ArrayList<>(memberEmails);
             this.name = name;
             this.details = details;
-            this.members = members;
+            this.members = String.join(", ", memberEmails);
             this.inviteHint = inviteHint;
+        }
+
+        public String getGroupId() {
+            return groupId;
+        }
+
+        public List<String> getMemberEmails() {
+            return new ArrayList<>(memberEmails);
         }
 
         public String getName() {
