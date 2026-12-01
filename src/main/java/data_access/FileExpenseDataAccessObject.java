@@ -128,6 +128,13 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
         }
     }
 
+    @Override
+    public void deleteAllForGroup(String groupId) {
+        expenses.removeIf(expense -> expense.getGroupId().equals(groupId));
+        settlements.removeIf(settlement -> settlement.getGroupId().equals(groupId));
+        writeFile();
+    }
+
     private void writeFile() {
         JSONArray expensesJson = new JSONArray();
         for (Expense expense : expenses) {

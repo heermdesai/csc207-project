@@ -105,6 +105,13 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
         supabase.upsert(EXPENSES, ID, toJson(expense));
     }
 
+    /** Removes every expense and settlement of this group. */
+    @Override
+    public void deleteAllForGroup(String groupId) {
+        supabase.delete(EXPENSES, SupabaseClient.eq(GROUP_ID, groupId));
+        supabase.delete(SETTLEMENTS, SupabaseClient.eq(GROUP_ID, groupId));
+    }
+
     /** Records a payment between two members. */
     public void saveSettlement(Settlement settlement) {
         JSONObject json = new JSONObject();

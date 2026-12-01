@@ -84,4 +84,15 @@ class SupabaseGroupDataAccessObjectTest {
 
         assertThrows(RuntimeException.class, () -> wrongKey.existsByJoinCode("ABC234"));
     }
+
+    @Test
+    void deletedGroupIsGone() {
+        dao.save(new Group("g1", "Trip", "XYZ789", "USD", "a@mail.com"));
+        dao.save(new Group("g2", "Other", "ABC234", "CAD", "a@mail.com"));
+
+        dao.deleteGroup("g1");
+
+        assertNull(dao.getGroup("g1"));
+        assertEquals(1, supabase.rowCount("groups"));
+    }
 }

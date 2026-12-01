@@ -49,6 +49,11 @@ public class SupabaseGroupDataAccessObject implements GroupDataAccess {
     }
 
     @Override
+    public void deleteGroup(String groupId) {
+        supabase.delete(TABLE, SupabaseClient.eq(ID, groupId));
+    }
+
+    @Override
     public void save(Group group) {
         supabase.upsert(TABLE, ID, toJson(group));
     }
