@@ -31,6 +31,7 @@ public class AddExpensePresenter implements AddExpenseOutputBoundary {
 
         AddExpenseState state = addExpenseViewModel.getState();
         state.addExpenseRow(row);
+        state.addExpenseId(outputData.getExpenseId());
         state.setErrorMessage(null);
         state.setSuccessMessage("Added " + outputData.getDescription() + ".");
         addExpenseViewModel.setState(state);

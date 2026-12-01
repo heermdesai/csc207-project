@@ -3,6 +3,7 @@ package view;
 import interface_adapter.add_expense.AddExpenseController;
 import interface_adapter.add_expense.AddExpenseState;
 import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.delete_expense.DeleteExpenseController;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -12,6 +13,8 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
@@ -41,6 +44,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
 
     private final AddExpenseViewModel addExpenseViewModel;
     private AddExpenseController addExpenseController;
+    private DeleteExpenseController deleteExpenseController;
 
     private final JTextField descriptionField = new JTextField();
     private final JTextField amountField = new JTextField();
@@ -49,6 +53,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     private final List<JCheckBox> participantBoxes = new ArrayList<>();
     private final JLabel messageLabel = AuthLayout.text(" ", Font.PLAIN, 13f, Theme.MUTED);
     private final DefaultListModel<String> expenseListModel = new DefaultListModel<>();
+    private final JList<String> expenseList = new JList<>(expenseListModel);
     private final JLabel emptyExpenses = AuthLayout.text("No expenses yet.", Font.PLAIN, 13f, Theme.MUTED);
 
     private List<String> shownMembers = new ArrayList<>();
@@ -98,10 +103,10 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     }
 
     private JPanel expensesCard() {
-        final JList<String> list = new JList<>(expenseListModel);
+        final JList<String> list = expenseList;
         list.setCellRenderer(expenseRowRenderer());
         list.setOpaque(false);
-        list.setFocusable(false);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         list.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
@@ -125,6 +130,11 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         card.setBorder(BorderFactory.createEmptyBorder(22, 24, 22, 24));
         card.add(AuthLayout.text("Expenses", Font.BOLD, 16f, Theme.INK), BorderLayout.NORTH);
         card.add(body, BorderLayout.CENTER);
+
+        final SecondaryButton deleteButton = new SecondaryButton("Delete selected", Theme.ERROR, Theme.BORDER, Theme.CANVAS);
+        deleteButton.addActionListener(event -> deleteSelected());
+        card.add(deleteButton, BorderLayout.SOUTH);
+
         return card;
     }
 
@@ -137,6 +147,10 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
             final JLabel row = new JLabel("<html><body style='width:" + width + "px'>" + text + "</body></html>");
             row.setFont(Theme.font(Font.PLAIN, 13f));
             row.setForeground(Theme.INK);
+            if (selected) {
+                row.setOpaque(true);
+                row.setBackground(Theme.CANVAS);
+            }
             row.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(index == 0 ? 0 : 1, 0, 0, 0, Theme.BORDER),
                     BorderFactory.createEmptyBorder(ROW_PADDING, 0, ROW_PADDING, 0)));
@@ -167,6 +181,26 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
 
     public void setAddExpenseController(AddExpenseController addExpenseController) {
         this.addExpenseController = addExpenseController;
+    }
+
+    public void setDeleteExpenseController(DeleteExpenseController deleteExpenseController) {
+        this.deleteExpenseController = deleteExpenseController;
+    }
+
+    /** Runs when "Delete selected" is clicked. */
+    private void deleteSelected() {
+        final int row = expenseList.getSelectedIndex();
+        if (row == -1) {
+            messageLabel.setForeground(Theme.ERROR);
+            messageLabel.setText("Select an expense to delete.");
+            return;
+        }
+        final int answer = JOptionPane.showConfirmDialog(this, "Delete this expense?",
+                "Delete expense", JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            final String expenseId = addExpenseViewModel.getState().getExpenseIds().get(row);
+            deleteExpenseController.execute(expenseId);
+        }
     }
 
     private void submit() {

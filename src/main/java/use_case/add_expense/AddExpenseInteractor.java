@@ -93,7 +93,7 @@ public class AddExpenseInteractor implements AddExpenseInputBoundary {
         dataAccessObject.saveExpense(expense);
 
         // 7. Tell the presenter
-        AddExpenseOutputData outputData = new AddExpenseOutputData(description, amount,
+        AddExpenseOutputData outputData = new AddExpenseOutputData(expense.getId(), description, amount,
                 group.getBaseCurrency(), payerEmail, expense.getShares());
         presenter.prepareSuccessView(outputData);
     }
