@@ -18,15 +18,17 @@ public class ViewMembersState {
     public static class GroupRow {
         private final String groupId;
         private final String name;
+        private final String joinCode;
         private final String details;
         private final String members;
         private final String inviteHint;
         private final List<String> memberEmails;
         private final Map<String, String> memberNames;
 
-        public GroupRow(String groupId, String name, String details, List<String> memberEmails,
+        public GroupRow(String groupId, String name, String joinCode, String details, List<String> memberEmails,
                         Map<String, String> memberNames, String inviteHint) {
             this.groupId = groupId;
+            this.joinCode = joinCode;
             this.memberEmails = new ArrayList<>(memberEmails);
             this.memberNames = new LinkedHashMap<>(memberNames);
             this.name = name;
@@ -58,6 +60,10 @@ public class ViewMembersState {
 
         public String getName() {
             return name;
+        }
+
+        public String getJoinCode() {
+            return joinCode;
         }
 
         public String getDetails() {
