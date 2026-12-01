@@ -8,7 +8,6 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
-import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -186,12 +185,7 @@ final class AuthLayout {
     static JPanel logo() {
         final JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         row.setOpaque(false);
-        final RoundedPanel mark = new RoundedPanel(new BorderLayout(), 14, Theme.LIME, null);
-        mark.setPreferredSize(new Dimension(34, 34));
-        final JLabel letter = text("S", Font.BOLD, 17f, Theme.INK);
-        letter.setHorizontalAlignment(SwingConstants.CENTER);
-        mark.add(letter, BorderLayout.CENTER);
-        row.add(mark);
+        row.add(new LogoMark(32));
         row.add(text("Splitter", Font.BOLD, 19f, Color.WHITE));
         return row;
     }
