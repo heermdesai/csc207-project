@@ -85,4 +85,19 @@ class FileExpenseDataAccessObjectTest {
         loggedIn[0] = BOB;
         assertEquals(BOB, storage.getCurrentEmail());
     }
+
+    @Test
+    void deletingAGroupsExpensesKeepsOtherGroupsAfterReopening() {
+        FileExpenseDataAccessObject dao = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+        dao.saveExpense(dinner("e1", "g1"));
+        dao.saveExpense(dinner("e2", "g2"));
+        dao.saveSettlement(new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("30.00"), LocalDate.of(2026, 11, 30)));
+
+        dao.deleteAllForGroup("g1");
+        FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+
+        assertTrue(reopened.getExpenses("g1").isEmpty());
+        assertTrue(reopened.getSettlements("g1").isEmpty());
+        assertEquals(1, reopened.getExpenses("g2").size());
+    }
 }

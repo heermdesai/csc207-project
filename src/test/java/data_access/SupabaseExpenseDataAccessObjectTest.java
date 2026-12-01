@@ -109,4 +109,18 @@ class SupabaseExpenseDataAccessObjectTest {
         loggedIn = BOB;
         assertEquals(BOB, dao.getCurrentEmail());
     }
+
+    @Test
+    void deletingAGroupsExpensesKeepsOtherGroups() {
+        dao.saveExpense(expense("e1", "Groceries", "10.00"));
+        dao.saveSettlement(new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("5.00"), DAY));
+        dao.saveExpense(new Expense("e2", "other-group", "Taxi", BOB, List.of(BOB), new BigDecimal("8.00"),
+                "CAD", DAY, new EqualSplitStrategy()));
+
+        dao.deleteAllForGroup("g1");
+
+        assertTrue(dao.getExpenses("g1").isEmpty());
+        assertTrue(dao.getSettlements("g1").isEmpty());
+        assertEquals(1, dao.getExpenses("other-group").size());
+    }
 }

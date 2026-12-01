@@ -16,6 +16,9 @@ import interface_adapter.add_expense.AddExpenseController;
 import interface_adapter.add_expense.AddExpensePresenter;
 import interface_adapter.add_expense.AddExpenseViewModel;
 import interface_adapter.delete_expense.DeleteExpenseController;
+import interface_adapter.delete_group.DeleteGroupController;
+import interface_adapter.delete_group.DeleteGroupPresenter;
+import interface_adapter.delete_group.DeleteGroupViewModel;
 import interface_adapter.delete_expense.DeleteExpensePresenter;
 import interface_adapter.edit_expense.EditExpenseController;
 import interface_adapter.edit_expense.EditExpensePresenter;
@@ -29,6 +32,9 @@ import use_case.add_expense.AddExpenseInputBoundary;
 import use_case.add_expense.AddExpenseInteractor;
 import use_case.add_expense.AddExpenseOutputBoundary;
 import use_case.delete_expense.DeleteExpenseInputBoundary;
+import use_case.delete_group.DeleteGroupInputBoundary;
+import use_case.delete_group.DeleteGroupInteractor;
+import use_case.delete_group.DeleteGroupOutputBoundary;
 import use_case.delete_expense.DeleteExpenseInteractor;
 import use_case.delete_expense.DeleteExpenseOutputBoundary;
 import use_case.edit_expense.EditExpenseInputBoundary;
@@ -307,6 +313,15 @@ public class AppBuilder {
         final LoadExpensesInputBoundary loadExpensesInteractor =
                 new LoadExpensesInteractor(expenseDataAccessObject, loadExpensesPresenter);
         groupView.setLoadExpensesController(new LoadExpensesController(loadExpensesInteractor));
+        return this;
+    }
+
+    public AppBuilder addDeleteGroupUseCase() {
+        final DeleteGroupViewModel deleteGroupViewModel = new DeleteGroupViewModel();
+        final DeleteGroupOutputBoundary deleteGroupPresenter = new DeleteGroupPresenter(deleteGroupViewModel);
+        final DeleteGroupInputBoundary deleteGroupInteractor = new DeleteGroupInteractor(
+                groupDataAccessObject, expenseDataAccessObject, deleteGroupPresenter);
+        groupView.setDeleteGroup(new DeleteGroupController(deleteGroupInteractor), deleteGroupViewModel);
         return this;
     }
 

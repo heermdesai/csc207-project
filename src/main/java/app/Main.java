@@ -25,6 +25,7 @@ public class Main {
                 .addLoadExpensesUseCase()
                 .addViewBalancesUseCase()
                 .addSettleUpUseCase()
+                .addDeleteGroupUseCase()
                 .addViewDashboardUseCase()
                 .build();
 

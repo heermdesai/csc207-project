@@ -53,4 +53,17 @@ class FileGroupDataAccessObjectTest {
         assertEquals("USD", loaded.getBaseCurrency());
         assertEquals(List.of("a@mail.com", "b@mail.com"), loaded.getMemberEmails());
     }
+
+    @Test
+    void deletedGroupIsGoneAfterReopening() {
+        FileGroupDataAccessObject dao = new FileGroupDataAccessObject(groupsFile());
+        dao.save(new Group("g1", "Roommates", "ABC234", "CAD", "a@mail.com"));
+        dao.save(new Group("g2", "Trip", "XYZ789", "CAD", "a@mail.com"));
+
+        dao.deleteGroup("g1");
+        FileGroupDataAccessObject reopened = new FileGroupDataAccessObject(groupsFile());
+
+        assertNull(reopened.getGroup("g1"));
+        assertEquals("Trip", reopened.getGroup("g2").getName());
+    }
 }

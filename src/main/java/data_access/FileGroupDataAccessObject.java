@@ -67,6 +67,13 @@ public class FileGroupDataAccessObject implements GroupDataAccess {
         return groups;
     }
 
+    @Override
+    public void deleteGroup(String groupId) {
+        if (groupsById.remove(groupId) != null) {
+            writeFile();
+        }
+    }
+
     private void load() {
         try {
             String text = Files.readString(file, StandardCharsets.UTF_8);

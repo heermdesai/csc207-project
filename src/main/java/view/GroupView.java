@@ -2,6 +2,9 @@ package view;
 
 import interface_adapter.add_expense.AddExpenseState;
 import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.delete_group.DeleteGroupController;
+import interface_adapter.delete_group.DeleteGroupState;
+import interface_adapter.delete_group.DeleteGroupViewModel;
 import interface_adapter.load_expenses.LoadExpensesController;
 import interface_adapter.view_balances.ViewBalancesController;
 import interface_adapter.view_balances.ViewBalancesState;
@@ -13,6 +16,7 @@ import javax.swing.Box;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
@@ -53,6 +57,7 @@ public class GroupView extends JPanel implements PropertyChangeListener {
 
     private ViewBalancesController viewBalancesController;
     private LoadExpensesController loadExpensesController;
+    private DeleteGroupController deleteGroupController;
     private AddExpenseView addExpenseView;
     private AddExpenseViewModel addExpenseViewModel;
     private Runnable onBack = () -> { };
@@ -91,6 +96,11 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         addExpenseButton.addActionListener(evt -> openAddExpense());
         final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttons.setOpaque(false);
+        final SecondaryButton deleteButton = new SecondaryButton("Delete group", Theme.ERROR, Theme.BORDER,
+                Theme.CANVAS);
+        deleteButton.setPreferredSize(new Dimension(130, 40));
+        deleteButton.addActionListener(evt -> confirmDeleteGroup());
+        buttons.add(deleteButton);
         buttons.add(new CopyButton("Copy code", 120, 40, () -> group == null ? null : group.getJoinCode()));
         
         settleUpButton.setPreferredSize(new Dimension(130, 40));
@@ -157,6 +167,37 @@ public class GroupView extends JPanel implements PropertyChangeListener {
 
     public void setLoadExpensesController(LoadExpensesController loadExpensesController) {
         this.loadExpensesController = loadExpensesController;
+    }
+
+    /** Connects the Delete group button to the Delete Group use case. */
+    public void setDeleteGroup(DeleteGroupController controller, DeleteGroupViewModel viewModel) {
+        this.deleteGroupController = controller;
+        viewModel.addPropertyChangeListener(evt -> showDeleteResult(viewModel.getState()));
+    }
+
+    private void confirmDeleteGroup() {
+        if (deleteGroupController == null || group == null) {
+            return;
+        }
+        final int answer = JOptionPane.showConfirmDialog(this,
+                "Delete \u201c" + group.getName() + "\u201d? Its expenses are removed for everyone, "
+                        + "and this can't be undone.",
+                "Delete group", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (answer == JOptionPane.YES_OPTION) {
+            deleteGroupController.execute(groupId, currentEmail);
+        }
+    }
+
+    private void showDeleteResult(DeleteGroupState state) {
+        if (state.getErrorMessage() != null) {
+            JOptionPane.showMessageDialog(this, state.getErrorMessage(), "Delete group",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+        else if (state.getDeletedGroupName() != null) {
+            group = null;
+            groupId = null;
+            onBack.run();
+        }
     }
 
     public void setViewBalancesController(ViewBalancesController viewBalancesController) {

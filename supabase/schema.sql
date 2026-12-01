@@ -78,5 +78,5 @@ drop policy if exists "Splitter app can read and write settlements" on public.se
 create policy "Splitter app can read and write settlements"
   on public.settlements for all to anon using (true) with check (true);
 
-grant select, insert, update on public.users, public.groups, public.settlements to anon;
-grant select, insert, update, delete on public.expenses to anon;
+grant select, insert, update on public.users to anon;
+grant select, insert, update, delete on public.groups, public.expenses, public.settlements to anon;
