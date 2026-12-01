@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 public class SignupInteractor implements SignupInputBoundary {
 
     static final int MIN_PASSWORD_LENGTH = 8;
+    static final int MAX_NAME_LENGTH = 40;
     private static final Pattern EMAIL_FORMAT = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     private final SignupUserDataAccessInterface userDataAccessObject;
@@ -28,11 +29,15 @@ public class SignupInteractor implements SignupInputBoundary {
 
     @Override
     public void execute(SignupInputData signupInputData) {
+        final String name = signupInputData.getName() == null ? "" : signupInputData.getName().trim();
         final String email = normalize(signupInputData.getEmail());
         final String password = signupInputData.getPassword();
 
-        if (email.isEmpty() || password.isEmpty()) {
+        if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
             userPresenter.prepareFailView("Please fill in every field.");
+        }
+        else if (name.length() > MAX_NAME_LENGTH) {
+            userPresenter.prepareFailView("Name must be " + MAX_NAME_LENGTH + " characters or less.");
         }
         else if (!EMAIL_FORMAT.matcher(email).matches()) {
             userPresenter.prepareFailView("Enter a valid email address.");
@@ -47,7 +52,7 @@ public class SignupInteractor implements SignupInputBoundary {
             userPresenter.prepareFailView("An account with this email already exists.");
         }
         else {
-            final User user = userFactory.create(email, password);
+            final User user = userFactory.create(name, email, password);
             userDataAccessObject.save(user);
             userPresenter.prepareSuccessView(new SignupOutputData(user.getEmail(), false));
         }

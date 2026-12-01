@@ -29,6 +29,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class GroupView extends JPanel implements PropertyChangeListener {
 
@@ -50,6 +51,7 @@ public class GroupView extends JPanel implements PropertyChangeListener {
     private Runnable onBack = () -> { };
     private String groupId;
     private String currentEmail;
+    private ViewMembersState.GroupRow group;
 
     public GroupView(ViewBalancesViewModel viewBalancesViewModel) {
         this.viewBalancesViewModel = viewBalancesViewModel;
@@ -155,12 +157,13 @@ public class GroupView extends JPanel implements PropertyChangeListener {
 
     public void open(ViewMembersState.GroupRow group, String email) {
         final boolean sameGroup = group.getGroupId().equals(groupId);
+        this.group = group;
         groupId = group.getGroupId();
         currentEmail = email;
         nameLabel.setText(group.getName());
         detailsLabel.setText(group.getDetails());
         showMembers(group.getMemberEmails());
-        prepareAddExpense(group.getMemberEmails(), sameGroup);
+        prepareAddExpense(group.getMemberEmails(), group.getMemberNames(), sameGroup);
         addExpenseButton.setEnabled(addExpenseView != null);
         if (!sameGroup) {
             balancesList.removeAll();
@@ -185,9 +188,15 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         row.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
                 BorderFactory.createEmptyBorder(10, 0, 10, 0)));
-        row.add(avatar(email), BorderLayout.WEST);
-        final String name = email.equalsIgnoreCase(currentEmail) ? email + " (you)" : email;
-        row.add(AuthLayout.text(name, Font.PLAIN, 13f, Theme.INK), BorderLayout.CENTER);
+        final String name = group == null ? email : group.getNameFor(email);
+        row.add(avatar(name), BorderLayout.WEST);
+        final JPanel who = AuthLayout.formColumn();
+        final String shownName = email.equalsIgnoreCase(currentEmail) ? name + " (you)" : name;
+        who.add(AuthLayout.text(shownName, Font.BOLD, 13f, Theme.INK));
+        if (!name.equals(email)) {
+            who.add(AuthLayout.text(email, Font.PLAIN, 11f, Theme.MUTED));
+        }
+        row.add(who, BorderLayout.CENTER);
         if (right != null) {
             row.add(AuthLayout.text(right, Font.BOLD, 13f, rightColor), BorderLayout.EAST);
         }
@@ -195,23 +204,24 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         return row;
     }
 
-    private static JComponent avatar(String email) {
+    private static JComponent avatar(String name) {
         final RoundedPanel circle = new RoundedPanel(new BorderLayout(), 28, Theme.LIME_SOFT, null);
         circle.setPreferredSize(new Dimension(28, 28));
-        final String initial = email.isEmpty() ? "?" : email.substring(0, 1).toUpperCase(Locale.ROOT);
+        final String initial = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT);
         final JLabel letter = AuthLayout.text(initial, Font.BOLD, 12f, Theme.INK);
         letter.setHorizontalAlignment(JLabel.CENTER);
         circle.add(letter, BorderLayout.CENTER);
         return circle;
     }
 
-    private void prepareAddExpense(List<String> memberEmails, boolean sameGroup) {
+    private void prepareAddExpense(List<String> memberEmails, Map<String, String> memberNames, boolean sameGroup) {
         if (addExpenseViewModel == null) {
             return;
         }
         final AddExpenseState state = addExpenseViewModel.getState();
         state.setGroupId(groupId);
         state.setMemberEmails(memberEmails);
+        state.setMemberNames(memberNames);
         if (!sameGroup) {
             state.setExpenseRows(new ArrayList<>());
         }
@@ -225,7 +235,8 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         if (addExpenseView == null) {
             return;
         }
-        prepareAddExpense(addExpenseViewModel.getState().getMemberEmails(), true);
+        final AddExpenseState current = addExpenseViewModel.getState();
+        prepareAddExpense(current.getMemberEmails(), current.getMemberNames(), true);
         final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Add expense",
                 JDialog.ModalityType.APPLICATION_MODAL);
         dialog.setContentPane(addExpenseView);

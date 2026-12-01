@@ -5,8 +5,11 @@
 create table if not exists public.users (
   email text primary key,
   password_hash text not null,
+  name text,
   created_at timestamptz not null default now()
 );
+-- Accounts made before names were added get a name column too (empty names fall back to the email)
+alter table public.users add column if not exists name text;
 -- If users was made by an earlier version of this file, rename password to password_hash
 do $$
 begin

@@ -55,7 +55,7 @@ class ViewMembersInteractorTest {
     void setUp() {
         storage = new FakeGroupStorage();
         presenter = new FakePresenter();
-        interactor = new ViewMembersInteractor(storage, presenter);
+        interactor = new ViewMembersInteractor(storage, email -> email.split("@")[0].toUpperCase(), presenter);
 
         Group trip = new Group("g1", "Trip", "K7X2QP", "CAD", ANAHITA);
         trip.addMember(SAANVI);
@@ -74,6 +74,7 @@ class ViewMembersInteractorTest {
         assertEquals("Trip", groups.get(0).getGroupName());
         assertEquals("K7X2QP", groups.get(0).getJoinCode());
         assertEquals(List.of(ANAHITA, SAANVI), groups.get(0).getMemberEmails());
+        assertEquals(ANAHITA.split("@")[0].toUpperCase(), groups.get(0).getMemberNames().get(ANAHITA));
     }
 
     @Test

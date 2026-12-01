@@ -217,7 +217,7 @@ public class AppBuilder {
         final ViewMembersViewModel viewMembersViewModel = new ViewMembersViewModel();
         final ViewMembersOutputBoundary viewMembersPresenter = new ViewMembersPresenter(viewMembersViewModel);
         final ViewMembersInputBoundary viewMembersInteractor =
-                new ViewMembersInteractor(groupDataAccessObject, viewMembersPresenter);
+                new ViewMembersInteractor(groupDataAccessObject, userDataAccessObject, viewMembersPresenter);
         homeView.setViewMembers(new ViewMembersController(viewMembersInteractor), viewMembersViewModel);
         return this;
     }

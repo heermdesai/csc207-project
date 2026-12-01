@@ -20,6 +20,7 @@ public class SignupView extends JPanel implements PropertyChangeListener {
     private final String viewName = "sign up";
 
     private final SignupViewModel signupViewModel;
+    private final JTextField nameInputField = new JTextField();
     private final JTextField emailInputField = new JTextField();
     private final JPasswordField passwordInputField = new JPasswordField();
     private final JPasswordField repeatPasswordInputField = new JPasswordField();
@@ -39,6 +40,8 @@ public class SignupView extends JPanel implements PropertyChangeListener {
         form.add(Box.createVerticalStrut(28));
         form.add(AuthLayout.heading("Create your account", "Use your email. Takes 20 seconds."));
         form.add(Box.createVerticalStrut(24));
+        form.add(AuthLayout.field("Name", new InputField(nameInputField), null));
+        form.add(Box.createVerticalStrut(18));
         form.add(AuthLayout.field("Email", new InputField(emailInputField), null));
         form.add(Box.createVerticalStrut(18));
         form.add(AuthLayout.field("Password", new InputField(passwordInputField),
@@ -58,6 +61,11 @@ public class SignupView extends JPanel implements PropertyChangeListener {
     }
 
     private void addListeners() {
+        nameInputField.getDocument().addDocumentListener(new TextChangeListener(() -> {
+            final SignupState state = signupViewModel.getState();
+            state.setName(nameInputField.getText());
+            signupViewModel.setState(state);
+        }));
         emailInputField.getDocument().addDocumentListener(new TextChangeListener(() -> {
             final SignupState state = signupViewModel.getState();
             state.setEmail(emailInputField.getText().trim());
@@ -78,7 +86,7 @@ public class SignupView extends JPanel implements PropertyChangeListener {
     private void submit() {
         final SignupState state = signupViewModel.getState();
         AuthLayout.showError(errorLabel, null);
-        signupController.execute(state.getEmail(), state.getPassword(), state.getRepeatPassword());
+        signupController.execute(state.getName(), state.getEmail(), state.getPassword(), state.getRepeatPassword());
     }
 
     @Override

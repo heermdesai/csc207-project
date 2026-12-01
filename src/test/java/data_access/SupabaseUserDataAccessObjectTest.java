@@ -31,16 +31,18 @@ class SupabaseUserDataAccessObjectTest {
 
     @Test
     void savedUserCanBeFoundAndTheirPasswordChecked() {
-        dao.save(userFactory.create("anahita@mail.com", "password123"));
+        dao.save(userFactory.create("Anahita", "anahita@mail.com", "password123"));
 
         assertTrue(dao.existsByEmail("anahita@mail.com"));
         assertTrue(dao.get("anahita@mail.com").checkPassword("password123"));
+        assertEquals("Anahita", dao.get("anahita@mail.com").getName());
+        assertEquals("Anahita", dao.getName("anahita@mail.com"));
         assertFalse(dao.get("anahita@mail.com").checkPassword("wrongpass"));
     }
 
     @Test
     void onlyTheHashIsStoredOnline() {
-        dao.save(userFactory.create("anahita@mail.com", "password123"));
+        dao.save(userFactory.create("Anahita", "anahita@mail.com", "password123"));
 
         String stored = supabase.row("users", "anahita@mail.com").getString("password_hash");
         assertFalse(stored.contains("password123"));
@@ -55,7 +57,7 @@ class SupabaseUserDataAccessObjectTest {
 
     @Test
     void accountMadeOnOneComputerCanLogInOnAnother() {
-        dao.save(userFactory.create("anahita@mail.com", "password123"));
+        dao.save(userFactory.create("Anahita", "anahita@mail.com", "password123"));
 
         SupabaseUserDataAccessObject otherLaptop = new SupabaseUserDataAccessObject(supabase.client(), userFactory);
 
