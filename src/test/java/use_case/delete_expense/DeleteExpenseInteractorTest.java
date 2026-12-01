@@ -12,6 +12,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DeleteExpenseInteractorTest {
     private InMemoryExpenseDataAccessObject dataAccessObject;
@@ -74,5 +75,41 @@ class DeleteExpenseInteractorTest {
 
         assertEquals("This expense no longer exists.", presenter.errorMessage);
         assertEquals(1, dataAccessObject.getExpenses().size());
+    }
+
+
+    @Test
+    void deletingMiddleExpenseKeepsTheOthersInOrder() {
+        dataAccessObject.saveExpense(expense("e3", "Taxi"));   // list is now e1, e2, e3
+
+        interactor.execute(new DeleteExpenseInputData("e2"));
+
+        assertEquals(2, dataAccessObject.getExpenses().size());
+        assertEquals("e1", dataAccessObject.getExpenses().get(0).getId());
+        assertEquals("e3", dataAccessObject.getExpenses().get(1).getId());
+    }
+
+    @Test
+    void deletingLastExpenseKeepsTheOthers() {
+        interactor.execute(new DeleteExpenseInputData("e2"));
+
+        assertEquals(1, dataAccessObject.getExpenses().size());
+        assertEquals("e1", dataAccessObject.getExpenses().get(0).getId());
+    }
+
+    @Test
+    void deletingEveryExpenseLeavesAnEmptyList() {
+        interactor.execute(new DeleteExpenseInputData("e1"));
+        interactor.execute(new DeleteExpenseInputData("e2"));
+
+        assertTrue(dataAccessObject.getExpenses().isEmpty());
+        assertEquals("Pizza", presenter.successData.getDescription());
+    }
+
+    @Test
+    void getExpensesReturnsACopy() {
+        dataAccessObject.getExpenses().clear();   // only clears the copy
+
+        assertEquals(2, dataAccessObject.getExpenses().size());
     }
 }

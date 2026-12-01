@@ -34,8 +34,9 @@ public class InMemoryExpenseDataAccessObject implements AddExpenseDataAccessInte
         expenses.add(expense);
     }
 
+    /** Returns a copy, so code outside this class can't add or remove expenses directly. */
     public List<Expense> getExpenses() {
-        return expenses;
+        return new ArrayList<>(expenses);
     }
 
     /** Returns the expense with this id, or null if there isn't one. */
