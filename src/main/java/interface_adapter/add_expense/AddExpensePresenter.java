@@ -20,18 +20,16 @@ public class AddExpensePresenter implements AddExpenseOutputBoundary {
 
     @Override
     public void prepareSuccessView(AddExpenseOutputData outputData) {
-        // e.g. "Dinner: 60.00 CAD paid by a@mail.com (a@mail.com 30.00, b@mail.com 30.00)"
-        List<String> shareTexts = new ArrayList<>();
-        for (Map.Entry<String, BigDecimal> share : outputData.getShares().entrySet()) {
-            shareTexts.add(share.getKey() + " " + share.getValue());
-        }
-        String row = outputData.getDescription() + ": " + outputData.getAmount() + " "
-                + outputData.getCurrency() + " paid by " + outputData.getPayerEmail()
-                + " (" + String.join(", ", shareTexts) + ")";
+        String row = formatRow(outputData.getDescription(), outputData.getAmount(),
+                outputData.getCurrency(), outputData.getPayerEmail(), outputData.getShares());
+        ExpenseFormValues values = new ExpenseFormValues(outputData.getDescription(),
+                outputData.getAmount().toPlainString(), outputData.getPayerEmail(),
+                new ArrayList<>(outputData.getShares().keySet()));
 
         AddExpenseState state = addExpenseViewModel.getState();
         state.addExpenseRow(row);
         state.addExpenseId(outputData.getExpenseId());
+        state.addExpenseValues(values);
         state.setErrorMessage(null);
         state.setSuccessMessage("Added " + outputData.getDescription() + ".");
         addExpenseViewModel.setState(state);
@@ -45,5 +43,20 @@ public class AddExpensePresenter implements AddExpenseOutputBoundary {
         state.setSuccessMessage(null);
         addExpenseViewModel.setState(state);
         addExpenseViewModel.firePropertyChanged();
+    }
+
+    /**
+     * The text for one row of the expense list, e.g.
+     * "Dinner: 60.00 CAD paid by a@mail.com (a@mail.com 30.00, b@mail.com 30.00)".
+     * Also used by the Edit Expense presenter, so rows look the same.
+     */
+    public static String formatRow(String description, BigDecimal amount, String currency,
+                                   String payerEmail, Map<String, BigDecimal> shares) {
+        List<String> shareTexts = new ArrayList<>();
+        for (Map.Entry<String, BigDecimal> share : shares.entrySet()) {
+            shareTexts.add(share.getKey() + " " + share.getValue());
+        }
+        return description + ": " + amount + " " + currency + " paid by " + payerEmail
+                + " (" + String.join(", ", shareTexts) + ")";
     }
 }

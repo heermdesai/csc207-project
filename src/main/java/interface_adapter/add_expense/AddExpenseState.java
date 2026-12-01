@@ -12,7 +12,8 @@ public class AddExpenseState {
     private String groupId = "";
     private List<String> memberEmails = new ArrayList<>();
     private List<String> expenseRows = new ArrayList<>();
-    private List<String> expenseIds = new ArrayList<>();   // expenseIds.get(i) is the id of row i
+    private List<String> expenseIds = new ArrayList<>();
+    private List<ExpenseFormValues> expenseValues = new ArrayList<>();   // what each row was entered with   // expenseIds.get(i) is the id of row i
     private String errorMessage;
     private String successMessage;
 
@@ -52,9 +53,24 @@ public class AddExpenseState {
         this.expenseIds.add(expenseId);
     }
 
+    public List<ExpenseFormValues> getExpenseValues() {
+        return new ArrayList<>(expenseValues);
+    }
+
+    public void addExpenseValues(ExpenseFormValues values) {
+        this.expenseValues.add(values);
+    }
+
     public void removeExpenseAt(int i) {
         this.expenseRows.remove(i);
         this.expenseIds.remove(i);
+        this.expenseValues.remove(i);
+    }
+
+    /** Changes row i after an edit (its id stays the same). */
+    public void replaceExpenseAt(int i, String row, ExpenseFormValues values) {
+        this.expenseRows.set(i, row);
+        this.expenseValues.set(i, values);
     }
 
     public String getErrorMessage() {

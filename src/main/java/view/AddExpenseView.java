@@ -3,7 +3,9 @@ package view;
 import interface_adapter.add_expense.AddExpenseController;
 import interface_adapter.add_expense.AddExpenseState;
 import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.add_expense.ExpenseFormValues;
 import interface_adapter.delete_expense.DeleteExpenseController;
+import interface_adapter.edit_expense.EditExpenseController;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -45,6 +47,12 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     private final AddExpenseViewModel addExpenseViewModel;
     private AddExpenseController addExpenseController;
     private DeleteExpenseController deleteExpenseController;
+    private EditExpenseController editExpenseController;
+
+    // Editing: which expense is being edited (null = adding a new one)
+    private String editingExpenseId = null;
+    private final PrimaryButton addButton = new PrimaryButton("Add expense");
+    private final SecondaryButton cancelEditButton = new SecondaryButton("Cancel edit", Theme.INK, Theme.BORDER, Theme.CANVAS);
 
     private final JTextField descriptionField = new JTextField();
     private final JTextField amountField = new JTextField();
@@ -70,8 +78,9 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     }
 
     private JPanel formCard() {
-        final PrimaryButton addButton = new PrimaryButton("Add expense");
         addButton.addActionListener(event -> submit());
+        cancelEditButton.addActionListener(event -> cancelEdit());
+        cancelEditButton.setVisible(false);
         amountField.addActionListener(event -> submit());
 
         payerBox.setFont(Theme.font(Font.PLAIN, 14f));
@@ -94,6 +103,8 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         form.add(messageLabel);
         form.add(Box.createVerticalStrut(12));
         form.add(addButton);
+        form.add(Box.createVerticalStrut(8));
+        form.add(cancelEditButton);
 
         final RoundedPanel card = new RoundedPanel(new BorderLayout(), 24, Theme.SURFACE, Theme.BORDER);
         card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -133,7 +144,14 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
 
         final SecondaryButton deleteButton = new SecondaryButton("Delete selected", Theme.ERROR, Theme.BORDER, Theme.CANVAS);
         deleteButton.addActionListener(event -> deleteSelected());
-        card.add(deleteButton, BorderLayout.SOUTH);
+        final SecondaryButton editButton = new SecondaryButton("Edit selected", Theme.INK, Theme.BORDER, Theme.CANVAS);
+        editButton.addActionListener(event -> editSelected());
+
+        final JPanel buttons = new JPanel(new GridLayout(1, 2, 10, 0));
+        buttons.setOpaque(false);
+        buttons.add(editButton);
+        buttons.add(deleteButton);
+        card.add(buttons, BorderLayout.SOUTH);
 
         return card;
     }
@@ -187,6 +205,49 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         this.deleteExpenseController = deleteExpenseController;
     }
 
+    public void setEditExpenseController(EditExpenseController editExpenseController) {
+        this.editExpenseController = editExpenseController;
+    }
+
+    /** Runs when "Edit selected" is clicked: fills the form with that expense's values. */
+    private void editSelected() {
+        final int row = expenseList.getSelectedIndex();
+        if (row == -1) {
+            messageLabel.setForeground(Theme.ERROR);
+            messageLabel.setText("Select an expense to edit.");
+            return;
+        }
+        final AddExpenseState state = addExpenseViewModel.getState();
+        final ExpenseFormValues values = state.getExpenseValues().get(row);
+
+        descriptionField.setText(values.getDescription());
+        amountField.setText(values.getAmount());
+        payerBox.setSelectedItem(values.getPayerEmail());
+        for (JCheckBox box : participantBoxes) {
+            box.setSelected(values.getParticipantEmails().contains(box.getText()));
+        }
+
+        editingExpenseId = state.getExpenseIds().get(row);
+        addButton.setText("Save changes");
+        cancelEditButton.setVisible(true);
+        messageLabel.setForeground(Theme.MUTED);
+        messageLabel.setText("Editing " + values.getDescription() + ". Change it, then click Save changes.");
+    }
+
+    /** Runs when "Cancel edit" is clicked: back to adding, nothing changed. */
+    private void cancelEdit() {
+        stopEditing();
+        descriptionField.setText("");
+        amountField.setText("");
+        messageLabel.setText(" ");
+    }
+
+    private void stopEditing() {
+        editingExpenseId = null;
+        addButton.setText("Add expense");
+        cancelEditButton.setVisible(false);
+    }
+
     /** Runs when "Delete selected" is clicked. */
     private void deleteSelected() {
         final int row = expenseList.getSelectedIndex();
@@ -213,8 +274,14 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         final String payer = (String) payerBox.getSelectedItem();
         final String groupId = addExpenseViewModel.getState().getGroupId();
 
-        addExpenseController.execute(groupId, descriptionField.getText(), amountField.getText(),
-                payer, participants);
+        if (editingExpenseId != null) {
+            editExpenseController.execute(editingExpenseId, descriptionField.getText(),
+                    amountField.getText(), payer, participants);
+        }
+        else {
+            addExpenseController.execute(groupId, descriptionField.getText(), amountField.getText(),
+                    payer, participants);
+        }
     }
 
     @Override
@@ -240,6 +307,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
             messageLabel.setText(state.getSuccessMessage());
             descriptionField.setText("");
             amountField.setText("");
+            stopEditing();
         }
     }
 
