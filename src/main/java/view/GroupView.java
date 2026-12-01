@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import interface_adapter.settle_up.SettleUpController;
 
 public class GroupView extends JPanel implements PropertyChangeListener {
 
@@ -45,6 +46,10 @@ public class GroupView extends JPanel implements PropertyChangeListener {
     private final JPanel balancesList = AuthLayout.formColumn();
     private final JLabel balancesNote = AuthLayout.text(" ", Font.PLAIN, 13f, Theme.MUTED);
     private final PrimaryButton addExpenseButton = new PrimaryButton("+ Add expense");
+    private final SecondaryButton settleUpButton =
+        new SecondaryButton("Settle up", Theme.INK, Theme.BORDER, Theme.LIME_SOFT);
+    private SettleUpView settleUpView;
+    private SettleUpController settleUpController;
 
     private ViewBalancesController viewBalancesController;
     private LoadExpensesController loadExpensesController;
@@ -87,6 +92,12 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttons.setOpaque(false);
         buttons.add(new CopyButton("Copy code", 120, 40, () -> group == null ? null : group.getJoinCode()));
+        
+        settleUpButton.setPreferredSize(new Dimension(130, 40));
+        settleUpButton.setEnabled(false);
+        settleUpButton.addActionListener(evt -> openSettleUp());
+        
+        buttons.add(settleUpButton);
         buttons.add(addExpenseButton);
         final JPanel actions = new JPanel(new BorderLayout());
         actions.setOpaque(false);
@@ -157,6 +168,11 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         this.addExpenseViewModel = addExpenseViewModel;
     }
 
+    public void setSettleUpView(SettleUpView settleUpView, SettleUpController settleUpController) {
+        this.settleUpView = settleUpView;
+        this.settleUpController = settleUpController;
+    }
+
     public void setOnBack(Runnable onBack) {
         this.onBack = onBack;
     }
@@ -178,6 +194,7 @@ public class GroupView extends JPanel implements PropertyChangeListener {
             loadExpensesController.execute(groupId);
         }
         addExpenseButton.setEnabled(addExpenseView != null);
+        settleUpButton.setEnabled(settleUpView != null);
         if (!sameGroup) {
             balancesList.removeAll();
             balancesNote.setText(" ");
@@ -253,6 +270,21 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Add expense",
                 JDialog.ModalityType.APPLICATION_MODAL);
         dialog.setContentPane(addExpenseView);
+        dialog.setSize(EXPENSE_DIALOG_SIZE);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+        refreshBalances();
+    }
+
+    private void openSettleUp() {
+        if (settleUpView == null || groupId == null) {
+            return;
+        }
+        settleUpView.setGroupId(groupId);
+        settleUpController.suggestTransfers(groupId);
+        final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Settle up",
+                JDialog.ModalityType.APPLICATION_MODAL);
+        dialog.setContentPane(settleUpView);
         dialog.setSize(EXPENSE_DIALOG_SIZE);
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);

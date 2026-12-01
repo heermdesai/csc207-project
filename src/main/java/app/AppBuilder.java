@@ -93,6 +93,16 @@ import use_case.join_group.JoinGroupInteractor;
 import use_case.join_group.JoinGroupOutputBoundary;
 import view.JoinGroupView;
 
+import use_case.settle_up.SuggestTransfersInputBoundary;
+import use_case.settle_up.SuggestTransfersInteractor;
+import use_case.settle_up.RecordSettlementInteractor;
+import use_case.settle_up.SettleUpOutputBoundary;
+import use_case.settle_up.RecordSettlementInputBoundary;
+import interface_adapter.settle_up.SettleUpController;
+import interface_adapter.settle_up.SettleUpPresenter;
+import interface_adapter.settle_up.SettleUpViewModel;
+import view.SettleUpView;
+
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
@@ -147,6 +157,9 @@ public class AppBuilder {
     private ViewBalancesViewModel viewBalancesViewModel;
     private AddExpenseViewModel addExpenseViewModel;
     private AddExpenseView addExpenseView;
+
+    private SettleUpViewModel settleUpViewModel;
+    private SettleUpView settleUpView;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -260,6 +273,8 @@ public class AppBuilder {
         addExpenseView = new AddExpenseView(addExpenseViewModel);
         groupView.setAddExpenseView(addExpenseView, addExpenseViewModel);
         homeView.setGroupView(groupView);
+        settleUpViewModel = new SettleUpViewModel();
+        settleUpView = new SettleUpView(settleUpViewModel);
         return this;
     }
 
@@ -300,6 +315,25 @@ public class AppBuilder {
         final ViewBalancesInputBoundary viewBalancesInteractor =
                 new ViewBalancesInteractor(expenseDataAccessObject, viewBalancesPresenter);
         groupView.setViewBalancesController(new ViewBalancesController(viewBalancesInteractor));
+        return this;
+    }
+
+    public AppBuilder addSettleUpUseCase() {
+        final SettleUpOutputBoundary settleUpPresenter =
+                new SettleUpPresenter(settleUpViewModel);
+
+        final SuggestTransfersInputBoundary suggestTransfersInteractor =
+                new SuggestTransfersInteractor(expenseDataAccessObject, settleUpPresenter);
+
+        final RecordSettlementInputBoundary recordSettlementInteractor =
+                new RecordSettlementInteractor(expenseDataAccessObject, settleUpPresenter);
+
+        final SettleUpController settleUpController =
+                new SettleUpController(suggestTransfersInteractor, recordSettlementInteractor);
+
+        settleUpView.setSettleUpController(settleUpController);
+        settleUpView.setSettleUpController(settleUpController);
+        groupView.setSettleUpView(settleUpView, settleUpController);
         return this;
     }
 
