@@ -3,12 +3,12 @@ package data_access;
 import entity.Group;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import use_case.create_group.CreateGroupDataAccessInterface;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * Stores groups in a JSON file so they are still there after the app closes.
  */
-public class FileGroupDataAccessObject implements CreateGroupDataAccessInterface {
+public class FileGroupDataAccessObject implements GroupDataAccess {
     private final Path file;
     private final Map<String, Group> groupsById = new LinkedHashMap<>();
 
@@ -39,11 +39,13 @@ public class FileGroupDataAccessObject implements CreateGroupDataAccessInterface
     }
 
     /** Returns the group with this id, or null if there isn't one. */
+    @Override
     public Group getGroup(String groupId) {
         return groupsById.get(groupId);
     }
 
     /** Returns the group with this join code, or null if there isn't one. */
+    @Override
     public Group getByJoinCode(String joinCode) {
         for (Group group : groupsById.values()) {
             if (group.getJoinCode().equals(joinCode)) {
@@ -51,6 +53,18 @@ public class FileGroupDataAccessObject implements CreateGroupDataAccessInterface
             }
         }
         return null;
+    }
+
+    /** Returns every group this email is a member of. */
+    @Override
+    public List<Group> getGroupsForMember(String email) {
+        List<Group> groups = new ArrayList<>();
+        for (Group group : groupsById.values()) {
+            if (group.isMember(email)) {
+                groups.add(group);
+            }
+        }
+        return groups;
     }
 
     private void load() {

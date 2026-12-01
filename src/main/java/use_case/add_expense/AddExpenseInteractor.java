@@ -3,9 +3,9 @@ package use_case.add_expense;
 import entity.Expense;
 import entity.Group;
 import entity.SplitStrategy;
+import use_case.ExpenseInputChecker;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -35,65 +35,26 @@ public class AddExpenseInteractor implements AddExpenseInputBoundary {
             return;
         }
 
-        // 2. Check the description
+        // 2. Check what the user entered (same checks as Edit Expense)
+        String error = ExpenseInputChecker.check(group, input.getDescription(), input.getAmount(),
+                input.getPayerEmail(), input.getParticipantEmails());
+        if (error != null) {
+            presenter.prepareFailView(error);
+            return;
+        }
         String description = input.getDescription().trim();
-        if (description.isEmpty()) {
-            presenter.prepareFailView("Description cannot be empty.");
-            return;
-        }
-
-        // 3. Check the amount
-        String amountText = input.getAmount().trim();
-        if (amountText.isEmpty()) {
-            presenter.prepareFailView("Amount cannot be empty.");
-            return;
-        }
-        BigDecimal amount;
-        try {
-            amount = new BigDecimal(amountText);
-        }
-        catch (NumberFormatException e) {
-            presenter.prepareFailView("Amount must be a number.");
-            return;
-        }
-        amount = amount.setScale(2, RoundingMode.HALF_UP);   // round to cents
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            presenter.prepareFailView("Amount must be greater than zero.");
-            return;
-        }
-
-        // 4. Check the payer
+        BigDecimal amount = ExpenseInputChecker.toAmount(input.getAmount());
         String payerEmail = input.getPayerEmail();
-        if (payerEmail == null) {
-            presenter.prepareFailView("Please choose who paid.");
-            return;
-        }
-        if (!group.isMember(payerEmail)) {
-            presenter.prepareFailView(payerEmail + " is not a member of this group.");
-            return;
-        }
-
-        // 5. Check the participants
         List<String> participantEmails = input.getParticipantEmails();
-        if (participantEmails.isEmpty()) {
-            presenter.prepareFailView("Please choose at least one person involved.");
-            return;
-        }
-        for (String email : participantEmails) {
-            if (!group.isMember(email)) {
-                presenter.prepareFailView(email + " is not a member of this group.");
-                return;
-            }
-        }
 
-        // 6. Create and save the expense
+        // 3. Create and save the expense
         Expense expense = new Expense(UUID.randomUUID().toString(), group.getId(), description,
                 payerEmail, participantEmails, amount, group.getBaseCurrency(),
                 LocalDate.now(), splitStrategy);
         dataAccessObject.saveExpense(expense);
 
-        // 7. Tell the presenter
-        AddExpenseOutputData outputData = new AddExpenseOutputData(description, amount,
+        // 4. Tell the presenter
+        AddExpenseOutputData outputData = new AddExpenseOutputData(expense.getId(), description, amount,
                 group.getBaseCurrency(), payerEmail, expense.getShares());
         presenter.prepareSuccessView(outputData);
     }

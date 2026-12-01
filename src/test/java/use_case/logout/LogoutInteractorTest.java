@@ -13,7 +13,7 @@ class LogoutInteractorTest {
     @Test
     void successLogsOutCurrentUser() {
         final InMemoryUserDataAccessObject userRepository = new InMemoryUserDataAccessObject();
-        userRepository.save(new UserFactory().create("Paul", "password"));
+        userRepository.save(new UserFactory().create("Paul", "Paul", "password"));
         userRepository.setCurrentEmail("Paul");
 
         final LogoutOutputBoundary successPresenter = new LogoutOutputBoundary() {

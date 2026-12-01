@@ -7,7 +7,13 @@ import interface_adapter.add_expense.AddExpenseController;
 import interface_adapter.add_expense.AddExpensePresenter;
 import interface_adapter.add_expense.AddExpenseState;
 import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.delete_expense.DeleteExpenseController;
+import interface_adapter.delete_expense.DeleteExpensePresenter;
+import interface_adapter.edit_expense.EditExpenseController;
+import interface_adapter.edit_expense.EditExpensePresenter;
 import use_case.add_expense.AddExpenseInteractor;
+import use_case.delete_expense.DeleteExpenseInteractor;
+import use_case.edit_expense.EditExpenseInteractor;
 import view.AddExpenseView;
 
 import javax.swing.JFrame;
@@ -32,6 +38,17 @@ public class AddExpenseDemo {
         AddExpenseInteractor interactor = new AddExpenseInteractor(dataAccessObject, presenter,
                 new EqualSplitStrategy());
         view.setAddExpenseController(new AddExpenseController(interactor));
+
+        // Delete Expense uses the same storage and the same screen
+        DeleteExpensePresenter deletePresenter = new DeleteExpensePresenter(viewModel);
+        DeleteExpenseInteractor deleteInteractor = new DeleteExpenseInteractor(dataAccessObject, deletePresenter);
+        view.setDeleteExpenseController(new DeleteExpenseController(deleteInteractor));
+
+        // Edit Expense also uses the same storage and the same screen
+        EditExpensePresenter editPresenter = new EditExpensePresenter(viewModel);
+        EditExpenseInteractor editInteractor = new EditExpenseInteractor(dataAccessObject, editPresenter,
+                new EqualSplitStrategy());
+        view.setEditExpenseController(new EditExpenseController(editInteractor));
 
         // What the group page will do when someone opens a group
         AddExpenseState state = viewModel.getState();

@@ -6,9 +6,11 @@ package interface_adapter.logged_in;
 public class LoggedInState {
 
     private String email = "";
+    private String name = "";
 
     public LoggedInState(LoggedInState copy) {
         email = copy.email;
+        name = copy.name;
     }
 
     public LoggedInState() {
@@ -20,5 +22,13 @@ public class LoggedInState {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 }

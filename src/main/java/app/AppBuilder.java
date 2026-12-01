@@ -1,8 +1,31 @@
 package app;
 
+import data_access.ExpenseDataAccess;
+import data_access.FileExpenseDataAccessObject;
 import data_access.FileUserDataAccessObject;
 import data_access.FileGroupDataAccessObject;
+import data_access.GroupDataAccess;
+import data_access.SupabaseClient;
+import data_access.SupabaseExpenseDataAccessObject;
+import data_access.SupabaseGroupDataAccessObject;
+import data_access.SupabaseUserDataAccessObject;
+import data_access.UserDataAccess;
+import entity.EqualSplitStrategy;
 import entity.UserFactory;
+import interface_adapter.add_expense.AddExpenseController;
+import interface_adapter.add_expense.AddExpensePresenter;
+import interface_adapter.add_expense.AddExpenseViewModel;
+import interface_adapter.view_balances.ViewBalancesController;
+import interface_adapter.view_balances.ViewBalancesPresenter;
+import interface_adapter.view_balances.ViewBalancesViewModel;
+import use_case.add_expense.AddExpenseInputBoundary;
+import use_case.add_expense.AddExpenseInteractor;
+import use_case.add_expense.AddExpenseOutputBoundary;
+import use_case.view_balances.ViewBalancesInputBoundary;
+import use_case.view_balances.ViewBalancesInteractor;
+import use_case.view_balances.ViewBalancesOutputBoundary;
+import view.AddExpenseView;
+import view.GroupView;
 import interface_adapter.ViewManagerModel;
 import interface_adapter.create_group.CreateGroupController;
 import interface_adapter.create_group.CreateGroupPresenter;
@@ -16,6 +39,9 @@ import interface_adapter.logout.LogoutPresenter;
 import interface_adapter.signup.SignupController;
 import interface_adapter.signup.SignupPresenter;
 import interface_adapter.signup.SignupViewModel;
+import interface_adapter.view_members.ViewMembersController;
+import interface_adapter.view_members.ViewMembersPresenter;
+import interface_adapter.view_members.ViewMembersViewModel;
 import use_case.create_group.CreateGroupInputBoundary;
 import use_case.create_group.CreateGroupInteractor;
 import use_case.create_group.CreateGroupOutputBoundary;
@@ -28,15 +54,27 @@ import use_case.logout.LogoutOutputBoundary;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupOutputBoundary;
+import use_case.view_members.ViewMembersInputBoundary;
+import use_case.view_members.ViewMembersInteractor;
+import use_case.view_members.ViewMembersOutputBoundary;
 import view.CreateGroupView;
 import view.HomeView;
 import view.LoginView;
 import view.SignupView;
 import view.ViewManager;
+import interface_adapter.join_group.JoinGroupController;
+import interface_adapter.join_group.JoinGroupPresenter;
+import interface_adapter.join_group.JoinGroupViewModel;
+import use_case.join_group.JoinGroupInputBoundary;
+import use_case.join_group.JoinGroupInteractor;
+import use_case.join_group.JoinGroupOutputBoundary;
+import view.JoinGroupView;
 
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Optional;
 
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
@@ -45,9 +83,23 @@ public class AppBuilder {
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
     ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
 
-    // set which data access implementation to use, can be any
-    // of the classes from the data_access package
-    final FileUserDataAccessObject userDataAccessObject = createFileDataAccessObject();
+    // If supabase.properties exists, accounts and groups are stored online in Supabase
+    // (shared by every computer); otherwise they stay in local files (users.csv, groups.json)
+    private final Optional<SupabaseClient> supabase = SupabaseClient.fromConfigFile(Path.of("supabase.properties"));
+
+    final UserDataAccess userDataAccessObject = supabase
+            .<UserDataAccess>map(client -> new SupabaseUserDataAccessObject(client, userFactory))
+            .orElseGet(this::createFileDataAccessObject);
+
+    private final GroupDataAccess groupDataAccessObject = supabase
+            .<GroupDataAccess>map(SupabaseGroupDataAccessObject::new)
+            .orElseGet(() -> new FileGroupDataAccessObject("groups.json"));
+
+    private final ExpenseDataAccess expenseDataAccessObject = supabase
+            .<ExpenseDataAccess>map(client -> new SupabaseExpenseDataAccessObject(client, groupDataAccessObject,
+                    userDataAccessObject::getCurrentEmail))
+            .orElseGet(() -> new FileExpenseDataAccessObject("expenses.json", groupDataAccessObject,
+                    userDataAccessObject::getCurrentEmail));
 
     private FileUserDataAccessObject createFileDataAccessObject() {
         try {
@@ -65,8 +117,13 @@ public class AppBuilder {
     private HomeView homeView;
     private CreateGroupViewModel createGroupViewModel;
     private CreateGroupView createGroupView;
-    private final FileGroupDataAccessObject groupDataAccessObject = new FileGroupDataAccessObject("groups.json");
+    private JoinGroupViewModel joinGroupViewModel;
+    private JoinGroupView joinGroupView;
     private LoginView loginView;
+    private GroupView groupView;
+    private ViewBalancesViewModel viewBalancesViewModel;
+    private AddExpenseViewModel addExpenseViewModel;
+    private AddExpenseView addExpenseView;
 
     public AppBuilder() {
         cardPanel.setLayout(cardLayout);
@@ -139,6 +196,54 @@ public class AppBuilder {
         final CreateGroupInputBoundary createGroupInteractor =
                 new CreateGroupInteractor(groupDataAccessObject, createGroupPresenter);
         createGroupView.setCreateGroupController(new CreateGroupController(createGroupInteractor));
+        return this;
+    }
+    public AppBuilder addJoinGroupView() {
+        joinGroupViewModel = new JoinGroupViewModel();
+        joinGroupView = new JoinGroupView(joinGroupViewModel);
+        homeView.setJoinGroupView(joinGroupView);
+        return this;
+    }
+
+    public AppBuilder addJoinGroupUseCase() {
+        final JoinGroupOutputBoundary joinGroupPresenter = new JoinGroupPresenter(joinGroupViewModel);
+        final JoinGroupInputBoundary joinGroupInteractor =
+                new JoinGroupInteractor(groupDataAccessObject, joinGroupPresenter);
+        joinGroupView.setJoinGroupController(new JoinGroupController(joinGroupInteractor));
+        return this;
+    }
+
+    public AppBuilder addViewMembersUseCase() {
+        final ViewMembersViewModel viewMembersViewModel = new ViewMembersViewModel();
+        final ViewMembersOutputBoundary viewMembersPresenter = new ViewMembersPresenter(viewMembersViewModel);
+        final ViewMembersInputBoundary viewMembersInteractor =
+                new ViewMembersInteractor(groupDataAccessObject, userDataAccessObject, viewMembersPresenter);
+        homeView.setViewMembers(new ViewMembersController(viewMembersInteractor), viewMembersViewModel);
+        return this;
+    }
+    public AppBuilder addGroupView() {
+        viewBalancesViewModel = new ViewBalancesViewModel();
+        groupView = new GroupView(viewBalancesViewModel);
+        addExpenseViewModel = new AddExpenseViewModel();
+        addExpenseView = new AddExpenseView(addExpenseViewModel);
+        groupView.setAddExpenseView(addExpenseView, addExpenseViewModel);
+        homeView.setGroupView(groupView);
+        return this;
+    }
+
+    public AppBuilder addAddExpenseUseCase() {
+        final AddExpenseOutputBoundary addExpensePresenter = new AddExpensePresenter(addExpenseViewModel);
+        final AddExpenseInputBoundary addExpenseInteractor = new AddExpenseInteractor(
+                expenseDataAccessObject, addExpensePresenter, new EqualSplitStrategy());
+        addExpenseView.setAddExpenseController(new AddExpenseController(addExpenseInteractor));
+        return this;
+    }
+
+    public AppBuilder addViewBalancesUseCase() {
+        final ViewBalancesOutputBoundary viewBalancesPresenter = new ViewBalancesPresenter(viewBalancesViewModel);
+        final ViewBalancesInputBoundary viewBalancesInteractor =
+                new ViewBalancesInteractor(expenseDataAccessObject, viewBalancesPresenter);
+        groupView.setViewBalancesController(new ViewBalancesController(viewBalancesInteractor));
         return this;
     }
 

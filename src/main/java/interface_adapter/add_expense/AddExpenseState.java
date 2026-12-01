@@ -1,7 +1,9 @@
 package interface_adapter.add_expense;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything the Add Expense screen needs to draw itself.
@@ -11,7 +13,10 @@ import java.util.List;
 public class AddExpenseState {
     private String groupId = "";
     private List<String> memberEmails = new ArrayList<>();
+    private Map<String, String> memberNames = new LinkedHashMap<>();
     private List<String> expenseRows = new ArrayList<>();
+    private List<String> expenseIds = new ArrayList<>();
+    private List<ExpenseFormValues> expenseValues = new ArrayList<>();   // what each row was entered with   // expenseIds.get(i) is the id of row i
     private String errorMessage;
     private String successMessage;
 
@@ -31,6 +36,14 @@ public class AddExpenseState {
         this.memberEmails = new ArrayList<>(memberEmails);
     }
 
+    public Map<String, String> getMemberNames() {
+        return new LinkedHashMap<>(memberNames);
+    }
+
+    public void setMemberNames(Map<String, String> memberNames) {
+        this.memberNames = new LinkedHashMap<>(memberNames);
+    }
+
     public List<String> getExpenseRows() {
         return new ArrayList<>(expenseRows);
     }
@@ -41,6 +54,34 @@ public class AddExpenseState {
 
     public void addExpenseRow(String row) {
         this.expenseRows.add(row);
+    }
+
+    public List<String> getExpenseIds() {
+        return new ArrayList<>(expenseIds);
+    }
+
+    public void addExpenseId(String expenseId) {
+        this.expenseIds.add(expenseId);
+    }
+
+    public List<ExpenseFormValues> getExpenseValues() {
+        return new ArrayList<>(expenseValues);
+    }
+
+    public void addExpenseValues(ExpenseFormValues values) {
+        this.expenseValues.add(values);
+    }
+
+    public void removeExpenseAt(int i) {
+        this.expenseRows.remove(i);
+        this.expenseIds.remove(i);
+        this.expenseValues.remove(i);
+    }
+
+    /** Changes row i after an edit (its id stays the same). */
+    public void replaceExpenseAt(int i, String row, ExpenseFormValues values) {
+        this.expenseRows.set(i, row);
+        this.expenseValues.set(i, values);
     }
 
     public String getErrorMessage() {
