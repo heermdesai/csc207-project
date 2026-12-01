@@ -19,6 +19,9 @@ public class Main {
                 .addViewMembersUseCase()
                 .addGroupView()
                 .addAddExpenseUseCase()
+                .addDeleteExpenseUseCase()
+                .addEditExpenseUseCase()
+                .addLoadExpensesUseCase()
                 .addViewBalancesUseCase()
                 .addViewDashboardUseCase()
                 .build();
