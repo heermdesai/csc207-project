@@ -3,6 +3,9 @@ package view;
 import interface_adapter.logged_in.LoggedInState;
 import interface_adapter.logged_in.LoggedInViewModel;
 import interface_adapter.logout.LogoutController;
+import interface_adapter.view_members.ViewMembersController;
+import interface_adapter.view_members.ViewMembersState;
+import interface_adapter.view_members.ViewMembersViewModel;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -22,6 +25,8 @@ import java.awt.Insets;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -43,9 +48,11 @@ public class HomeView extends JPanel implements PropertyChangeListener {
     private final JPanel groupsSlot = slot("Groups you create or join will show up here.");
     private final JPanel balancesSlot = slot("Who owes whom will show up here.");
     private final JPanel expensesSlot = slot("Expenses added to your groups will show up here.");
+    private final JPanel sidebarGroups = AuthLayout.formColumn();
     private LogoutController logoutController;
     private CreateGroupView createGroupView;
     private JoinGroupView joinGroupView;
+    private ViewMembersController viewMembersController;
 
     public HomeView(LoggedInViewModel loggedInViewModel) {
         this.loggedInViewModel = loggedInViewModel;
@@ -68,7 +75,8 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         middle.setBorder(BorderFactory.createEmptyBorder(40, 4, 0, 0));
         middle.add(AuthLayout.text("YOUR GROUPS", Font.BOLD, 11f, SIDEBAR_MUTED));
         middle.add(Box.createVerticalStrut(10));
-        middle.add(AuthLayout.wrapped("No groups yet.", Font.PLAIN, 13f, Theme.BRAND_TEXT, SIDEBAR_WIDTH - 48));
+        middle.add(sidebarGroups);
+        showSidebarGroups(new ArrayList<>());
         sidebar.add(middle, BorderLayout.CENTER);
 
         final RoundedPanel account = new RoundedPanel(new BorderLayout(0, 12), 20, SIDEBAR_CARD, null);
@@ -180,6 +188,27 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         greeting.setText(timeOfDayGreeting(LocalTime.now()) + ", " + displayName(state.getEmail()));
         emailLabel.setText(state.getEmail());
         emailLabel.setToolTipText(state.getEmail());
+        refreshGroups();
+    }
+
+    /** Asks the View Members use case for the logged-in user's groups. */
+    private void refreshGroups() {
+        if (viewMembersController != null) {
+            viewMembersController.execute(loggedInViewModel.getState().getEmail());
+        }
+    }
+
+    private void showSidebarGroups(List<ViewMembersState.GroupRow> groups) {
+        sidebarGroups.removeAll();
+        if (groups.isEmpty()) {
+            sidebarGroups.add(AuthLayout.text("No groups yet.", Font.PLAIN, 13f, Theme.BRAND_TEXT));
+        }
+        for (ViewMembersState.GroupRow group : groups) {
+            sidebarGroups.add(AuthLayout.text(group.getName(), Font.PLAIN, 13f, Color.WHITE));
+            sidebarGroups.add(Box.createVerticalStrut(8));
+        }
+        sidebarGroups.revalidate();
+        sidebarGroups.repaint();
     }
 
     static String timeOfDayGreeting(LocalTime time) {
@@ -218,6 +247,7 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         dialog.pack();
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
+        refreshGroups();
     }
 
     private void openJoinGroup() {
@@ -231,10 +261,18 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         dialog.pack();
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
+        refreshGroups();
     }
 
     public void setJoinGroupView(JoinGroupView joinGroupView) {
         this.joinGroupView = joinGroupView;
+    }
+
+    /** Connects the "Your groups" card and the sidebar to the View Members use case. */
+    public void setViewMembers(ViewMembersController controller, ViewMembersViewModel viewModel) {
+        this.viewMembersController = controller;
+        setGroupsContent(new GroupListPanel(viewModel));
+        viewModel.addPropertyChangeListener(evt -> showSidebarGroups(viewModel.getState().getGroups()));
     }
 
     public void setCreateGroupView(CreateGroupView createGroupView) {

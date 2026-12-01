@@ -21,6 +21,9 @@ import interface_adapter.logout.LogoutPresenter;
 import interface_adapter.signup.SignupController;
 import interface_adapter.signup.SignupPresenter;
 import interface_adapter.signup.SignupViewModel;
+import interface_adapter.view_members.ViewMembersController;
+import interface_adapter.view_members.ViewMembersPresenter;
+import interface_adapter.view_members.ViewMembersViewModel;
 import use_case.create_group.CreateGroupInputBoundary;
 import use_case.create_group.CreateGroupInteractor;
 import use_case.create_group.CreateGroupOutputBoundary;
@@ -33,6 +36,9 @@ import use_case.logout.LogoutOutputBoundary;
 import use_case.signup.SignupInputBoundary;
 import use_case.signup.SignupInteractor;
 import use_case.signup.SignupOutputBoundary;
+import use_case.view_members.ViewMembersInputBoundary;
+import use_case.view_members.ViewMembersInteractor;
+import use_case.view_members.ViewMembersOutputBoundary;
 import view.CreateGroupView;
 import view.HomeView;
 import view.LoginView;
@@ -176,6 +182,15 @@ public class AppBuilder {
         final JoinGroupInputBoundary joinGroupInteractor =
                 new JoinGroupInteractor(groupDataAccessObject, joinGroupPresenter);
         joinGroupView.setJoinGroupController(new JoinGroupController(joinGroupInteractor));
+        return this;
+    }
+
+    public AppBuilder addViewMembersUseCase() {
+        final ViewMembersViewModel viewMembersViewModel = new ViewMembersViewModel();
+        final ViewMembersOutputBoundary viewMembersPresenter = new ViewMembersPresenter(viewMembersViewModel);
+        final ViewMembersInputBoundary viewMembersInteractor =
+                new ViewMembersInteractor(groupDataAccessObject, viewMembersPresenter);
+        homeView.setViewMembers(new ViewMembersController(viewMembersInteractor), viewMembersViewModel);
         return this;
     }
     public JFrame build() {

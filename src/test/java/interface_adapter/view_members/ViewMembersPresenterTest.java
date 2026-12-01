@@ -1,0 +1,29 @@
+package interface_adapter.view_members;
+
+import org.junit.jupiter.api.Test;
+import use_case.view_members.GroupMembersData;
+import use_case.view_members.ViewMembersOutputData;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+class ViewMembersPresenterTest {
+
+    @Test
+    void onlyMemberGetsReminderToShareTheCode() {
+        ViewMembersViewModel viewModel = new ViewMembersViewModel();
+        ViewMembersPresenter presenter = new ViewMembersPresenter(viewModel);
+
+        presenter.prepareSuccessView(new ViewMembersOutputData(List.of(
+                new GroupMembersData("Solo", "K7X2QP", "CAD", List.of("a@mail.com")),
+                new GroupMembersData("Trip", "ABC234", "USD", List.of("a@mail.com", "b@mail.com")))));
+
+        List<ViewMembersState.GroupRow> rows = viewModel.getState().getGroups();
+        assertEquals("Only you so far. Share code K7X2QP so friends can join.", rows.get(0).getInviteHint());
+        assertNull(rows.get(1).getInviteHint());
+        assertEquals("a@mail.com, b@mail.com", rows.get(1).getMembers());
+        assertEquals("Code ABC234 · USD · 2 members", rows.get(1).getDetails());
+    }
+}
