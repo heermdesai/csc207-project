@@ -3,6 +3,8 @@ package view;
 import interface_adapter.logged_in.LoggedInState;
 import interface_adapter.logged_in.LoggedInViewModel;
 import interface_adapter.logout.LogoutController;
+import interface_adapter.view_dashboard.ViewDashboardController;
+import interface_adapter.view_dashboard.ViewDashboardViewModel;
 import interface_adapter.view_members.ViewMembersController;
 import interface_adapter.view_members.ViewMembersState;
 import interface_adapter.view_members.ViewMembersViewModel;
@@ -58,6 +60,7 @@ public class HomeView extends JPanel implements PropertyChangeListener {
     private final CardLayout contentLayout = new CardLayout();
     private final JPanel content = new JPanel(contentLayout);
     private List<ViewMembersState.GroupRow> groups = new ArrayList<>();
+    private ViewDashboardController viewDashboardController;
     private GroupView groupView;
     private LogoutController logoutController;
     private CreateGroupView createGroupView;
@@ -211,6 +214,15 @@ public class HomeView extends JPanel implements PropertyChangeListener {
         if (viewMembersController != null) {
             viewMembersController.execute(loggedInViewModel.getState().getEmail());
         }
+        if (viewDashboardController != null) {
+            viewDashboardController.execute(loggedInViewModel.getState().getEmail());
+        }
+    }
+
+    public void setDashboard(ViewDashboardController controller, ViewDashboardViewModel viewModel) {
+        this.viewDashboardController = controller;
+        setBalancesContent(new BalanceSummaryPanel(viewModel));
+        setRecentExpensesContent(new RecentExpensesPanel(viewModel));
     }
 
     private void showSidebarGroups(List<ViewMembersState.GroupRow> latest) {
