@@ -330,6 +330,7 @@ public class AppBuilder {
         final SettleUpController settleUpController =
                 new SettleUpController(suggestTransfersInteractor, recordSettlementInteractor);
 
+        settleUpView.setSettleUpController(settleUpController);
         groupView.setSettleUpView(settleUpView, settleUpController);
         return this;
     }
