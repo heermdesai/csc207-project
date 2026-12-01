@@ -14,7 +14,7 @@ class LoginInteractorTest {
 
     private InMemoryUserDataAccessObject repositoryWithPaul() {
         final InMemoryUserDataAccessObject repository = new InMemoryUserDataAccessObject();
-        repository.save(new UserFactory().create(EMAIL, "password123"));
+        repository.save(new UserFactory().create("Saky", EMAIL, "password123"));
         return repository;
     }
 

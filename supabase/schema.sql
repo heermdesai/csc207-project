@@ -3,8 +3,11 @@
 create table if not exists public.users (
   email text primary key,
   password_hash text not null,
+  name text,
   created_at timestamptz not null default now()
 );
+-- Accounts made before names were added get a name column too (empty names fall back to the email)
+alter table public.users add column if not exists name text;
 do $$
 begin
   if exists (select 1 from information_schema.columns

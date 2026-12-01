@@ -1,7 +1,9 @@
 package interface_adapter.view_members;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The list of groups the screen should show, already turned into display text.
@@ -20,14 +22,20 @@ public class ViewMembersState {
         private final String members;
         private final String inviteHint;
         private final List<String> memberEmails;
+        private final Map<String, String> memberNames;
 
         public GroupRow(String groupId, String name, String details, List<String> memberEmails,
-                        String inviteHint) {
+                        Map<String, String> memberNames, String inviteHint) {
             this.groupId = groupId;
             this.memberEmails = new ArrayList<>(memberEmails);
+            this.memberNames = new LinkedHashMap<>(memberNames);
             this.name = name;
             this.details = details;
-            this.members = String.join(", ", memberEmails);
+            final List<String> names = new ArrayList<>();
+            for (String email : memberEmails) {
+                names.add(getNameFor(email));
+            }
+            this.members = String.join(", ", names);
             this.inviteHint = inviteHint;
         }
 
@@ -37,6 +45,15 @@ public class ViewMembersState {
 
         public List<String> getMemberEmails() {
             return new ArrayList<>(memberEmails);
+        }
+
+        public Map<String, String> getMemberNames() {
+            return new LinkedHashMap<>(memberNames);
+        }
+
+        public String getNameFor(String email) {
+            final String memberName = memberNames.get(email);
+            return memberName == null || memberName.isBlank() ? email : memberName;
         }
 
         public String getName() {

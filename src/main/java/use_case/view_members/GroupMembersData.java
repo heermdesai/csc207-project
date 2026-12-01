@@ -1,10 +1,12 @@
 package use_case.view_members;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * One group's name, join code, currency and members, ready to be shown.
+ * One group's name, join code, currency and members (with their names), ready to be shown.
  */
 public class GroupMembersData {
     private final String groupId;
@@ -12,14 +14,16 @@ public class GroupMembersData {
     private final String joinCode;
     private final String baseCurrency;
     private final List<String> memberEmails;
+    private final Map<String, String> memberNames;
 
     public GroupMembersData(String groupId, String groupName, String joinCode, String baseCurrency,
-                            List<String> memberEmails) {
+                            List<String> memberEmails, Map<String, String> memberNames) {
         this.groupId = groupId;
         this.groupName = groupName;
         this.joinCode = joinCode;
         this.baseCurrency = baseCurrency;
         this.memberEmails = new ArrayList<>(memberEmails);
+        this.memberNames = new LinkedHashMap<>(memberNames);
     }
 
     public String getGroupId() {
@@ -40,5 +44,9 @@ public class GroupMembersData {
 
     public List<String> getMemberEmails() {
         return new ArrayList<>(memberEmails);
+    }
+
+    public Map<String, String> getMemberNames() {
+        return new LinkedHashMap<>(memberNames);
     }
 }
