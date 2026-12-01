@@ -39,6 +39,9 @@ public class SignupInteractor implements SignupInputBoundary {
         else if (name.length() > MAX_NAME_LENGTH) {
             userPresenter.prepareFailView("Name must be " + MAX_NAME_LENGTH + " characters or less.");
         }
+        else if (name.chars().anyMatch(Character::isISOControl)) {
+            userPresenter.prepareFailView("Name contains invalid characters.");
+        }
         else if (!EMAIL_FORMAT.matcher(email).matches()) {
             userPresenter.prepareFailView("Enter a valid email address.");
         }

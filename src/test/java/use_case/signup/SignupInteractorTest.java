@@ -78,6 +78,14 @@ class SignupInteractorTest {
     }
 
     @Test
+    void nameWithLineBreaksOrTabsIsRejected() {
+        expectFailure(new SignupInputData("Saky\nGarg", "saky@mail.com", "password123", "password123"),
+                "Name contains invalid characters.");
+        expectFailure(new SignupInputData("Saky\tGarg", "saky@mail.com", "password123", "password123"),
+                "Name contains invalid characters.");
+    }
+
+    @Test
     void invalidEmailIsRejected() {
         expectFailure(new SignupInputData("Saky", "saky", "password123", "password123"), "Enter a valid email address.");
         expectFailure(new SignupInputData("Saky", "saky@mail", "password123", "password123"), "Enter a valid email address.");
