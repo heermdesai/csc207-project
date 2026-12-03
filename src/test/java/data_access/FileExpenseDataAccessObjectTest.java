@@ -100,4 +100,31 @@ class FileExpenseDataAccessObjectTest {
         assertTrue(reopened.getSettlements("g1").isEmpty());
         assertEquals(1, reopened.getExpenses("g2").size());
     }
+
+    @Test
+    void foreignCurrencyDetailsAreSavedToo() {
+        Expense paris = new Expense("e1", "g1", "Dinner", ALICE, List.of(ALICE, BOB), new BigDecimal("75.00"),
+                "CAD", LocalDate.of(2026, 11, 30), new EqualSplitStrategy(),
+                new BigDecimal("50.00"), "EUR", new BigDecimal("1.5"));
+        new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).saveExpense(paris);
+
+        Expense loaded = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).getExpenses("g1").get(0);
+        assertEquals(new BigDecimal("75.00"), loaded.getAmount());
+        assertEquals(new BigDecimal("50.00"), loaded.getOriginalAmount());
+        assertEquals("EUR", loaded.getOriginalCurrency());
+        assertEquals(new BigDecimal("1.5"), loaded.getExchangeRate());
+    }
+
+    @Test
+    void oldExpensesWithoutCurrencyDetailsStillLoad() throws java.io.IOException {
+        // An expense saved before foreign currencies existed
+        java.nio.file.Files.writeString(Path.of(expensesFile), "{\"expenses\":[{\"id\":\"e1\",\"groupId\":\"g1\","
+                + "\"description\":\"Dinner\",\"payer\":\"" + ALICE + "\",\"participants\":[\"" + ALICE + "\"],"
+                + "\"amount\":\"60.00\",\"currency\":\"CAD\",\"date\":\"2026-11-30\"}],\"settlements\":[]}");
+
+        Expense loaded = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).getExpenses("g1").get(0);
+        assertEquals(new BigDecimal("60.00"), loaded.getOriginalAmount());
+        assertEquals("CAD", loaded.getOriginalCurrency());
+        assertEquals(BigDecimal.ONE, loaded.getExchangeRate());
+    }
 }

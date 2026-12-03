@@ -9,13 +9,15 @@ import java.util.List;
 public class ExpenseFormValues {
     private final String description;
     private final String amount;
+    private final String currency;
     private final String payerEmail;
     private final List<String> participantEmails;
 
-    public ExpenseFormValues(String description, String amount, String payerEmail,
+    public ExpenseFormValues(String description, String amount, String currency, String payerEmail,
                              List<String> participantEmails) {
         this.description = description;
         this.amount = amount;
+        this.currency = currency;
         this.payerEmail = payerEmail;
         this.participantEmails = new ArrayList<>(participantEmails);
     }
@@ -26,6 +28,10 @@ public class ExpenseFormValues {
 
     public String getAmount() {
         return amount;
+    }
+
+    public String getCurrency() {
+        return currency;
     }
 
     public String getPayerEmail() {

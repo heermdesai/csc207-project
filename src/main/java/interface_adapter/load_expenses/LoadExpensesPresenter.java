@@ -25,10 +25,12 @@ public class LoadExpensesPresenter implements LoadExpensesOutputBoundary {
         AddExpenseState state = addExpenseViewModel.getState();
         state.clearExpenses();
         for (ExpenseSummary expense : outputData.getExpenses()) {
-            String row = AddExpensePresenter.formatRow(expense.getDescription(), expense.getAmount(),
-                    expense.getCurrency(), expense.getPayerEmail(), expense.getShares());
+            String row = AddExpensePresenter.formatRow(expense.getDescription(), expense.getOriginalAmount(),
+                    expense.getOriginalCurrency(), expense.getAmount(), expense.getCurrency(),
+                    expense.getPayerEmail(), expense.getShares());
             ExpenseFormValues values = new ExpenseFormValues(expense.getDescription(),
-                    expense.getAmount().toPlainString(), expense.getPayerEmail(),
+                    expense.getOriginalAmount().toPlainString(), expense.getOriginalCurrency(),
+                    expense.getPayerEmail(),
                     new ArrayList<>(expense.getShares().keySet()));
             state.addExpenseRow(row);
             state.addExpenseId(expense.getExpenseId());

@@ -44,6 +44,8 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     private static final Color SUCCESS = new Color(30, 120, 70);
     private static final int FORM_WIDTH = 380;
     private static final int FIELD_HEIGHT = 44;
+    // Currencies people can type an expense in; it is converted to the group's currency
+    private static final String[] CURRENCIES = {"CAD", "USD", "EUR", "GBP", "INR", "JPY", "AUD", "MXN", "CHF", "CNY"};
     private static final int ROW_PADDING = 10;
     private static final int HTML_WIDTH_PERCENT = 75;
 
@@ -59,6 +61,8 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
 
     private final JTextField descriptionField = new JTextField();
     private final JTextField amountField = new JTextField();
+    private final JComboBox<String> currencyBox = new JComboBox<>(CURRENCIES);
+    private String baseCurrency = "";
     private final JComboBox<String> payerBox = new JComboBox<>();
     private final JPanel participantsPanel = new JPanel(new GridLayout(0, 1, 0, 6));
     private final List<JCheckBox> participantBoxes = new ArrayList<>();
@@ -87,6 +91,10 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         cancelEditButton.setVisible(false);
         amountField.addActionListener(event -> submit());
 
+        currencyBox.setFont(Theme.font(Font.PLAIN, 14f));
+        currencyBox.setAlignmentX(LEFT_ALIGNMENT);
+        currencyBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
+
         payerBox.setFont(Theme.font(Font.PLAIN, 14f));
         payerBox.setAlignmentX(LEFT_ALIGNMENT);
         payerBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
@@ -102,6 +110,8 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         form.add(AuthLayout.field("Description", new InputField(descriptionField), null));
         form.add(Box.createVerticalStrut(14));
         form.add(AuthLayout.field("Amount", new InputField(amountField), null));
+        form.add(Box.createVerticalStrut(14));
+        form.add(labelled("Currency", currencyBox));
         form.add(Box.createVerticalStrut(14));
         form.add(labelled("Paid by", payerBox));
         form.add(Box.createVerticalStrut(14));
@@ -248,6 +258,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
 
         descriptionField.setText(values.getDescription());
         amountField.setText(values.getAmount());
+        currencyBox.setSelectedItem(values.getCurrency());
         payerBox.setSelectedItem(values.getPayerEmail());
         for (JCheckBox box : participantBoxes) {
             box.setSelected(values.getParticipantEmails().contains(box.getActionCommand()));
@@ -265,6 +276,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         stopEditing();
         descriptionField.setText("");
         amountField.setText("");
+        currencyBox.setSelectedItem(baseCurrency);
         messageLabel.setText(" ");
     }
 
@@ -299,14 +311,15 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         }
         final String payer = (String) payerBox.getSelectedItem();
         final String groupId = addExpenseViewModel.getState().getGroupId();
+        final String currency = (String) currencyBox.getSelectedItem();
 
         if (editingExpenseId != null) {
             editExpenseController.execute(editingExpenseId, descriptionField.getText(),
-                    amountField.getText(), payer, participants);
+                    amountField.getText(), currency, payer, participants);
         }
         else {
             addExpenseController.execute(groupId, descriptionField.getText(), amountField.getText(),
-                    payer, participants);
+                    currency, payer, participants);
         }
     }
 
@@ -317,6 +330,12 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         if (!state.getMemberEmails().equals(shownMembers) || !state.getMemberNames().equals(memberNames)) {
             memberNames = state.getMemberNames();
             showMembers(state.getMemberEmails());
+        }
+
+        // A different group was opened: start the currency on that group's currency
+        if (!state.getBaseCurrency().equals(baseCurrency)) {
+            baseCurrency = state.getBaseCurrency();
+            currencyBox.setSelectedItem(baseCurrency);
         }
 
         expenseListModel.clear();
@@ -334,6 +353,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
             messageLabel.setText(state.getSuccessMessage());
             descriptionField.setText("");
             amountField.setText("");
+            currencyBox.setSelectedItem(baseCurrency);
             stopEditing();
         }
     }

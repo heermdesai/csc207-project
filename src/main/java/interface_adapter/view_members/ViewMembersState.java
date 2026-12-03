@@ -22,11 +22,12 @@ public class ViewMembersState {
         private final String details;
         private final String members;
         private final String inviteHint;
+        private final String baseCurrency;
         private final List<String> memberEmails;
         private final Map<String, String> memberNames;
 
         public GroupRow(String groupId, String name, String joinCode, String details, List<String> memberEmails,
-                        Map<String, String> memberNames, String inviteHint) {
+                        Map<String, String> memberNames, String inviteHint, String baseCurrency) {
             this.groupId = groupId;
             this.joinCode = joinCode;
             this.memberEmails = new ArrayList<>(memberEmails);
@@ -39,6 +40,11 @@ public class ViewMembersState {
             }
             this.members = String.join(", ", names);
             this.inviteHint = inviteHint;
+            this.baseCurrency = baseCurrency;
+        }
+
+        public String getBaseCurrency() {
+            return baseCurrency;
         }
 
         public String getGroupId() {

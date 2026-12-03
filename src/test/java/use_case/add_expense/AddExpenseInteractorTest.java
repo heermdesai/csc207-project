@@ -2,9 +2,11 @@ package use_case.add_expense;
 
 import data_access.InMemoryExpenseDataAccessObject;
 import entity.EqualSplitStrategy;
+import entity.Expense;
 import entity.Group;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import use_case.FakeExchangeRates;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -21,6 +23,7 @@ class AddExpenseInteractorTest {
     private InMemoryExpenseDataAccessObject dataAccessObject;
     private FakePresenter presenter;
     private AddExpenseInteractor interactor;
+    private FakeExchangeRates exchangeRates;
 
     /** Remembers what the interactor told it, so the test can check. */
     private static class FakePresenter implements AddExpenseOutputBoundary {
@@ -47,11 +50,12 @@ class AddExpenseInteractorTest {
         dataAccessObject.addGroup(group);
 
         presenter = new FakePresenter();
-        interactor = new AddExpenseInteractor(dataAccessObject, presenter, new EqualSplitStrategy());
+        exchangeRates = new FakeExchangeRates();
+        interactor = new AddExpenseInteractor(dataAccessObject, presenter, new EqualSplitStrategy(), exchangeRates);
     }
 
     private void addExpense(String description, String amount, String payer, List<String> participants) {
-        interactor.execute(new AddExpenseInputData("g1", description, amount, payer, participants));
+        interactor.execute(new AddExpenseInputData("g1", description, amount, "CAD", payer, participants));
     }
 
     @Test
@@ -125,7 +129,73 @@ class AddExpenseInteractorTest {
 
     @Test
     void unknownGroupFails() {
-        interactor.execute(new AddExpenseInputData("nope", "Dinner", "10", ALICE, List.of(ALICE)));
+        interactor.execute(new AddExpenseInputData("nope", "Dinner", "10", "CAD", ALICE, List.of(ALICE)));
         assertEquals("Group not found.", presenter.errorMessage);
+    }
+
+    // ---- Foreign currency ----
+
+    private void addInCurrency(String description, String amount, String currency) {
+        interactor.execute(new AddExpenseInputData("g1", description, amount, currency, ALICE,
+                List.of(ALICE, BOB, CHEN)));
+    }
+
+    @Test
+    void foreignCurrencyIsConvertedToGroupCurrency() {
+        exchangeRates.setRate("1.5");
+        addInCurrency("Dinner in Paris", "50", "EUR");
+
+        // 50 EUR x 1.5 = 75.00 CAD, split three ways
+        assertNull(presenter.errorMessage);
+        assertEquals(new BigDecimal("75.00"), presenter.successData.getAmount());
+        assertEquals("CAD", presenter.successData.getCurrency());
+        assertEquals(new BigDecimal("25.00"), presenter.successData.getShares().get(BOB));
+
+        // The original amount is kept too
+        assertEquals(new BigDecimal("50.00"), presenter.successData.getOriginalAmount());
+        assertEquals("EUR", presenter.successData.getOriginalCurrency());
+        Expense saved = dataAccessObject.getExpenses().get(0);
+        assertEquals(new BigDecimal("1.5"), saved.getExchangeRate());
+    }
+
+    @Test
+    void convertedAmountIsRoundedToCents() {
+        exchangeRates.setRate("1.4627");
+        addInCurrency("Taxi", "10", "EUR");
+        assertEquals(new BigDecimal("14.63"), presenter.successData.getAmount());
+    }
+
+    @Test
+    void groupCurrencyDoesNotCallTheApi() {
+        addInCurrency("Groceries", "30", "CAD");
+
+        assertEquals(0, exchangeRates.getCalls());
+        assertEquals(new BigDecimal("30.00"), presenter.successData.getAmount());
+        assertEquals(BigDecimal.ONE, dataAccessObject.getExpenses().get(0).getExchangeRate());
+    }
+
+    @Test
+    void noCurrencyChosenMeansGroupCurrency() {
+        addInCurrency("Groceries", "30", null);
+
+        assertEquals(0, exchangeRates.getCalls());
+        assertEquals("CAD", presenter.successData.getOriginalCurrency());
+    }
+
+    @Test
+    void apiFailureShowsErrorAndSavesNothing() {
+        exchangeRates.setFail(true);
+        addInCurrency("Dinner in Paris", "50", "EUR");
+
+        assertEquals("Couldn't get the exchange rate. Check your internet connection.", presenter.errorMessage);
+        assertTrue(dataAccessObject.getExpenses().isEmpty());
+    }
+
+    @Test
+    void badAmountIsCaughtBeforeCallingTheApi() {
+        addInCurrency("Dinner in Paris", "abc", "EUR");
+
+        assertEquals("Amount must be a number.", presenter.errorMessage);
+        assertEquals(0, exchangeRates.getCalls());
     }
 }

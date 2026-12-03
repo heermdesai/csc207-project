@@ -123,4 +123,16 @@ class SupabaseExpenseDataAccessObjectTest {
         assertTrue(dao.getSettlements("g1").isEmpty());
         assertEquals(1, dao.getExpenses("other-group").size());
     }
+
+    @Test
+    void foreignCurrencyDetailsComeBackToo() {
+        dao.saveExpense(new Expense("e1", "g1", "Dinner", ALICE, List.of(ALICE, BOB), new BigDecimal("75.00"),
+                "CAD", DAY, new EqualSplitStrategy(), new BigDecimal("50.00"), "EUR", new BigDecimal("1.5")));
+
+        Expense saved = dao.getExpenses("g1").get(0);
+        assertEquals(new BigDecimal("75.00"), saved.getAmount());
+        assertEquals(new BigDecimal("50.00"), saved.getOriginalAmount());
+        assertEquals("EUR", saved.getOriginalCurrency());
+        assertEquals(new BigDecimal("1.5"), saved.getExchangeRate());
+    }
 }

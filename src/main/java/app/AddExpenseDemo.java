@@ -1,5 +1,6 @@
 package app;
 
+import data_access.FrankfurterExchangeRateDataAccessObject;
 import data_access.InMemoryExpenseDataAccessObject;
 import entity.EqualSplitStrategy;
 import entity.Group;
@@ -35,8 +36,9 @@ public class AddExpenseDemo {
         AddExpenseViewModel viewModel = new AddExpenseViewModel();
         AddExpenseView view = new AddExpenseView(viewModel);
         AddExpensePresenter presenter = new AddExpensePresenter(viewModel);
+        FrankfurterExchangeRateDataAccessObject exchangeRates = new FrankfurterExchangeRateDataAccessObject();
         AddExpenseInteractor interactor = new AddExpenseInteractor(dataAccessObject, presenter,
-                new EqualSplitStrategy());
+                new EqualSplitStrategy(), exchangeRates);
         view.setAddExpenseController(new AddExpenseController(interactor));
 
         // Delete Expense uses the same storage and the same screen
@@ -47,12 +49,13 @@ public class AddExpenseDemo {
         // Edit Expense also uses the same storage and the same screen
         EditExpensePresenter editPresenter = new EditExpensePresenter(viewModel);
         EditExpenseInteractor editInteractor = new EditExpenseInteractor(dataAccessObject, editPresenter,
-                new EqualSplitStrategy());
+                new EqualSplitStrategy(), exchangeRates);
         view.setEditExpenseController(new EditExpenseController(editInteractor));
 
         // What the group page will do when someone opens a group
         AddExpenseState state = viewModel.getState();
         state.setGroupId(group.getId());
+        state.setBaseCurrency(group.getBaseCurrency());
         state.setMemberEmails(group.getMemberEmails());
         viewModel.setState(state);
         viewModel.firePropertyChanged();

@@ -12,6 +12,7 @@ import java.util.Map;
  */
 public class AddExpenseState {
     private String groupId = "";
+    private String baseCurrency = "";
     private List<String> memberEmails = new ArrayList<>();
     private Map<String, String> memberNames = new LinkedHashMap<>();
     private List<String> expenseRows = new ArrayList<>();
@@ -26,6 +27,14 @@ public class AddExpenseState {
 
     public void setGroupId(String groupId) {
         this.groupId = groupId;
+    }
+
+    public String getBaseCurrency() {
+        return baseCurrency;
+    }
+
+    public void setBaseCurrency(String baseCurrency) {
+        this.baseCurrency = baseCurrency;
     }
 
     public List<String> getMemberEmails() {

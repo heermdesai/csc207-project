@@ -230,7 +230,7 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         nameLabel.setText(group.getName());
         detailsLabel.setText(group.getDetails());
         showMembers(group.getMemberEmails());
-        prepareAddExpense(group.getMemberEmails(), group.getMemberNames(), sameGroup);
+        prepareAddExpense(group.getMemberEmails(), group.getMemberNames(), group.getBaseCurrency(), sameGroup);
         if (loadExpensesController != null) {
             loadExpensesController.execute(groupId);
         }
@@ -285,12 +285,14 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         return circle;
     }
 
-    private void prepareAddExpense(List<String> memberEmails, Map<String, String> memberNames, boolean sameGroup) {
+    private void prepareAddExpense(List<String> memberEmails, Map<String, String> memberNames,
+                                   String baseCurrency, boolean sameGroup) {
         if (addExpenseViewModel == null) {
             return;
         }
         final AddExpenseState state = addExpenseViewModel.getState();
         state.setGroupId(groupId);
+        state.setBaseCurrency(baseCurrency);
         state.setMemberEmails(memberEmails);
         state.setMemberNames(memberNames);
         if (!sameGroup) {
@@ -307,7 +309,7 @@ public class GroupView extends JPanel implements PropertyChangeListener {
             return;
         }
         final AddExpenseState current = addExpenseViewModel.getState();
-        prepareAddExpense(current.getMemberEmails(), current.getMemberNames(), true);
+        prepareAddExpense(current.getMemberEmails(), current.getMemberNames(), current.getBaseCurrency(), true);
         final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Add expense",
                 JDialog.ModalityType.APPLICATION_MODAL);
         dialog.setContentPane(addExpenseView);

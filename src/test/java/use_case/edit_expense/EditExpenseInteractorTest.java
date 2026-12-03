@@ -6,6 +6,7 @@ import entity.Expense;
 import entity.Group;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import use_case.FakeExchangeRates;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -23,6 +24,7 @@ class EditExpenseInteractorTest {
     private InMemoryExpenseDataAccessObject dataAccessObject;
     private FakePresenter presenter;
     private EditExpenseInteractor interactor;
+    private FakeExchangeRates exchangeRates;
 
     /** Remembers what the interactor told it, so the test can check. */
     private static class FakePresenter implements EditExpenseOutputBoundary {
@@ -51,11 +53,12 @@ class EditExpenseInteractorTest {
                 new BigDecimal("20.00"), "CAD", DATE, new EqualSplitStrategy()));
 
         presenter = new FakePresenter();
-        interactor = new EditExpenseInteractor(dataAccessObject, presenter, new EqualSplitStrategy());
+        exchangeRates = new FakeExchangeRates();
+        interactor = new EditExpenseInteractor(dataAccessObject, presenter, new EqualSplitStrategy(), exchangeRates);
     }
 
     private void edit(String id, String description, String amount, String payer, List<String> participants) {
-        interactor.execute(new EditExpenseInputData(id, description, amount, payer, participants));
+        interactor.execute(new EditExpenseInputData(id, description, amount, "CAD", payer, participants));
     }
 
     @Test
@@ -110,5 +113,59 @@ class EditExpenseInteractorTest {
         edit("nope", "Dinner", "30", ALICE, List.of(ALICE));
 
         assertEquals("This expense no longer exists.", presenter.errorMessage);
+    }
+
+    // ---- Foreign currency ----
+
+    private void editInCurrency(String id, String amount, String currency) {
+        interactor.execute(new EditExpenseInputData(id, "Dinner", amount, currency, ALICE, List.of(ALICE, BOB)));
+    }
+
+    @Test
+    void changingToForeignCurrencyConverts() {
+        exchangeRates.setRate("1.5");
+        editInCurrency("e1", "40", "EUR");
+
+        // 40 EUR x 1.5 = 60.00 CAD
+        assertNull(presenter.errorMessage);
+        assertEquals(new BigDecimal("60.00"), dataAccessObject.getExpense("e1").getAmount());
+        assertEquals("EUR", dataAccessObject.getExpense("e1").getOriginalCurrency());
+        assertEquals(new BigDecimal("40.00"), presenter.successData.getOriginalAmount());
+    }
+
+    @Test
+    void sameForeignCurrencyKeepsTheOldRate() {
+        dataAccessObject.saveExpense(new Expense("e2", "g1", "Hotel", ALICE, List.of(ALICE, BOB),
+                new BigDecimal("150.00"), "CAD", DATE, new EqualSplitStrategy(),
+                new BigDecimal("100.00"), "EUR", new BigDecimal("1.5")));
+        exchangeRates.setRate("2.0");   // today's rate is different, but it shouldn't be used
+
+        editInCurrency("e2", "120", "EUR");
+
+        assertEquals(0, exchangeRates.getCalls());
+        assertEquals(new BigDecimal("180.00"), dataAccessObject.getExpense("e2").getAmount());
+    }
+
+    @Test
+    void changingBackToGroupCurrencyUsesRateOne() {
+        dataAccessObject.saveExpense(new Expense("e2", "g1", "Hotel", ALICE, List.of(ALICE, BOB),
+                new BigDecimal("150.00"), "CAD", DATE, new EqualSplitStrategy(),
+                new BigDecimal("100.00"), "EUR", new BigDecimal("1.5")));
+
+        editInCurrency("e2", "100", "CAD");
+
+        assertEquals(0, exchangeRates.getCalls());
+        assertEquals(new BigDecimal("100.00"), dataAccessObject.getExpense("e2").getAmount());
+        assertEquals(BigDecimal.ONE, dataAccessObject.getExpense("e2").getExchangeRate());
+    }
+
+    @Test
+    void apiFailureLeavesExpenseUnchanged() {
+        exchangeRates.setFail(true);
+        editInCurrency("e1", "40", "EUR");
+
+        assertEquals("Couldn't get the exchange rate. Check your internet connection.", presenter.errorMessage);
+        assertEquals(new BigDecimal("20.00"), dataAccessObject.getExpense("e1").getAmount());
+        assertEquals("CAD", dataAccessObject.getExpense("e1").getOriginalCurrency());
     }
 }

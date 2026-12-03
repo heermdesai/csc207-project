@@ -20,10 +20,12 @@ public class AddExpensePresenter implements AddExpenseOutputBoundary {
 
     @Override
     public void prepareSuccessView(AddExpenseOutputData outputData) {
-        String row = formatRow(outputData.getDescription(), outputData.getAmount(),
-                outputData.getCurrency(), outputData.getPayerEmail(), outputData.getShares());
+        String row = formatRow(outputData.getDescription(), outputData.getOriginalAmount(),
+                outputData.getOriginalCurrency(), outputData.getAmount(), outputData.getCurrency(),
+                outputData.getPayerEmail(), outputData.getShares());
         ExpenseFormValues values = new ExpenseFormValues(outputData.getDescription(),
-                outputData.getAmount().toPlainString(), outputData.getPayerEmail(),
+                outputData.getOriginalAmount().toPlainString(), outputData.getOriginalCurrency(),
+                outputData.getPayerEmail(),
                 new ArrayList<>(outputData.getShares().keySet()));
 
         AddExpenseState state = addExpenseViewModel.getState();
@@ -50,13 +52,19 @@ public class AddExpensePresenter implements AddExpenseOutputBoundary {
      * "Dinner: 60.00 CAD paid by a@mail.com (a@mail.com 30.00, b@mail.com 30.00)".
      * Also used by the Edit Expense presenter, so rows look the same.
      */
-    public static String formatRow(String description, BigDecimal amount, String currency,
+    public static String formatRow(String description, BigDecimal originalAmount, String originalCurrency,
+                                   BigDecimal amount, String currency,
                                    String payerEmail, Map<String, BigDecimal> shares) {
         List<String> shareTexts = new ArrayList<>();
         for (Map.Entry<String, BigDecimal> share : shares.entrySet()) {
             shareTexts.add(share.getKey() + " " + share.getValue());
         }
-        return description + ": " + amount + " " + currency + " paid by " + payerEmail
+        // Converted from another currency: show both, e.g. "50.00 EUR → 73.00 CAD"
+        String amountText = amount + " " + currency;
+        if (!originalCurrency.equals(currency)) {
+            amountText = originalAmount + " " + originalCurrency + " → " + amountText;
+        }
+        return description + ": " + amountText + " paid by " + payerEmail
                 + " (" + String.join(", ", shareTexts) + ")";
     }
 }

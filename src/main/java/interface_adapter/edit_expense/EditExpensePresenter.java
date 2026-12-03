@@ -22,10 +22,12 @@ public class EditExpensePresenter implements EditExpenseOutputBoundary {
 
     @Override
     public void prepareSuccessView(EditExpenseOutputData outputData) {
-        String row = AddExpensePresenter.formatRow(outputData.getDescription(), outputData.getAmount(),
-                outputData.getCurrency(), outputData.getPayerEmail(), outputData.getShares());
+        String row = AddExpensePresenter.formatRow(outputData.getDescription(), outputData.getOriginalAmount(),
+                outputData.getOriginalCurrency(), outputData.getAmount(), outputData.getCurrency(),
+                outputData.getPayerEmail(), outputData.getShares());
         ExpenseFormValues values = new ExpenseFormValues(outputData.getDescription(),
-                outputData.getAmount().toPlainString(), outputData.getPayerEmail(),
+                outputData.getOriginalAmount().toPlainString(), outputData.getOriginalCurrency(),
+                outputData.getPayerEmail(),
                 new ArrayList<>(outputData.getShares().keySet()));
 
         AddExpenseState state = addExpenseViewModel.getState();

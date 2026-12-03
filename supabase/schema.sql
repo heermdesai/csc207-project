@@ -43,6 +43,10 @@ create table if not exists public.expenses (
   created_at timestamptz not null default now()
 );
 create index if not exists expenses_group_id on public.expenses (group_id);
+-- Foreign-currency expenses: what the user typed and the rate used to convert it to the group's currency
+alter table public.expenses add column if not exists original_amount numeric(12, 2);
+alter table public.expenses add column if not exists original_currency text;
+alter table public.expenses add column if not exists exchange_rate numeric(18, 8);
 
 create table if not exists public.settlements (
   id text primary key,

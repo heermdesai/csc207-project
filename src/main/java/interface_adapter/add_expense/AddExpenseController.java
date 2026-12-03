@@ -15,10 +15,10 @@ public class AddExpenseController {
         this.addExpenseInteractor = addExpenseInteractor;
     }
 
-    public void execute(String groupId, String description, String amount,
+    public void execute(String groupId, String description, String amount, String currency,
                         String payerEmail, List<String> participantEmails) {
         AddExpenseInputData inputData = new AddExpenseInputData(
-                groupId, description, amount, payerEmail, participantEmails);
+                groupId, description, amount, currency, payerEmail, participantEmails);
         addExpenseInteractor.execute(inputData);
     }
 }
