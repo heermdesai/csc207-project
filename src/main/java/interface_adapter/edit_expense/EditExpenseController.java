@@ -15,10 +15,10 @@ public class EditExpenseController {
         this.editExpenseInteractor = editExpenseInteractor;
     }
 
-    public void execute(String expenseId, String description, String amount,
+    public void execute(String expenseId, String description, String amount, String currency,
                         String payerEmail, List<String> participantEmails) {
         EditExpenseInputData inputData = new EditExpenseInputData(
-                expenseId, description, amount, payerEmail, participantEmails);
+                expenseId, description, amount, currency, payerEmail, participantEmails);
         editExpenseInteractor.execute(inputData);
     }
 }

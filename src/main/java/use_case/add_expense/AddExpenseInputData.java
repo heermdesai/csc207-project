@@ -9,14 +9,16 @@ public class AddExpenseInputData {
     private final String groupId;
     private final String description;
     private final String amount;
+    private final String currency;
     private final String payerEmail;
     private final List<String> participantEmails;
 
-    public AddExpenseInputData(String groupId, String description, String amount,
+    public AddExpenseInputData(String groupId, String description, String amount, String currency,
                                String payerEmail, List<String> participantEmails) {
         this.groupId = groupId;
         this.description = description;
         this.amount = amount;
+        this.currency = currency;
         this.payerEmail = payerEmail;
         this.participantEmails = participantEmails;
     }
@@ -31,6 +33,10 @@ public class AddExpenseInputData {
 
     String getAmount() {
         return amount;
+    }
+
+    String getCurrency() {
+        return currency;
     }
 
     String getPayerEmail() {

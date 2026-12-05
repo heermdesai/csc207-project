@@ -31,6 +31,9 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
     private static final String AMOUNT = "amount";
     private static final String CURRENCY = "currency";
     private static final String DATE = "date";
+    private static final String ORIGINAL_AMOUNT = "original_amount";
+    private static final String ORIGINAL_CURRENCY = "original_currency";
+    private static final String EXCHANGE_RATE = "exchange_rate";
     private static final String SPLIT = "split";
     private static final String EQUAL_SPLIT = "equal";
     private static final String FROM = "from_email";
@@ -135,6 +138,9 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
         json.put(AMOUNT, expense.getAmount().toPlainString());
         json.put(CURRENCY, expense.getCurrency());
         json.put(DATE, expense.getDate().toString());
+        json.put(ORIGINAL_AMOUNT, expense.getOriginalAmount().toPlainString());
+        json.put(ORIGINAL_CURRENCY, expense.getOriginalCurrency());
+        json.put(EXCHANGE_RATE, expense.getExchangeRate().toPlainString());
         // Equal split is the only strategy so far
         json.put(SPLIT, EQUAL_SPLIT);
         return json;
@@ -147,9 +153,18 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
             for (int i = 0; i < list.length(); i++) {
                 participants.add(list.getString(i));
             }
+            // Rows saved before currencies were added have no original amount: use the normal amount, rate 1
+            BigDecimal amount = money(json);
+            String currency = json.getString(CURRENCY);
+            BigDecimal originalAmount = json.isNull(ORIGINAL_AMOUNT) ? amount
+                    : new BigDecimal(json.get(ORIGINAL_AMOUNT).toString()).setScale(2, RoundingMode.HALF_UP);
+            String originalCurrency = json.isNull(ORIGINAL_CURRENCY) ? currency : json.getString(ORIGINAL_CURRENCY);
+            BigDecimal rate = json.isNull(EXCHANGE_RATE) ? BigDecimal.ONE
+                    : new BigDecimal(json.get(EXCHANGE_RATE).toString());
             return new Expense(json.getString(ID), json.getString(GROUP_ID), json.getString(DESCRIPTION),
-                    json.getString(PAYER), participants, money(json), json.getString(CURRENCY),
-                    LocalDate.parse(json.getString(DATE)), splitStrategy(json.optString(SPLIT, EQUAL_SPLIT)));
+                    json.getString(PAYER), participants, amount, currency,
+                    LocalDate.parse(json.getString(DATE)), splitStrategy(json.optString(SPLIT, EQUAL_SPLIT)),
+                    originalAmount, originalCurrency, rate);
         }
         catch (JSONException ex) {
             throw new RuntimeException("An expense row in Supabase is missing data: " + json, ex);

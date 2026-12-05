@@ -23,7 +23,8 @@ public class LoadExpensesInteractor implements LoadExpensesInputBoundary {
         List<ExpenseSummary> summaries = new ArrayList<>();
         for (Expense expense : dataAccessObject.getExpenses(input.getGroupId())) {
             summaries.add(new ExpenseSummary(expense.getId(), expense.getDescription(), expense.getAmount(),
-                    expense.getCurrency(), expense.getPayerEmail(), expense.getShares()));
+                    expense.getCurrency(), expense.getPayerEmail(), expense.getShares(),
+                    expense.getOriginalAmount(), expense.getOriginalCurrency()));
         }
         presenter.prepareSuccessView(new LoadExpensesOutputData(summaries));
     }

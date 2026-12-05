@@ -165,6 +165,9 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
         json.put("amount", expense.getAmount().toPlainString());
         json.put("currency", expense.getCurrency());
         json.put("date", expense.getDate().toString());
+        json.put("originalAmount", expense.getOriginalAmount().toPlainString());
+        json.put("originalCurrency", expense.getOriginalCurrency());
+        json.put("exchangeRate", expense.getExchangeRate().toPlainString());
         return json;
     }
 
@@ -185,9 +188,15 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
         for (int i = 0; i < list.length(); i++) {
             participants.add(list.getString(i));
         }
+        // Expenses saved before currencies were added have no original amount: use the normal amount, rate 1
+        String amount = json.getString("amount");
+        String currency = json.getString("currency");
         return new Expense(json.getString("id"), json.getString("groupId"), json.getString("description"),
-                json.getString("payer"), participants, new BigDecimal(json.getString("amount")),
-                json.getString("currency"), LocalDate.parse(json.getString("date")), new EqualSplitStrategy());
+                json.getString("payer"), participants, new BigDecimal(amount),
+                currency, LocalDate.parse(json.getString("date")), new EqualSplitStrategy(),
+                new BigDecimal(json.optString("originalAmount", amount)),
+                json.optString("originalCurrency", currency),
+                new BigDecimal(json.optString("exchangeRate", "1")));
     }
 
     private static Settlement settlementFromJson(JSONObject json) {

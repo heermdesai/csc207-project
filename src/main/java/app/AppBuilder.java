@@ -2,6 +2,7 @@ package app;
 
 import data_access.ExpenseDataAccess;
 import data_access.FileExpenseDataAccessObject;
+import data_access.FrankfurterExchangeRateDataAccessObject;
 import data_access.FileUserDataAccessObject;
 import data_access.FileGroupDataAccessObject;
 import data_access.GroupDataAccess;
@@ -28,6 +29,7 @@ import interface_adapter.load_expenses.LoadExpensesPresenter;
 import interface_adapter.view_balances.ViewBalancesController;
 import interface_adapter.view_balances.ViewBalancesPresenter;
 import interface_adapter.view_balances.ViewBalancesViewModel;
+import use_case.ExchangeRateDataAccessInterface;
 import use_case.add_expense.AddExpenseInputBoundary;
 import use_case.add_expense.AddExpenseInteractor;
 import use_case.add_expense.AddExpenseOutputBoundary;
@@ -139,6 +141,10 @@ public class AppBuilder {
                     userDataAccessObject::getCurrentEmail))
             .orElseGet(() -> new FileExpenseDataAccessObject("expenses.json", groupDataAccessObject,
                     userDataAccessObject::getCurrentEmail));
+
+    // Exchange rates come from the Frankfurter API (used when an expense is in another currency)
+    private final ExchangeRateDataAccessInterface exchangeRateDataAccessObject =
+            new FrankfurterExchangeRateDataAccessObject();
 
     private FileUserDataAccessObject createFileDataAccessObject() {
         try {
@@ -287,7 +293,7 @@ public class AppBuilder {
     public AppBuilder addAddExpenseUseCase() {
         final AddExpenseOutputBoundary addExpensePresenter = new AddExpensePresenter(addExpenseViewModel);
         final AddExpenseInputBoundary addExpenseInteractor = new AddExpenseInteractor(
-                expenseDataAccessObject, addExpensePresenter, new EqualSplitStrategy());
+                expenseDataAccessObject, addExpensePresenter, new EqualSplitStrategy(), exchangeRateDataAccessObject);
         addExpenseView.setAddExpenseController(new AddExpenseController(addExpenseInteractor));
         return this;
     }
@@ -303,7 +309,7 @@ public class AppBuilder {
     public AppBuilder addEditExpenseUseCase() {
         final EditExpenseOutputBoundary editExpensePresenter = new EditExpensePresenter(addExpenseViewModel);
         final EditExpenseInputBoundary editExpenseInteractor = new EditExpenseInteractor(
-                expenseDataAccessObject, editExpensePresenter, new EqualSplitStrategy());
+                expenseDataAccessObject, editExpensePresenter, new EqualSplitStrategy(), exchangeRateDataAccessObject);
         addExpenseView.setEditExpenseController(new EditExpenseController(editExpenseInteractor));
         return this;
     }
