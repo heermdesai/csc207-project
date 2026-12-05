@@ -10,7 +10,7 @@ class PasswordHasherTest {
 
     @Test
     void hashIsNotThePasswordButStillMatchesIt() {
-        String stored = PasswordHasher.hash("password123");
+        final String stored = PasswordHasher.hash("password123");
 
         assertFalse(stored.contains("password123"));
         assertTrue(stored.startsWith("pbkdf2$"));
@@ -19,7 +19,7 @@ class PasswordHasherTest {
 
     @Test
     void wrongPasswordDoesNotMatch() {
-        String stored = PasswordHasher.hash("password123");
+        final String stored = PasswordHasher.hash("password123");
 
         assertFalse(PasswordHasher.matches("password124", stored));
         assertFalse(PasswordHasher.matches("", stored));
@@ -27,7 +27,7 @@ class PasswordHasherTest {
     }
 
     @Test
-    void samePasswordGetsADifferentHashEachTime() {
+    void samePasswordGetsDifferentHashEachTime() {
         assertNotEquals(PasswordHasher.hash("password123"), PasswordHasher.hash("password123"));
     }
 
@@ -40,7 +40,7 @@ class PasswordHasherTest {
 
     @Test
     void factoryHashesNewAccountsAndUserChecksThePassword() {
-        User user = new UserFactory().create("Saky", "saky@mail.com", "password123");
+        final User user = new UserFactory().create("Saky", "saky@mail.com", "password123");
 
         assertNotEquals("password123", user.getPassword());
         assertTrue(user.checkPassword("password123"));
@@ -49,8 +49,8 @@ class PasswordHasherTest {
 
     @Test
     void restoredAccountIsNotHashedTwice() {
-        User saved = new UserFactory().create("Saky", "saky@mail.com", "password123");
-        User restored = new UserFactory().restore(saved.getName(), saved.getEmail(), saved.getPassword());
+        final User saved = new UserFactory().create("Saky", "saky@mail.com", "password123");
+        final User restored = new UserFactory().restore(saved.getName(), saved.getEmail(), saved.getPassword());
 
         assertTrue(restored.checkPassword("password123"));
     }

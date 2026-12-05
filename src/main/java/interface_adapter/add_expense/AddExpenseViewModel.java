@@ -9,6 +9,9 @@ import interface_adapter.ViewModel;
 public class AddExpenseViewModel extends ViewModel<AddExpenseState> {
     public static final String VIEW_NAME = "add expense";
 
+    /**
+     * Creates a new add expense view model.
+     */
     public AddExpenseViewModel() {
         super(VIEW_NAME);
         setState(new AddExpenseState());

@@ -20,6 +20,10 @@ public final class AppIcon {
     private AppIcon() {
     }
 
+    /**
+     * Applies.
+     * @param frame the frame
+     */
     public static void apply(JFrame frame) {
         final List<Image> sizes = List.of(create(16), create(32), create(64), create(128), create(512));
         frame.setIconImages(sizes);

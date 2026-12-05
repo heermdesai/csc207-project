@@ -27,20 +27,20 @@ public class SuggestedTransfer {
      * Returns the email of the person who should pay.
      */
     public String getFromEmail() {
-        return fromEmail;
+        return this.fromEmail;
     }
 
     /**
      * Returns the email of the person who should receive the payment.
      */
     public String getToEmail() {
-        return toEmail;
+        return this.toEmail;
     }
 
     /**
      * Returns the amount of money to be paid.
      */
     public BigDecimal getAmount() {
-        return amount;
+        return this.amount;
     }
 }

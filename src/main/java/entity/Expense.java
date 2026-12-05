@@ -73,50 +73,94 @@ public class Expense {
 
     /** What each person owes for this expense. */
     public Map<String, BigDecimal> getShares() {
-        return splitStrategy.split(amount, participantEmails);
+        return this.splitStrategy.split(this.amount, this.participantEmails);
     }
 
+    /**
+     * Returns the id.
+     * @return the id
+     */
     public String getId() {
-        return id;
+        return this.id;
     }
 
+    /**
+     * Returns the group id.
+     * @return the group id
+     */
     public String getGroupId() {
-        return groupId;
+        return this.groupId;
     }
 
+    /**
+     * Returns the description.
+     * @return the description
+     */
     public String getDescription() {
-        return description;
+        return this.description;
     }
 
+    /**
+     * Returns the payer email.
+     * @return the payer email
+     */
     public String getPayerEmail() {
-        return payerEmail;
+        return this.payerEmail;
     }
 
+    /**
+     * Returns the participant emails.
+     * @return the participant emails
+     */
     public List<String> getParticipantEmails() {
-        return new ArrayList<>(participantEmails);
+        return new ArrayList<>(this.participantEmails);
     }
 
+    /**
+     * Returns the amount.
+     * @return the amount
+     */
     public BigDecimal getAmount() {
-        return amount;
+        return this.amount;
     }
 
+    /**
+     * Returns the currency.
+     * @return the currency
+     */
     public String getCurrency() {
-        return currency;
+        return this.currency;
     }
 
+    /**
+     * Returns the date.
+     * @return the date
+     */
     public LocalDate getDate() {
-        return date;
+        return this.date;
     }
 
+    /**
+     * Returns the original amount.
+     * @return the original amount
+     */
     public BigDecimal getOriginalAmount() {
-        return originalAmount;
+        return this.originalAmount;
     }
 
+    /**
+     * Returns the original currency.
+     * @return the original currency
+     */
     public String getOriginalCurrency() {
-        return originalCurrency;
+        return this.originalCurrency;
     }
 
+    /**
+     * Returns the exchange rate.
+     * @return the exchange rate
+     */
     public BigDecimal getExchangeRate() {
-        return exchangeRate;
+        return this.exchangeRate;
     }
 }

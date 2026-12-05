@@ -16,19 +16,23 @@ import java.util.ArrayList;
 public class LoadExpensesPresenter implements LoadExpensesOutputBoundary {
     private final AddExpenseViewModel addExpenseViewModel;
 
+    /**
+     * Creates a new load expenses presenter.
+     * @param addExpenseViewModel the view model for add expense
+     */
     public LoadExpensesPresenter(AddExpenseViewModel addExpenseViewModel) {
         this.addExpenseViewModel = addExpenseViewModel;
     }
 
     @Override
     public void prepareSuccessView(LoadExpensesOutputData outputData) {
-        AddExpenseState state = addExpenseViewModel.getState();
+        final AddExpenseState state = this.addExpenseViewModel.getState();
         state.clearExpenses();
         for (ExpenseSummary expense : outputData.getExpenses()) {
-            String row = AddExpensePresenter.formatRow(expense.getDescription(), expense.getOriginalAmount(),
+            final String row = AddExpensePresenter.formatRow(expense.getDescription(), expense.getOriginalAmount(),
                     expense.getOriginalCurrency(), expense.getAmount(), expense.getCurrency(),
                     expense.getPayerEmail(), expense.getShares());
-            ExpenseFormValues values = new ExpenseFormValues(expense.getDescription(),
+            final ExpenseFormValues values = new ExpenseFormValues(expense.getDescription(),
                     expense.getOriginalAmount().toPlainString(), expense.getOriginalCurrency(),
                     expense.getPayerEmail(),
                     new ArrayList<>(expense.getShares().keySet()));
@@ -36,7 +40,7 @@ public class LoadExpensesPresenter implements LoadExpensesOutputBoundary {
             state.addExpenseId(expense.getExpenseId());
             state.addExpenseValues(values);
         }
-        addExpenseViewModel.setState(state);
-        addExpenseViewModel.firePropertyChanged();
+        this.addExpenseViewModel.setState(state);
+        this.addExpenseViewModel.firePropertyChanged();
     }
 }

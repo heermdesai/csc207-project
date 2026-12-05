@@ -28,18 +28,18 @@ class SupabaseExpenseDataAccessObjectTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        supabase = new FakeSupabaseServer();
-        supabase.start();
-        SupabaseGroupDataAccessObject groups = new SupabaseGroupDataAccessObject(supabase.client());
-        Group roommates = new Group("g1", "Roommates", "ABC234", "CAD", ALICE);
+        this.supabase = new FakeSupabaseServer();
+        this.supabase.start();
+        final SupabaseGroupDataAccessObject groups = new SupabaseGroupDataAccessObject(this.supabase.client());
+        final Group roommates = new Group("g1", "Roommates", "ABC234", "CAD", ALICE);
         roommates.addMember(BOB);
         groups.save(roommates);
-        dao = new SupabaseExpenseDataAccessObject(supabase.client(), groups, () -> loggedIn);
+        this.dao = new SupabaseExpenseDataAccessObject(this.supabase.client(), groups, () -> this.loggedIn);
     }
 
     @AfterEach
     void tearDown() {
-        supabase.stop();
+        this.supabase.stop();
     }
 
     private static Expense expense(String id, String description, String amount) {
@@ -49,14 +49,14 @@ class SupabaseExpenseDataAccessObjectTest {
 
     @Test
     void groupComesFromTheGroupStorage() {
-        assertEquals("Roommates", dao.getGroup("g1").getName());
+        assertEquals("Roommates", this.dao.getGroup("g1").getName());
     }
 
     @Test
     void savedExpenseComesBackExactlyTheSame() {
-        dao.saveExpense(expense("e1", "Groceries", "10.10"));
+        this.dao.saveExpense(expense("e1", "Groceries", "10.10"));
 
-        Expense saved = dao.getExpenses("g1").get(0);
+        final Expense saved = this.dao.getExpenses("g1").get(0);
         assertEquals("Groceries", saved.getDescription());
         assertEquals(ALICE, saved.getPayerEmail());
         assertEquals(List.of(ALICE, BOB), saved.getParticipantEmails());
@@ -67,12 +67,12 @@ class SupabaseExpenseDataAccessObjectTest {
 
     @Test
     void onlyThatGroupsExpensesAreReturnedInOrder() {
-        dao.saveExpense(expense("e1", "Groceries", "10.00"));
-        dao.saveExpense(expense("e2", "Pizza", "24.00"));
-        dao.saveExpense(new Expense("e3", "other-group", "Taxi", BOB, List.of(BOB), new BigDecimal("8.00"),
+        this.dao.saveExpense(expense("e1", "Groceries", "10.00"));
+        this.dao.saveExpense(expense("e2", "Pizza", "24.00"));
+        this.dao.saveExpense(new Expense("e3", "other-group", "Taxi", BOB, List.of(BOB), new BigDecimal("8.00"),
                 "CAD", DAY, new EqualSplitStrategy()));
 
-        List<Expense> expenses = dao.getExpenses("g1");
+        final List<Expense> expenses = this.dao.getExpenses("g1");
         assertEquals(2, expenses.size());
         assertEquals("Groceries", expenses.get(0).getDescription());
         assertEquals("Pizza", expenses.get(1).getDescription());
@@ -80,56 +80,56 @@ class SupabaseExpenseDataAccessObjectTest {
 
     @Test
     void expenseCanBeFoundEditedAndDeleted() {
-        dao.saveExpense(expense("e1", "Groceries", "10.00"));
-        dao.saveExpense(expense("e2", "Pizza", "24.00"));
+        this.dao.saveExpense(expense("e1", "Groceries", "10.00"));
+        this.dao.saveExpense(expense("e2", "Pizza", "24.00"));
 
-        dao.replaceExpense(expense("e1", "Groceries and snacks", "12.50"));
-        assertEquals("Groceries and snacks", dao.getExpense("e1").getDescription());
-        assertEquals("Groceries and snacks", dao.getExpenses("g1").get(0).getDescription());
+        this.dao.replaceExpense(expense("e1", "Groceries and snacks", "12.50"));
+        assertEquals("Groceries and snacks", this.dao.getExpense("e1").getDescription());
+        assertEquals("Groceries and snacks", this.dao.getExpenses("g1").get(0).getDescription());
 
-        dao.deleteExpense("e1");
-        assertNull(dao.getExpense("e1"));
-        assertEquals(1, dao.getExpenses("g1").size());
+        this.dao.deleteExpense("e1");
+        assertNull(this.dao.getExpense("e1"));
+        assertEquals(1, this.dao.getExpenses("g1").size());
     }
 
     @Test
     void settlementsAreSavedPerGroup() {
-        dao.saveSettlement(new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("5.00"), DAY));
+        this.dao.saveSettlement(new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("5.00"), DAY));
 
-        List<Settlement> settlements = dao.getSettlements("g1");
+        final List<Settlement> settlements = this.dao.getSettlements("g1");
         assertEquals(1, settlements.size());
         assertEquals(BOB, settlements.get(0).getFromEmail());
         assertEquals(new BigDecimal("5.00"), settlements.get(0).getAmount());
-        assertTrue(dao.getSettlements("other-group").isEmpty());
+        assertTrue(this.dao.getSettlements("other-group").isEmpty());
     }
 
     @Test
     void currentEmailComesFromWhoeverIsLoggedIn() {
-        assertEquals(ALICE, dao.getCurrentEmail());
-        loggedIn = BOB;
-        assertEquals(BOB, dao.getCurrentEmail());
+        assertEquals(ALICE, this.dao.getCurrentEmail());
+        this.loggedIn = BOB;
+        assertEquals(BOB, this.dao.getCurrentEmail());
     }
 
     @Test
-    void deletingAGroupsExpensesKeepsOtherGroups() {
-        dao.saveExpense(expense("e1", "Groceries", "10.00"));
-        dao.saveSettlement(new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("5.00"), DAY));
-        dao.saveExpense(new Expense("e2", "other-group", "Taxi", BOB, List.of(BOB), new BigDecimal("8.00"),
+    void deletingOneGroupsExpensesKeepsOtherGroups() {
+        this.dao.saveExpense(expense("e1", "Groceries", "10.00"));
+        this.dao.saveSettlement(new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("5.00"), DAY));
+        this.dao.saveExpense(new Expense("e2", "other-group", "Taxi", BOB, List.of(BOB), new BigDecimal("8.00"),
                 "CAD", DAY, new EqualSplitStrategy()));
 
-        dao.deleteAllForGroup("g1");
+        this.dao.deleteAllForGroup("g1");
 
-        assertTrue(dao.getExpenses("g1").isEmpty());
-        assertTrue(dao.getSettlements("g1").isEmpty());
-        assertEquals(1, dao.getExpenses("other-group").size());
+        assertTrue(this.dao.getExpenses("g1").isEmpty());
+        assertTrue(this.dao.getSettlements("g1").isEmpty());
+        assertEquals(1, this.dao.getExpenses("other-group").size());
     }
 
     @Test
     void foreignCurrencyDetailsComeBackToo() {
-        dao.saveExpense(new Expense("e1", "g1", "Dinner", ALICE, List.of(ALICE, BOB), new BigDecimal("75.00"),
+        this.dao.saveExpense(new Expense("e1", "g1", "Dinner", ALICE, List.of(ALICE, BOB), new BigDecimal("75.00"),
                 "CAD", DAY, new EqualSplitStrategy(), new BigDecimal("50.00"), "EUR", new BigDecimal("1.5")));
 
-        Expense saved = dao.getExpenses("g1").get(0);
+        final Expense saved = this.dao.getExpenses("g1").get(0);
         assertEquals(new BigDecimal("75.00"), saved.getAmount());
         assertEquals(new BigDecimal("50.00"), saved.getOriginalAmount());
         assertEquals("EUR", saved.getOriginalCurrency());

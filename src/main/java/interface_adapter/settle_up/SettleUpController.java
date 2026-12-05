@@ -13,19 +13,35 @@ public class SettleUpController {
     private final SuggestTransfersInputBoundary suggestTransfers;
     private final RecordSettlementInputBoundary recordSettlement;
 
+    /**
+     * Creates a new settle up controller.
+     * @param suggestTransfers the suggest transfers
+     * @param recordSettlement the record settlement
+     */
     public SettleUpController(SuggestTransfersInputBoundary suggestTransfers,
                               RecordSettlementInputBoundary recordSettlement) {
         this.suggestTransfers = suggestTransfers;
         this.recordSettlement = recordSettlement;
     }
 
+    /**
+     * Suggests the transfers.
+     * @param groupId the group id
+     */
     public void suggestTransfers(String groupId) {
-        suggestTransfers.execute(new SuggestTransfersInputData(groupId));
+        this.suggestTransfers.execute(new SuggestTransfersInputData(groupId));
     }
 
+    /**
+     * Records the settlement.
+     * @param groupId the group id
+     * @param fromEmail the from email
+     * @param toEmail the to email
+     * @param amount the amount
+     */
     public void recordSettlement(String groupId, String fromEmail, String toEmail, String amount) {
-        RecordSettlementInputData inputData = new RecordSettlementInputData(
+        final RecordSettlementInputData inputData = new RecordSettlementInputData(
                 groupId, fromEmail, toEmail, amount);
-        recordSettlement.execute(inputData);
+        this.recordSettlement.execute(inputData);
     }
 }

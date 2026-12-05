@@ -27,30 +27,36 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
     private final List<Expense> expenses = new ArrayList<>();
     private final List<Settlement> settlements = new ArrayList<>();
 
+    /**
+     * Creates a new file expense data access object.
+     * @param filePath the file path
+     * @param groups the groups
+     * @param currentEmail the current email
+     */
     public FileExpenseDataAccessObject(String filePath, GroupDataAccess groups, Supplier<String> currentEmail) {
         this.file = Path.of(filePath);
         this.groups = groups;
         this.currentEmail = currentEmail;
-        if (Files.exists(file)) {
+        if (Files.exists(this.file)) {
             load();
         }
     }
 
     @Override
     public Group getGroup(String groupId) {
-        return groups.getGroup(groupId);
+        return this.groups.getGroup(groupId);
     }
 
     @Override
     public void saveExpense(Expense expense) {
-        expenses.add(expense);
+        this.expenses.add(expense);
         writeFile();
     }
 
     @Override
     public List<Expense> getExpenses(String groupId) {
-        List<Expense> result = new ArrayList<>();
-        for (Expense expense : expenses) {
+        final List<Expense> result = new ArrayList<>();
+        for (Expense expense : this.expenses) {
             if (expense.getGroupId().equals(groupId)) {
                 result.add(expense);
             }
@@ -60,8 +66,8 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
 
     @Override
     public List<Settlement> getSettlements(String groupId) {
-        List<Settlement> result = new ArrayList<>();
-        for (Settlement settlement : settlements) {
+        final List<Settlement> result = new ArrayList<>();
+        for (Settlement settlement : this.settlements) {
             if (settlement.getGroupId().equals(groupId)) {
                 result.add(settlement);
             }
@@ -71,34 +77,38 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
 
     @Override
     public String getCurrentEmail() {
-        return currentEmail.get();
+        return this.currentEmail.get();
     }
 
+    /**
+     * Saves the settlement.
+     * @param settlement the settlement
+     */
     public void saveSettlement(Settlement settlement) {
-        settlements.add(settlement);
+        this.settlements.add(settlement);
         writeFile();
     }
 
     private void load() {
         try {
-            JSONObject json = new JSONObject(Files.readString(file, StandardCharsets.UTF_8));
-            JSONArray expensesJson = json.optJSONArray(EXPENSES);
+            final JSONObject json = new JSONObject(Files.readString(this.file, StandardCharsets.UTF_8));
+            final JSONArray expensesJson = json.optJSONArray(EXPENSES);
             for (int i = 0; expensesJson != null && i < expensesJson.length(); i++) {
-                expenses.add(expenseFromJson(expensesJson.getJSONObject(i)));
+                this.expenses.add(expenseFromJson(expensesJson.getJSONObject(i)));
             }
-            JSONArray settlementsJson = json.optJSONArray(SETTLEMENTS);
+            final JSONArray settlementsJson = json.optJSONArray(SETTLEMENTS);
             for (int i = 0; settlementsJson != null && i < settlementsJson.length(); i++) {
-                settlements.add(settlementFromJson(settlementsJson.getJSONObject(i)));
+                this.settlements.add(settlementFromJson(settlementsJson.getJSONObject(i)));
             }
         }
         catch (IOException ex) {
-            throw new RuntimeException("Could not read " + file, ex);
+            throw new RuntimeException("Could not read " + this.file, ex);
         }
     }
 
     @Override
     public Expense getExpense(String expenseId) {
-        for (Expense expense : expenses) {
+        for (Expense expense : this.expenses) {
             if (expense.getId().equals(expenseId)) {
                 return expense;
             }
@@ -108,55 +118,66 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
 
     @Override
     public void deleteExpense(String expenseId) {
-        for (int i = 0; i < expenses.size(); i++) {
-            if (expenses.get(i).getId().equals(expenseId)) {
-                expenses.remove(i);
-                writeFile();
-                return;
-            }
+        final int index = indexOfExpense(expenseId);
+        if (index >= 0) {
+            this.expenses.remove(index);
+            writeFile();
         }
     }
 
     @Override
     public void replaceExpense(Expense newExpense) {
-        for (int i = 0; i < expenses.size(); i++) {
-            if (expenses.get(i).getId().equals(newExpense.getId())) {
-                expenses.set(i, newExpense);
-                writeFile();
-                return;
+        final int index = indexOfExpense(newExpense.getId());
+        if (index >= 0) {
+            this.expenses.set(index, newExpense);
+            writeFile();
+        }
+    }
+
+    /**
+     * Finds where an expense is in the list.
+     * @param expenseId the expense's id
+     * @return its position, or -1 if there is no expense with this id
+     */
+    private int indexOfExpense(String expenseId) {
+        int index = -1;
+        for (int i = 0; i < this.expenses.size() && index < 0; i++) {
+            if (this.expenses.get(i).getId().equals(expenseId)) {
+                index = i;
             }
         }
+        return index;
     }
 
     @Override
     public void deleteAllForGroup(String groupId) {
-        expenses.removeIf(expense -> expense.getGroupId().equals(groupId));
-        settlements.removeIf(settlement -> settlement.getGroupId().equals(groupId));
+        this.expenses.removeIf(expense -> expense.getGroupId().equals(groupId));
+        this.settlements.removeIf(settlement -> settlement.getGroupId().equals(groupId));
         writeFile();
     }
 
     private void writeFile() {
-        JSONArray expensesJson = new JSONArray();
-        for (Expense expense : expenses) {
+        final JSONArray expensesJson = new JSONArray();
+        for (Expense expense : this.expenses) {
             expensesJson.put(toJson(expense));
         }
-        JSONArray settlementsJson = new JSONArray();
-        for (Settlement settlement : settlements) {
+        final JSONArray settlementsJson = new JSONArray();
+        for (Settlement settlement : this.settlements) {
             settlementsJson.put(toJson(settlement));
         }
-        JSONObject json = new JSONObject();
+        final JSONObject json = new JSONObject();
         json.put(EXPENSES, expensesJson);
         json.put(SETTLEMENTS, settlementsJson);
         try {
-            Files.writeString(file, json.toString(2), StandardCharsets.UTF_8);
+            Files.writeString(this.file, json.toString(2), StandardCharsets.UTF_8);
         }
         catch (IOException ex) {
-            throw new RuntimeException("Could not write " + file, ex);
+            throw new RuntimeException("Could not write " + this.file, ex);
         }
     }
 
     private static JSONObject toJson(Expense expense) {
-        JSONObject json = new JSONObject();
+        final JSONObject json = new JSONObject();
         json.put("id", expense.getId());
         json.put("groupId", expense.getGroupId());
         json.put("description", expense.getDescription());
@@ -172,7 +193,7 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
     }
 
     private static JSONObject toJson(Settlement settlement) {
-        JSONObject json = new JSONObject();
+        final JSONObject json = new JSONObject();
         json.put("id", settlement.getId());
         json.put("groupId", settlement.getGroupId());
         json.put("from", settlement.getFromEmail());
@@ -183,14 +204,14 @@ public class FileExpenseDataAccessObject implements ExpenseDataAccess {
     }
 
     private static Expense expenseFromJson(JSONObject json) {
-        List<String> participants = new ArrayList<>();
-        JSONArray list = json.getJSONArray("participants");
+        final List<String> participants = new ArrayList<>();
+        final JSONArray list = json.getJSONArray("participants");
         for (int i = 0; i < list.length(); i++) {
             participants.add(list.getString(i));
         }
         // Expenses saved before currencies were added have no original amount: use the normal amount, rate 1
-        String amount = json.getString("amount");
-        String currency = json.getString("currency");
+        final String amount = json.getString("amount");
+        final String currency = json.getString("currency");
         return new Expense(json.getString("id"), json.getString("groupId"), json.getString("description"),
                 json.getString("payer"), participants, new BigDecimal(amount),
                 currency, LocalDate.parse(json.getString("date")), new EqualSplitStrategy(),

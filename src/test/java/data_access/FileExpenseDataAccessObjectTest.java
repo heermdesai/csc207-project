@@ -30,11 +30,11 @@ class FileExpenseDataAccessObjectTest {
 
     @BeforeEach
     void setUp() {
-        groups = new FileGroupDataAccessObject(folder.resolve("groups.json").toString());
-        Group trip = new Group("g1", "Trip", "ABC123", "CAD", ALICE);
+        this.groups = new FileGroupDataAccessObject(this.folder.resolve("groups.json").toString());
+        final Group trip = new Group("g1", "Trip", "ABC123", "CAD", ALICE);
         trip.addMember(BOB);
-        groups.save(trip);
-        expensesFile = folder.resolve("expenses.json").toString();
+        this.groups.save(trip);
+        this.expensesFile = this.folder.resolve("expenses.json").toString();
     }
 
     private static Expense dinner(String id, String groupId) {
@@ -44,10 +44,11 @@ class FileExpenseDataAccessObjectTest {
 
     @Test
     void expensesAreStillThereAfterReopening() {
-        new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).saveExpense(dinner("e1", "g1"));
+        new FileExpenseDataAccessObject(this.expensesFile, this.groups, () -> ALICE).saveExpense(dinner("e1", "g1"));
 
-        FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
-        List<Expense> expenses = reopened.getExpenses("g1");
+        final FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(this.expensesFile, this.groups,
+                () -> ALICE);
+        final List<Expense> expenses = reopened.getExpenses("g1");
         assertEquals(1, expenses.size());
         assertEquals("Dinner", expenses.get(0).getDescription());
         assertEquals(new BigDecimal("60.00"), expenses.get(0).getAmount());
@@ -56,7 +57,8 @@ class FileExpenseDataAccessObjectTest {
 
     @Test
     void onlyThatGroupsExpensesAreReturned() {
-        FileExpenseDataAccessObject storage = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+        final FileExpenseDataAccessObject storage = new FileExpenseDataAccessObject(this.expensesFile, this.groups,
+                () -> ALICE);
         storage.saveExpense(dinner("e1", "g1"));
         storage.saveExpense(dinner("e2", "g2"));
 
@@ -66,35 +68,38 @@ class FileExpenseDataAccessObjectTest {
 
     @Test
     void settlementsAreSavedPerGroup() {
-        new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).saveSettlement(
+        new FileExpenseDataAccessObject(this.expensesFile, this.groups, () -> ALICE).saveSettlement(
                 new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("30.00"), LocalDate.of(2026, 12, 1)));
 
-        FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+        final FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(this.expensesFile, this.groups,
+                () -> ALICE);
         assertEquals(1, reopened.getSettlements("g1").size());
         assertTrue(reopened.getSettlements("g2").isEmpty());
     }
 
     @Test
     void groupsComeFromGroupStorageAndEmailFromWhoeverIsLoggedIn() {
-        String[] loggedIn = {ALICE};
-        FileExpenseDataAccessObject storage = new FileExpenseDataAccessObject(expensesFile, groups,
+        final String[] loggedIn = {ALICE};
+        final FileExpenseDataAccessObject storage = new FileExpenseDataAccessObject(this.expensesFile, this.groups,
                 () -> loggedIn[0]);
 
-        assertSame(groups.getGroup("g1"), storage.getGroup("g1"));
+        assertSame(this.groups.getGroup("g1"), storage.getGroup("g1"));
         assertEquals(ALICE, storage.getCurrentEmail());
         loggedIn[0] = BOB;
         assertEquals(BOB, storage.getCurrentEmail());
     }
 
     @Test
-    void deletingAGroupsExpensesKeepsOtherGroupsAfterReopening() {
-        FileExpenseDataAccessObject dao = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+    void deletingOneGroupsExpensesKeepsOtherGroupsAfterReopening() {
+        final FileExpenseDataAccessObject dao = new FileExpenseDataAccessObject(this.expensesFile, this.groups,
+                () -> ALICE);
         dao.saveExpense(dinner("e1", "g1"));
         dao.saveExpense(dinner("e2", "g2"));
         dao.saveSettlement(new Settlement("s1", "g1", BOB, ALICE, new BigDecimal("30.00"), LocalDate.of(2026, 11, 30)));
 
         dao.deleteAllForGroup("g1");
-        FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE);
+        final FileExpenseDataAccessObject reopened = new FileExpenseDataAccessObject(this.expensesFile, this.groups,
+                () -> ALICE);
 
         assertTrue(reopened.getExpenses("g1").isEmpty());
         assertTrue(reopened.getSettlements("g1").isEmpty());
@@ -103,12 +108,13 @@ class FileExpenseDataAccessObjectTest {
 
     @Test
     void foreignCurrencyDetailsAreSavedToo() {
-        Expense paris = new Expense("e1", "g1", "Dinner", ALICE, List.of(ALICE, BOB), new BigDecimal("75.00"),
+        final Expense paris = new Expense("e1", "g1", "Dinner", ALICE, List.of(ALICE, BOB), new BigDecimal("75.00"),
                 "CAD", LocalDate.of(2026, 11, 30), new EqualSplitStrategy(),
                 new BigDecimal("50.00"), "EUR", new BigDecimal("1.5"));
-        new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).saveExpense(paris);
+        new FileExpenseDataAccessObject(this.expensesFile, this.groups, () -> ALICE).saveExpense(paris);
 
-        Expense loaded = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).getExpenses("g1").get(0);
+        final Expense loaded = new FileExpenseDataAccessObject(this.expensesFile, this.groups,
+                () -> ALICE).getExpenses("g1").get(0);
         assertEquals(new BigDecimal("75.00"), loaded.getAmount());
         assertEquals(new BigDecimal("50.00"), loaded.getOriginalAmount());
         assertEquals("EUR", loaded.getOriginalCurrency());
@@ -118,11 +124,12 @@ class FileExpenseDataAccessObjectTest {
     @Test
     void oldExpensesWithoutCurrencyDetailsStillLoad() throws java.io.IOException {
         // An expense saved before foreign currencies existed
-        java.nio.file.Files.writeString(Path.of(expensesFile), "{\"expenses\":[{\"id\":\"e1\",\"groupId\":\"g1\","
+        java.nio.file.Files.writeString(Path.of(this.expensesFile), "{\"expenses\":[{\"id\":\"e1\",\"groupId\":\"g1\","
                 + "\"description\":\"Dinner\",\"payer\":\"" + ALICE + "\",\"participants\":[\"" + ALICE + "\"],"
                 + "\"amount\":\"60.00\",\"currency\":\"CAD\",\"date\":\"2026-11-30\"}],\"settlements\":[]}");
 
-        Expense loaded = new FileExpenseDataAccessObject(expensesFile, groups, () -> ALICE).getExpenses("g1").get(0);
+        final Expense loaded = new FileExpenseDataAccessObject(this.expensesFile, this.groups,
+                () -> ALICE).getExpenses("g1").get(0);
         assertEquals(new BigDecimal("60.00"), loaded.getOriginalAmount());
         assertEquals("CAD", loaded.getOriginalCurrency());
         assertEquals(BigDecimal.ONE, loaded.getExchangeRate());

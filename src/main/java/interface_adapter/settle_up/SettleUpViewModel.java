@@ -9,6 +9,9 @@ public class SettleUpViewModel extends ViewModel<SettleUpState> {
 
     public static final String VIEW_NAME = "settle up";
 
+    /**
+     * Creates a new settle up view model.
+     */
     public SettleUpViewModel() {
         super(VIEW_NAME);
         setState(new SettleUpState());

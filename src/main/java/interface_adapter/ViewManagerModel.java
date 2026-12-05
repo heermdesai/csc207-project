@@ -6,6 +6,9 @@ package interface_adapter;
  */
 public class ViewManagerModel extends ViewModel<String> {
 
+    /**
+     * Creates a new view manager model.
+     */
     public ViewManagerModel() {
         super("view manager");
         this.setState("");

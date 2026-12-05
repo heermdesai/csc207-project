@@ -28,11 +28,11 @@ abstract class DashboardListPanel extends JPanel implements PropertyChangeListen
 
         setLayout(new BorderLayout());
         setOpaque(false);
-        list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
-        list.setOpaque(false);
+        this.list.setLayout(new BoxLayout(this.list, BoxLayout.Y_AXIS));
+        this.list.setOpaque(false);
         final JPanel holder = new JPanel(new BorderLayout());
         holder.setOpaque(false);
-        holder.add(list, BorderLayout.NORTH);
+        holder.add(this.list, BorderLayout.NORTH);
         final JScrollPane scroll = new JScrollPane(holder);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -60,27 +60,28 @@ abstract class DashboardListPanel extends JPanel implements PropertyChangeListen
     }
 
     private void show(List<JComponent> rows) {
-        list.removeAll();
+        this.list.removeAll();
         if (rows.isEmpty()) {
-            list.add(AuthLayout.text(emptyMessage, Font.PLAIN, 13f, Theme.MUTED));
+            this.list.add(AuthLayout.text(this.emptyMessage, Font.PLAIN, 13f, Theme.MUTED));
         }
         for (JComponent row : rows) {
-            list.add(row);
+            this.list.add(row);
         }
-        list.revalidate();
-        list.repaint();
+        this.list.revalidate();
+        this.list.repaint();
     }
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        final ViewDashboardState state = viewModel.getState();
+        final ViewDashboardState state = this.viewModel.getState();
         if (state.getErrorMessage() != null) {
-            list.removeAll();
-            list.add(AuthLayout.text(state.getErrorMessage(), Font.PLAIN, 13f, Theme.ERROR));
-            list.revalidate();
-            list.repaint();
-            return;
+            this.list.removeAll();
+            this.list.add(AuthLayout.text(state.getErrorMessage(), Font.PLAIN, 13f, Theme.ERROR));
+            this.list.revalidate();
+            this.list.repaint();
         }
-        show(rows(state));
+        else {
+            show(rows(state));
+        }
     }
 }

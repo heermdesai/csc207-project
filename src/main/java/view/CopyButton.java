@@ -19,22 +19,21 @@ class CopyButton extends SecondaryButton {
         this.label = label;
         setPreferredSize(new Dimension(width, height));
         setMaximumSize(new Dimension(width, height));
-        reset = new Timer(RESET_DELAY_MS, evt -> setText(this.label));
-        reset.setRepeats(false);
+        this.reset = new Timer(RESET_DELAY_MS, evt -> setText(this.label));
+        this.reset.setRepeats(false);
         addActionListener(evt -> copy(textToCopy.get()));
     }
 
     private void copy(String text) {
-        if (text == null || text.isBlank()) {
-            return;
+        if (text != null && !text.isBlank()) {
+            try {
+                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
+                setText("Copied!");
+            }
+            catch (HeadlessException | IllegalStateException ex) {
+                setText("Couldn't copy");
+            }
+            this.reset.restart();
         }
-        try {
-            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
-            setText("Copied!");
-        }
-        catch (HeadlessException | IllegalStateException ex) {
-            setText("Couldn't copy");
-        }
-        reset.restart();
     }
 }

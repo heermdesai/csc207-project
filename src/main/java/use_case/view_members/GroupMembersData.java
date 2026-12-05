@@ -16,6 +16,15 @@ public class GroupMembersData {
     private final List<String> memberEmails;
     private final Map<String, String> memberNames;
 
+    /**
+     * Creates a new group members data.
+     * @param groupId the group id
+     * @param groupName the group name
+     * @param joinCode the join code
+     * @param baseCurrency the base currency
+     * @param memberEmails the member emails
+     * @param memberNames the member names
+     */
     public GroupMembersData(String groupId, String groupName, String joinCode, String baseCurrency,
                             List<String> memberEmails, Map<String, String> memberNames) {
         this.groupId = groupId;
@@ -26,27 +35,51 @@ public class GroupMembersData {
         this.memberNames = new LinkedHashMap<>(memberNames);
     }
 
+    /**
+     * Returns the group id.
+     * @return the group id
+     */
     public String getGroupId() {
-        return groupId;
+        return this.groupId;
     }
 
+    /**
+     * Returns the group name.
+     * @return the group name
+     */
     public String getGroupName() {
-        return groupName;
+        return this.groupName;
     }
 
+    /**
+     * Returns the join code.
+     * @return the join code
+     */
     public String getJoinCode() {
-        return joinCode;
+        return this.joinCode;
     }
 
+    /**
+     * Returns the base currency.
+     * @return the base currency
+     */
     public String getBaseCurrency() {
-        return baseCurrency;
+        return this.baseCurrency;
     }
 
+    /**
+     * Returns the member emails.
+     * @return the member emails
+     */
     public List<String> getMemberEmails() {
-        return new ArrayList<>(memberEmails);
+        return new ArrayList<>(this.memberEmails);
     }
 
+    /**
+     * Returns the member names.
+     * @return the member names
+     */
     public Map<String, String> getMemberNames() {
-        return new LinkedHashMap<>(memberNames);
+        return new LinkedHashMap<>(this.memberNames);
     }
 }

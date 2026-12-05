@@ -8,5 +8,9 @@ import use_case.group_data.GroupFinancialDataAccessInterface;
  */
 public interface SettleUpDataAccessInterface extends GroupFinancialDataAccessInterface {
 
+    /**
+     * Saves the settlement.
+     * @param settlement the settlement
+     */
     void saveSettlement(Settlement settlement);
 }

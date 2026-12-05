@@ -22,12 +22,12 @@ class DeleteGroupInteractorTest {
 
         @Override
         public Group getGroup(String groupId) {
-            return groups.get(groupId);
+            return this.groups.get(groupId);
         }
 
         @Override
         public void deleteGroup(String groupId) {
-            groups.remove(groupId);
+            this.groups.remove(groupId);
         }
     }
 
@@ -37,7 +37,7 @@ class DeleteGroupInteractorTest {
 
         @Override
         public void deleteAllForGroup(String groupId) {
-            clearedGroups.add(groupId);
+            this.clearedGroups.add(groupId);
         }
     }
 
@@ -48,12 +48,12 @@ class DeleteGroupInteractorTest {
 
         @Override
         public void prepareSuccessView(DeleteGroupOutputData outputData) {
-            success = outputData;
+            this.success = outputData;
         }
 
         @Override
         public void prepareFailView(String errorMessage) {
-            error = errorMessage;
+            this.error = errorMessage;
         }
     }
 
@@ -64,56 +64,56 @@ class DeleteGroupInteractorTest {
 
     @BeforeEach
     void setUp() {
-        groups = new FakeGroups();
-        expenses = new FakeExpenses();
-        presenter = new FakePresenter();
-        interactor = new DeleteGroupInteractor(groups, expenses, presenter);
+        this.groups = new FakeGroups();
+        this.expenses = new FakeExpenses();
+        this.presenter = new FakePresenter();
+        this.interactor = new DeleteGroupInteractor(this.groups, this.expenses, this.presenter);
 
-        Group trip = new Group("g1", "Trip", "ABC234", "CAD", "anahita@mail.com");
+        final Group trip = new Group("g1", "Trip", "ABC234", "CAD", "anahita@mail.com");
         trip.addMember("saky@mail.com");
-        groups.groups.put("g1", trip);
+        this.groups.groups.put("g1", trip);
     }
 
     @Test
     void creatorDeletesTheGroupAndItsExpenses() {
-        interactor.execute(new DeleteGroupInputData("g1", "anahita@mail.com"));
+        this.interactor.execute(new DeleteGroupInputData("g1", "anahita@mail.com"));
 
-        assertNotNull(presenter.success);
-        assertEquals("Trip", presenter.success.getGroupName());
-        assertNull(groups.getGroup("g1"));
-        assertEquals(List.of("g1"), expenses.clearedGroups);
+        assertNotNull(this.presenter.success);
+        assertEquals("Trip", this.presenter.success.getGroupName());
+        assertNull(this.groups.getGroup("g1"));
+        assertEquals(List.of("g1"), this.expenses.clearedGroups);
     }
 
     @Test
     void creatorEmailIsMatchedIgnoringCaseAndSpaces() {
-        interactor.execute(new DeleteGroupInputData("g1", "  Anahita@Mail.com "));
+        this.interactor.execute(new DeleteGroupInputData("g1", "  Anahita@Mail.com "));
 
-        assertNotNull(presenter.success);
-        assertNull(groups.getGroup("g1"));
+        assertNotNull(this.presenter.success);
+        assertNull(this.groups.getGroup("g1"));
     }
 
     @Test
     void otherMembersCannotDeleteIt() {
-        interactor.execute(new DeleteGroupInputData("g1", "saky@mail.com"));
+        this.interactor.execute(new DeleteGroupInputData("g1", "saky@mail.com"));
 
-        assertEquals("Only the person who created “Trip” can delete it.", presenter.error);
-        assertNotNull(groups.getGroup("g1"));
-        assertTrue(expenses.clearedGroups.isEmpty());
+        assertEquals("Only the person who created \u201cTrip\u201d can delete it.", this.presenter.error);
+        assertNotNull(this.groups.getGroup("g1"));
+        assertTrue(this.expenses.clearedGroups.isEmpty());
     }
 
     @Test
     void missingGroupIsReported() {
-        interactor.execute(new DeleteGroupInputData("nope", "anahita@mail.com"));
+        this.interactor.execute(new DeleteGroupInputData("nope", "anahita@mail.com"));
 
-        assertEquals("This group no longer exists.", presenter.error);
-        assertTrue(expenses.clearedGroups.isEmpty());
+        assertEquals("This group no longer exists.", this.presenter.error);
+        assertTrue(this.expenses.clearedGroups.isEmpty());
     }
 
     @Test
     void mustBeLoggedIn() {
-        interactor.execute(new DeleteGroupInputData("g1", " "));
+        this.interactor.execute(new DeleteGroupInputData("g1", " "));
 
-        assertEquals("You need to be logged in to delete a group.", presenter.error);
-        assertNotNull(groups.getGroup("g1"));
+        assertEquals("You need to be logged in to delete a group.", this.presenter.error);
+        assertNotNull(this.groups.getGroup("g1"));
     }
 }

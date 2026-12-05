@@ -13,6 +13,15 @@ public class AddExpenseInputData {
     private final String payerEmail;
     private final List<String> participantEmails;
 
+    /**
+     * Creates a new add expense input data.
+     * @param groupId the group id
+     * @param description the description
+     * @param amount the amount
+     * @param currency the currency
+     * @param payerEmail the payer email
+     * @param participantEmails the participant emails
+     */
     public AddExpenseInputData(String groupId, String description, String amount, String currency,
                                String payerEmail, List<String> participantEmails) {
         this.groupId = groupId;
@@ -24,26 +33,26 @@ public class AddExpenseInputData {
     }
 
     String getGroupId() {
-        return groupId;
+        return this.groupId;
     }
 
     String getDescription() {
-        return description;
+        return this.description;
     }
 
     String getAmount() {
-        return amount;
+        return this.amount;
     }
 
     String getCurrency() {
-        return currency;
+        return this.currency;
     }
 
     String getPayerEmail() {
-        return payerEmail;
+        return this.payerEmail;
     }
 
     List<String> getParticipantEmails() {
-        return participantEmails;
+        return this.participantEmails;
     }
 }

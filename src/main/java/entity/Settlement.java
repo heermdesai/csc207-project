@@ -16,6 +16,15 @@ public class Settlement {
     private final BigDecimal amount;
     private final LocalDate date;
 
+    /**
+     * Creates a new settlement.
+     * @param id the id
+     * @param groupId the group id
+     * @param fromEmail the from email
+     * @param toEmail the to email
+     * @param amount the amount
+     * @param date the date
+     */
     public Settlement(String id, String groupId, String fromEmail, String toEmail,
                       BigDecimal amount, LocalDate date) {
         if (fromEmail.equals(toEmail)) {
@@ -32,10 +41,34 @@ public class Settlement {
         this.date = date;
     }
 
-    public String getId() { return id; }
-    public String getGroupId() { return groupId; }
-    public String getFromEmail() { return fromEmail; }
-    public String getToEmail() { return toEmail; }
-    public BigDecimal getAmount() { return amount; }
-    public LocalDate getDate() { return date; }
+    /**
+     * Returns the id.
+     * @return the id
+     */
+    public String getId() { return this.id; }
+    /**
+     * Returns the group id.
+     * @return the group id
+     */
+    public String getGroupId() { return this.groupId; }
+    /**
+     * Returns the from email.
+     * @return the from email
+     */
+    public String getFromEmail() { return this.fromEmail; }
+    /**
+     * Returns the to email.
+     * @return the to email
+     */
+    public String getToEmail() { return this.toEmail; }
+    /**
+     * Returns the amount.
+     * @return the amount
+     */
+    public BigDecimal getAmount() { return this.amount; }
+    /**
+     * Returns the date.
+     * @return the date
+     */
+    public LocalDate getDate() { return this.date; }
 }

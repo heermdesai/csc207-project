@@ -43,16 +43,16 @@ public class FrankfurterExchangeRateDataAccessObject implements ExchangeRateData
 
     @Override
     public BigDecimal getRate(String fromCurrency, String toCurrency) throws ExchangeRateException {
-        HttpRequest request = HttpRequest.newBuilder(
-                        URI.create(apiUrl + "?base=" + fromCurrency + "&symbols=" + toCurrency))
+        final HttpRequest request = HttpRequest.newBuilder(
+                        URI.create(this.apiUrl + "?base=" + fromCurrency + "&symbols=" + toCurrency))
                 .timeout(Duration.ofSeconds(10))
                 .GET()
                 .build();
 
         // 1. Ask the API
-        HttpResponse<String> response;
+        final HttpResponse<String> response;
         try {
-            response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            response = this.http.send(request, HttpResponse.BodyHandlers.ofString());
         }
         catch (IOException e) {
             throw new ExchangeRateException("Couldn't get the exchange rate. Check your internet connection.");
@@ -63,7 +63,7 @@ public class FrankfurterExchangeRateDataAccessObject implements ExchangeRateData
         }
 
         // 2. Say what went wrong if the API didn't answer with OK
-        int statusCode = response.statusCode();
+        final int statusCode = response.statusCode();
         if (statusCode == TOO_MANY_REQUESTS) {
             throw new ExchangeRateException("Too many exchange-rate requests. Please try again later.");
         }
@@ -80,7 +80,7 @@ public class FrankfurterExchangeRateDataAccessObject implements ExchangeRateData
 
         // 3. Read the rate out of the JSON
         try {
-            JSONObject rates = new JSONObject(response.body()).getJSONObject("rates");
+            final JSONObject rates = new JSONObject(response.body()).getJSONObject("rates");
             if (!rates.has(toCurrency)) {
                 throw new ExchangeRateException(fromCurrency + " to " + toCurrency + " is not supported.");
             }

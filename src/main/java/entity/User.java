@@ -11,23 +11,37 @@ public class User {
     private final String email;
     private final String password;
 
+    /**
+     * Creates a new user.
+     * @param name the name
+     * @param email the email
+     * @param password the password
+     */
     public User(String name, String email, String password) {
         this.name = name;
         this.email = email;
         this.password = password;
     }
 
+    /**
+     * Returns the name.
+     * @return the name
+     */
     public String getName() {
-        return name;
+        return this.name;
     }
 
+    /**
+     * Returns the email.
+     * @return the email
+     */
     public String getEmail() {
-        return email;
+        return this.email;
     }
 
     /** Returns the stored password hash (never the password itself). */
     public String getPassword() {
-        return password;
+        return this.password;
     }
 
     /**
@@ -36,7 +50,7 @@ public class User {
      * @return true if it matches
      */
     public boolean checkPassword(String typedPassword) {
-        return PasswordHasher.matches(typedPassword, password);
+        return PasswordHasher.matches(typedPassword, this.password);
     }
 
     @Override
@@ -47,11 +61,11 @@ public class User {
         if (!(other instanceof User)) {
             return false;
         }
-        return email.equals(((User) other).email);
+        return this.email.equals(((User) other).email);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(email);
+        return Objects.hash(this.email);
     }
 }

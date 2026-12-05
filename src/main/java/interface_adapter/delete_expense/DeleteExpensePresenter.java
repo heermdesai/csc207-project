@@ -12,29 +12,33 @@ import use_case.delete_expense.DeleteExpenseOutputData;
 public class DeleteExpensePresenter implements DeleteExpenseOutputBoundary {
     private final AddExpenseViewModel addExpenseViewModel;
 
+    /**
+     * Creates a new delete expense presenter.
+     * @param addExpenseViewModel the view model for add expense
+     */
     public DeleteExpensePresenter(AddExpenseViewModel addExpenseViewModel) {
         this.addExpenseViewModel = addExpenseViewModel;
     }
 
     @Override
     public void prepareSuccessView(DeleteExpenseOutputData outputData) {
-        AddExpenseState state = addExpenseViewModel.getState();
-        int row = state.getExpenseIds().indexOf(outputData.getExpenseId());
+        final AddExpenseState state = this.addExpenseViewModel.getState();
+        final int row = state.getExpenseIds().indexOf(outputData.getExpenseId());
         if (row != -1) {
             state.removeExpenseAt(row);
         }
         state.setErrorMessage(null);
         state.setSuccessMessage("Deleted " + outputData.getDescription() + ".");
-        addExpenseViewModel.setState(state);
-        addExpenseViewModel.firePropertyChanged();
+        this.addExpenseViewModel.setState(state);
+        this.addExpenseViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        AddExpenseState state = addExpenseViewModel.getState();
+        final AddExpenseState state = this.addExpenseViewModel.getState();
         state.setErrorMessage(errorMessage);
         state.setSuccessMessage(null);
-        addExpenseViewModel.setState(state);
-        addExpenseViewModel.firePropertyChanged();
+        this.addExpenseViewModel.setState(state);
+        this.addExpenseViewModel.firePropertyChanged();
     }
 }

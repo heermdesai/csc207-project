@@ -11,24 +11,36 @@ public class FakeExchangeRates implements ExchangeRateDataAccessInterface {
     private boolean fail = false;
     private int calls = 0;
 
+    /**
+     * Sets the rate.
+     * @param rate the new rate
+     */
     public void setRate(String rate) {
         this.rate = new BigDecimal(rate);
     }
 
+    /**
+     * Sets the fail.
+     * @param fail the new fail
+     */
     public void setFail(boolean fail) {
         this.fail = fail;
     }
 
+    /**
+     * Returns the calls.
+     * @return the calls
+     */
     public int getCalls() {
-        return calls;
+        return this.calls;
     }
 
     @Override
     public BigDecimal getRate(String fromCurrency, String toCurrency) throws ExchangeRateException {
-        calls++;
-        if (fail) {
+        this.calls++;
+        if (this.fail) {
             throw new ExchangeRateException("Couldn't get the exchange rate. Check your internet connection.");
         }
-        return rate;
+        return this.rate;
     }
 }

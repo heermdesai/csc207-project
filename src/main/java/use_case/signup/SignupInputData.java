@@ -10,6 +10,13 @@ public class SignupInputData {
     private final String password;
     private final String repeatPassword;
 
+    /**
+     * Creates a new signup input data.
+     * @param name the name
+     * @param email the email
+     * @param password the password
+     * @param repeatPassword the repeat password
+     */
     public SignupInputData(String name, String email, String password, String repeatPassword) {
         this.name = name;
         this.email = email;
@@ -18,18 +25,22 @@ public class SignupInputData {
     }
 
     String getName() {
-        return name;
+        return this.name;
     }
 
     String getEmail() {
-        return email;
+        return this.email;
     }
 
     String getPassword() {
-        return password;
+        return this.password;
     }
 
+    /**
+     * Returns the repeat password.
+     * @return the repeat password
+     */
     public String getRepeatPassword() {
-        return repeatPassword;
+        return this.repeatPassword;
     }
 }

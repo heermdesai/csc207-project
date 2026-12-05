@@ -122,25 +122,25 @@ public class AppBuilder {
     private final CardLayout cardLayout = new CardLayout();
     final UserFactory userFactory = new UserFactory();
     final ViewManagerModel viewManagerModel = new ViewManagerModel();
-    ViewManager viewManager = new ViewManager(cardPanel, cardLayout, viewManagerModel);
+    ViewManager viewManager = new ViewManager(this.cardPanel, this.cardLayout, this.viewManagerModel);
 
     // If supabase.properties exists, accounts and groups are stored online in Supabase
     // (shared by every computer); otherwise they stay in local files (users.csv, groups.json)
     private final Optional<SupabaseClient> supabase = SupabaseClient.fromConfigFile(Path.of("supabase.properties"));
 
-    final UserDataAccess userDataAccessObject = supabase
-            .<UserDataAccess>map(client -> new SupabaseUserDataAccessObject(client, userFactory))
+    final UserDataAccess userDataAccessObject = this.supabase
+            .<UserDataAccess>map(client -> new SupabaseUserDataAccessObject(client, this.userFactory))
             .orElseGet(this::createFileDataAccessObject);
 
-    private final GroupDataAccess groupDataAccessObject = supabase
+    private final GroupDataAccess groupDataAccessObject = this.supabase
             .<GroupDataAccess>map(SupabaseGroupDataAccessObject::new)
             .orElseGet(() -> new FileGroupDataAccessObject("groups.json"));
 
-    private final ExpenseDataAccess expenseDataAccessObject = supabase
-            .<ExpenseDataAccess>map(client -> new SupabaseExpenseDataAccessObject(client, groupDataAccessObject,
-                    userDataAccessObject::getCurrentEmail))
-            .orElseGet(() -> new FileExpenseDataAccessObject("expenses.json", groupDataAccessObject,
-                    userDataAccessObject::getCurrentEmail));
+    private final ExpenseDataAccess expenseDataAccessObject = this.supabase
+            .<ExpenseDataAccess>map(client -> new SupabaseExpenseDataAccessObject(client, this.groupDataAccessObject,
+                    this.userDataAccessObject::getCurrentEmail))
+            .orElseGet(() -> new FileExpenseDataAccessObject("expenses.json", this.groupDataAccessObject,
+                    this.userDataAccessObject::getCurrentEmail));
 
     // Exchange rates come from the Frankfurter API (used when an expense is in another currency)
     private final ExchangeRateDataAccessInterface exchangeRateDataAccessObject =
@@ -148,7 +148,7 @@ public class AppBuilder {
 
     private FileUserDataAccessObject createFileDataAccessObject() {
         try {
-            return new FileUserDataAccessObject("users.csv", userFactory);
+            return new FileUserDataAccessObject("users.csv", this.userFactory);
         }
         catch (IOException ex) {
             throw new RuntimeException(ex);
@@ -173,200 +173,290 @@ public class AppBuilder {
     private SettleUpViewModel settleUpViewModel;
     private SettleUpView settleUpView;
 
+    /**
+     * Creates a new app builder.
+     */
     public AppBuilder() {
-        cardPanel.setLayout(cardLayout);
+        this.cardPanel.setLayout(this.cardLayout);
     }
 
+    /**
+     * Adds the signup view to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addSignupView() {
-        signupViewModel = new SignupViewModel();
-        signupView = new SignupView(signupViewModel);
-        cardPanel.add(signupView, signupView.getViewName());
+        this.signupViewModel = new SignupViewModel();
+        this.signupView = new SignupView(this.signupViewModel);
+        this.cardPanel.add(this.signupView, this.signupView.getViewName());
         return this;
     }
 
+    /**
+     * Adds the login view to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addLoginView() {
-        loginViewModel = new LoginViewModel();
-        loginView = new LoginView(loginViewModel);
-        cardPanel.add(loginView, loginView.getViewName());
+        this.loginViewModel = new LoginViewModel();
+        this.loginView = new LoginView(this.loginViewModel);
+        this.cardPanel.add(this.loginView, this.loginView.getViewName());
         return this;
     }
 
+    /**
+     * Adds the home view to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addHomeView() {
-        loggedInViewModel = new LoggedInViewModel();
-        homeView = new HomeView(loggedInViewModel);
-        cardPanel.add(homeView, homeView.getViewName());
+        this.loggedInViewModel = new LoggedInViewModel();
+        this.homeView = new HomeView(this.loggedInViewModel);
+        this.cardPanel.add(this.homeView, this.homeView.getViewName());
         return this;
     }
 
+    /**
+     * Adds the signup use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addSignupUseCase() {
-        final SignupOutputBoundary signupOutputBoundary = new SignupPresenter(viewManagerModel,
-                signupViewModel, loginViewModel);
+        final SignupOutputBoundary signupOutputBoundary = new SignupPresenter(this.viewManagerModel,
+                this.signupViewModel, this.loginViewModel);
         final SignupInputBoundary userSignupInteractor = new SignupInteractor(
-                userDataAccessObject, signupOutputBoundary, userFactory);
+                this.userDataAccessObject, signupOutputBoundary, this.userFactory);
 
-        SignupController controller = new SignupController(userSignupInteractor);
-        signupView.setSignupController(controller);
+        final SignupController controller = new SignupController(userSignupInteractor);
+        this.signupView.setSignupController(controller);
         return this;
     }
 
+    /**
+     * Adds the login use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addLoginUseCase() {
-        final LoginOutputBoundary loginOutputBoundary = new LoginPresenter(viewManagerModel,
-                loggedInViewModel, loginViewModel, signupViewModel);
+        final LoginOutputBoundary loginOutputBoundary = new LoginPresenter(this.viewManagerModel,
+                this.loggedInViewModel, this.loginViewModel, this.signupViewModel);
         final LoginInputBoundary loginInteractor = new LoginInteractor(
-                userDataAccessObject, loginOutputBoundary);
+                this.userDataAccessObject, loginOutputBoundary);
 
-        LoginController loginController = new LoginController(loginInteractor);
-        loginView.setLoginController(loginController);
+        final LoginController loginController = new LoginController(loginInteractor);
+        this.loginView.setLoginController(loginController);
         return this;
     }
 
 
+    /**
+     * Adds the logout use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addLogoutUseCase() {
-        final LogoutOutputBoundary logoutOutputBoundary = new LogoutPresenter(viewManagerModel,
-                loggedInViewModel, loginViewModel);
+        final LogoutOutputBoundary logoutOutputBoundary = new LogoutPresenter(this.viewManagerModel,
+                this.loggedInViewModel, this.loginViewModel);
         final LogoutInputBoundary logoutInteractor =
-                new LogoutInteractor(userDataAccessObject, logoutOutputBoundary);
+                new LogoutInteractor(this.userDataAccessObject, logoutOutputBoundary);
 
         final LogoutController logoutController = new LogoutController(logoutInteractor);
-        homeView.setLogoutController(logoutController);
+        this.homeView.setLogoutController(logoutController);
         return this;
     }
 
+    /**
+     * Adds the create group view to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addCreateGroupView() {
-        createGroupViewModel = new CreateGroupViewModel();
-        createGroupView = new CreateGroupView(createGroupViewModel);
-        homeView.setCreateGroupView(createGroupView);
+        this.createGroupViewModel = new CreateGroupViewModel();
+        this.createGroupView = new CreateGroupView(this.createGroupViewModel);
+        this.homeView.setCreateGroupView(this.createGroupView);
         return this;
     }
 
+    /**
+     * Adds the create group use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addCreateGroupUseCase() {
-        final CreateGroupOutputBoundary createGroupPresenter = new CreateGroupPresenter(createGroupViewModel);
+        final CreateGroupOutputBoundary createGroupPresenter = new CreateGroupPresenter(this.createGroupViewModel);
         final CreateGroupInputBoundary createGroupInteractor =
-                new CreateGroupInteractor(groupDataAccessObject, createGroupPresenter);
-        createGroupView.setCreateGroupController(new CreateGroupController(createGroupInteractor));
+                new CreateGroupInteractor(this.groupDataAccessObject, createGroupPresenter);
+        this.createGroupView.setCreateGroupController(new CreateGroupController(createGroupInteractor));
         return this;
     }
+    /**
+     * Adds the join group view to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addJoinGroupView() {
-        joinGroupViewModel = new JoinGroupViewModel();
-        joinGroupView = new JoinGroupView(joinGroupViewModel);
-        homeView.setJoinGroupView(joinGroupView);
+        this.joinGroupViewModel = new JoinGroupViewModel();
+        this.joinGroupView = new JoinGroupView(this.joinGroupViewModel);
+        this.homeView.setJoinGroupView(this.joinGroupView);
         return this;
     }
 
+    /**
+     * Adds the join group use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addJoinGroupUseCase() {
-        final JoinGroupOutputBoundary joinGroupPresenter = new JoinGroupPresenter(joinGroupViewModel);
+        final JoinGroupOutputBoundary joinGroupPresenter = new JoinGroupPresenter(this.joinGroupViewModel);
         final JoinGroupInputBoundary joinGroupInteractor =
-                new JoinGroupInteractor(groupDataAccessObject, joinGroupPresenter);
-        joinGroupView.setJoinGroupController(new JoinGroupController(joinGroupInteractor));
+                new JoinGroupInteractor(this.groupDataAccessObject, joinGroupPresenter);
+        this.joinGroupView.setJoinGroupController(new JoinGroupController(joinGroupInteractor));
         return this;
     }
 
+    /**
+     * Adds the view dashboard use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addViewDashboardUseCase() {
         final ViewDashboardViewModel viewDashboardViewModel = new ViewDashboardViewModel();
         final ViewDashboardOutputBoundary viewDashboardPresenter = new ViewDashboardPresenter(viewDashboardViewModel);
         final ViewDashboardInputBoundary viewDashboardInteractor = new ViewDashboardInteractor(
-                groupDataAccessObject, expenseDataAccessObject, userDataAccessObject, viewDashboardPresenter);
-        homeView.setDashboard(new ViewDashboardController(viewDashboardInteractor), viewDashboardViewModel);
+                this.groupDataAccessObject, this.expenseDataAccessObject, this.userDataAccessObject,
+                viewDashboardPresenter);
+        this.homeView.setDashboard(new ViewDashboardController(viewDashboardInteractor), viewDashboardViewModel);
         return this;
     }
 
+    /**
+     * Adds the view members use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addViewMembersUseCase() {
         final ViewMembersViewModel viewMembersViewModel = new ViewMembersViewModel();
         final ViewMembersOutputBoundary viewMembersPresenter = new ViewMembersPresenter(viewMembersViewModel);
         final ViewMembersInputBoundary viewMembersInteractor =
-                new ViewMembersInteractor(groupDataAccessObject, userDataAccessObject, viewMembersPresenter);
-        homeView.setViewMembers(new ViewMembersController(viewMembersInteractor), viewMembersViewModel);
+                new ViewMembersInteractor(this.groupDataAccessObject, this.userDataAccessObject, viewMembersPresenter);
+        this.homeView.setViewMembers(new ViewMembersController(viewMembersInteractor), viewMembersViewModel);
         return this;
     }
+    /**
+     * Adds the group view to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addGroupView() {
-        viewBalancesViewModel = new ViewBalancesViewModel();
-        groupView = new GroupView(viewBalancesViewModel);
-        addExpenseViewModel = new AddExpenseViewModel();
-        addExpenseView = new AddExpenseView(addExpenseViewModel);
-        groupView.setAddExpenseView(addExpenseView, addExpenseViewModel);
-        homeView.setGroupView(groupView);
-        settleUpViewModel = new SettleUpViewModel();
-        settleUpView = new SettleUpView(settleUpViewModel);
+        this.viewBalancesViewModel = new ViewBalancesViewModel();
+        this.groupView = new GroupView(this.viewBalancesViewModel);
+        this.addExpenseViewModel = new AddExpenseViewModel();
+        this.addExpenseView = new AddExpenseView(this.addExpenseViewModel);
+        this.groupView.setAddExpenseView(this.addExpenseView, this.addExpenseViewModel);
+        this.homeView.setGroupView(this.groupView);
+        this.settleUpViewModel = new SettleUpViewModel();
+        this.settleUpView = new SettleUpView(this.settleUpViewModel);
         return this;
     }
 
+    /**
+     * Adds the add expense use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addAddExpenseUseCase() {
-        final AddExpenseOutputBoundary addExpensePresenter = new AddExpensePresenter(addExpenseViewModel);
+        final AddExpenseOutputBoundary addExpensePresenter = new AddExpensePresenter(this.addExpenseViewModel);
         final AddExpenseInputBoundary addExpenseInteractor = new AddExpenseInteractor(
-                expenseDataAccessObject, addExpensePresenter, new EqualSplitStrategy(), exchangeRateDataAccessObject);
-        addExpenseView.setAddExpenseController(new AddExpenseController(addExpenseInteractor));
+                this.expenseDataAccessObject, addExpensePresenter, new EqualSplitStrategy(),
+                this.exchangeRateDataAccessObject);
+        this.addExpenseView.setAddExpenseController(new AddExpenseController(addExpenseInteractor));
         return this;
     }
 
+    /**
+     * Adds the delete expense use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addDeleteExpenseUseCase() {
-        final DeleteExpenseOutputBoundary deleteExpensePresenter = new DeleteExpensePresenter(addExpenseViewModel);
+        final DeleteExpenseOutputBoundary deleteExpensePresenter = new DeleteExpensePresenter(this.addExpenseViewModel);
         final DeleteExpenseInputBoundary deleteExpenseInteractor =
-                new DeleteExpenseInteractor(expenseDataAccessObject, deleteExpensePresenter);
-        addExpenseView.setDeleteExpenseController(new DeleteExpenseController(deleteExpenseInteractor));
+                new DeleteExpenseInteractor(this.expenseDataAccessObject, deleteExpensePresenter);
+        this.addExpenseView.setDeleteExpenseController(new DeleteExpenseController(deleteExpenseInteractor));
         return this;
     }
 
+    /**
+     * Adds the edit expense use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addEditExpenseUseCase() {
-        final EditExpenseOutputBoundary editExpensePresenter = new EditExpensePresenter(addExpenseViewModel);
+        final EditExpenseOutputBoundary editExpensePresenter = new EditExpensePresenter(this.addExpenseViewModel);
         final EditExpenseInputBoundary editExpenseInteractor = new EditExpenseInteractor(
-                expenseDataAccessObject, editExpensePresenter, new EqualSplitStrategy(), exchangeRateDataAccessObject);
-        addExpenseView.setEditExpenseController(new EditExpenseController(editExpenseInteractor));
+                this.expenseDataAccessObject, editExpensePresenter, new EqualSplitStrategy(),
+                this.exchangeRateDataAccessObject);
+        this.addExpenseView.setEditExpenseController(new EditExpenseController(editExpenseInteractor));
         return this;
     }
 
+    /**
+     * Adds the load expenses use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addLoadExpensesUseCase() {
-        final LoadExpensesOutputBoundary loadExpensesPresenter = new LoadExpensesPresenter(addExpenseViewModel);
+        final LoadExpensesOutputBoundary loadExpensesPresenter = new LoadExpensesPresenter(this.addExpenseViewModel);
         final LoadExpensesInputBoundary loadExpensesInteractor =
-                new LoadExpensesInteractor(expenseDataAccessObject, loadExpensesPresenter);
-        groupView.setLoadExpensesController(new LoadExpensesController(loadExpensesInteractor));
+                new LoadExpensesInteractor(this.expenseDataAccessObject, loadExpensesPresenter);
+        this.groupView.setLoadExpensesController(new LoadExpensesController(loadExpensesInteractor));
         return this;
     }
 
+    /**
+     * Adds the delete group use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addDeleteGroupUseCase() {
         final DeleteGroupViewModel deleteGroupViewModel = new DeleteGroupViewModel();
         final DeleteGroupOutputBoundary deleteGroupPresenter = new DeleteGroupPresenter(deleteGroupViewModel);
         final DeleteGroupInputBoundary deleteGroupInteractor = new DeleteGroupInteractor(
-                groupDataAccessObject, expenseDataAccessObject, deleteGroupPresenter);
-        groupView.setDeleteGroup(new DeleteGroupController(deleteGroupInteractor), deleteGroupViewModel);
+                this.groupDataAccessObject, this.expenseDataAccessObject, deleteGroupPresenter);
+        this.groupView.setDeleteGroup(new DeleteGroupController(deleteGroupInteractor), deleteGroupViewModel);
         return this;
     }
 
+    /**
+     * Adds the view balances use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addViewBalancesUseCase() {
-        final ViewBalancesOutputBoundary viewBalancesPresenter = new ViewBalancesPresenter(viewBalancesViewModel);
+        final ViewBalancesOutputBoundary viewBalancesPresenter = new ViewBalancesPresenter(this.viewBalancesViewModel);
         final ViewBalancesInputBoundary viewBalancesInteractor =
-                new ViewBalancesInteractor(expenseDataAccessObject, viewBalancesPresenter);
-        groupView.setViewBalancesController(new ViewBalancesController(viewBalancesInteractor));
+                new ViewBalancesInteractor(this.expenseDataAccessObject, viewBalancesPresenter);
+        this.groupView.setViewBalancesController(new ViewBalancesController(viewBalancesInteractor));
         return this;
     }
 
+    /**
+     * Adds the settle up use case to the app.
+     * @return this builder, so calls can be chained
+     */
     public AppBuilder addSettleUpUseCase() {
         final SettleUpOutputBoundary settleUpPresenter =
-                new SettleUpPresenter(settleUpViewModel);
+                new SettleUpPresenter(this.settleUpViewModel);
 
         final SuggestTransfersInputBoundary suggestTransfersInteractor =
-                new SuggestTransfersInteractor(expenseDataAccessObject, settleUpPresenter);
+                new SuggestTransfersInteractor(this.expenseDataAccessObject, settleUpPresenter);
 
         final RecordSettlementInputBoundary recordSettlementInteractor =
-                new RecordSettlementInteractor(expenseDataAccessObject, settleUpPresenter);
+                new RecordSettlementInteractor(this.expenseDataAccessObject, settleUpPresenter);
 
         final SettleUpController settleUpController =
                 new SettleUpController(suggestTransfersInteractor, recordSettlementInteractor);
 
-        settleUpView.setSettleUpController(settleUpController);
-        settleUpView.setSettleUpController(settleUpController);
-        groupView.setSettleUpView(settleUpView, settleUpController);
+        this.settleUpView.setSettleUpController(settleUpController);
+        this.settleUpView.setSettleUpController(settleUpController);
+        this.groupView.setSettleUpView(this.settleUpView, settleUpController);
         return this;
     }
 
+    /**
+     * Builds the app.
+     * @return the j frame
+     */
     public JFrame build() {
         final JFrame application = new JFrame("Splitter");
         AppIcon.apply(application);
         application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 
-        application.add(cardPanel);
+        application.add(this.cardPanel);
 
-        viewManagerModel.setState(loginView.getViewName());
-        viewManagerModel.firePropertyChanged();
+        this.viewManagerModel.setState(this.loginView.getViewName());
+        this.viewManagerModel.firePropertyChanged();
 
         return application;
     }

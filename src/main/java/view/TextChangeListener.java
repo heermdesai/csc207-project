@@ -13,16 +13,16 @@ class TextChangeListener implements DocumentListener {
 
     @Override
     public void insertUpdate(DocumentEvent e) {
-        onChange.run();
+        this.onChange.run();
     }
 
     @Override
     public void removeUpdate(DocumentEvent e) {
-        onChange.run();
+        this.onChange.run();
     }
 
     @Override
     public void changedUpdate(DocumentEvent e) {
-        onChange.run();
+        this.onChange.run();
     }
 }

@@ -39,10 +39,10 @@ class SecondaryButton extends JButton {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         if (getModel().isRollover() || getModel().isPressed()) {
-            g2.setColor(hoverFill);
+            g2.setColor(this.hoverFill);
             g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, ARC, ARC);
         }
-        g2.setColor(outline);
+        g2.setColor(this.outline);
         g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, ARC, ARC);
         g2.setColor(getForeground());
         g2.setFont(getFont());

@@ -11,8 +11,8 @@ class DeleteGroupPresenterTest {
 
     @Test
     void successSaysWhichGroupWasDeleted() {
-        DeleteGroupViewModel viewModel = new DeleteGroupViewModel();
-        boolean[] fired = {false};
+        final DeleteGroupViewModel viewModel = new DeleteGroupViewModel();
+        final boolean[] fired = {false};
         viewModel.addPropertyChangeListener(evt -> fired[0] = true);
 
         new DeleteGroupPresenter(viewModel).prepareSuccessView(new DeleteGroupOutputData("Trip"));
@@ -24,7 +24,7 @@ class DeleteGroupPresenterTest {
 
     @Test
     void failureShowsTheErrorOnly() {
-        DeleteGroupViewModel viewModel = new DeleteGroupViewModel();
+        final DeleteGroupViewModel viewModel = new DeleteGroupViewModel();
 
         new DeleteGroupPresenter(viewModel).prepareFailView("This group no longer exists.");
 

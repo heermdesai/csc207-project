@@ -58,18 +58,18 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
 
     @Override
     public Group getGroup(String groupId) {
-        return groups.getGroup(groupId);
+        return this.groups.getGroup(groupId);
     }
 
     @Override
     public void saveExpense(Expense expense) {
-        supabase.upsert(EXPENSES, ID, toJson(expense));
+        this.supabase.upsert(EXPENSES, ID, toJson(expense));
     }
 
     @Override
     public List<Expense> getExpenses(String groupId) {
-        JSONArray rows = supabase.select(EXPENSES, SupabaseClient.eq(GROUP_ID, groupId));
-        List<Expense> expenses = new ArrayList<>();
+        final JSONArray rows = this.supabase.select(EXPENSES, SupabaseClient.eq(GROUP_ID, groupId));
+        final List<Expense> expenses = new ArrayList<>();
         for (int i = 0; i < rows.length(); i++) {
             expenses.add(expenseFromJson(rows.getJSONObject(i)));
         }
@@ -78,8 +78,8 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
 
     @Override
     public List<Settlement> getSettlements(String groupId) {
-        JSONArray rows = supabase.select(SETTLEMENTS, SupabaseClient.eq(GROUP_ID, groupId));
-        List<Settlement> settlements = new ArrayList<>();
+        final JSONArray rows = this.supabase.select(SETTLEMENTS, SupabaseClient.eq(GROUP_ID, groupId));
+        final List<Settlement> settlements = new ArrayList<>();
         for (int i = 0; i < rows.length(); i++) {
             settlements.add(settlementFromJson(rows.getJSONObject(i)));
         }
@@ -88,47 +88,51 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
 
     @Override
     public String getCurrentEmail() {
-        return currentEmail.get();
+        return this.currentEmail.get();
     }
 
     /** Returns the expense with this id, or null if there isn't one. */
     public Expense getExpense(String expenseId) {
-        JSONArray rows = supabase.select(EXPENSES, SupabaseClient.eq(ID, expenseId));
-        return rows.isEmpty() ? null : expenseFromJson(rows.getJSONObject(0));
+        final JSONArray rows = this.supabase.select(EXPENSES, SupabaseClient.eq(ID, expenseId));
+        Expense expense = null;
+        if (!rows.isEmpty()) {
+            expense = expenseFromJson(rows.getJSONObject(0));
+        }
+        return expense;
     }
 
     /** Removes the expense with this id. */
     public void deleteExpense(String expenseId) {
-        supabase.delete(EXPENSES, SupabaseClient.eq(ID, expenseId));
+        this.supabase.delete(EXPENSES, SupabaseClient.eq(ID, expenseId));
     }
 
     /** Swaps the stored expense that has the same id for this one. */
     public void replaceExpense(Expense expense) {
         // Same id, so the upsert updates the existing row and keeps its place in the list
-        supabase.upsert(EXPENSES, ID, toJson(expense));
+        this.supabase.upsert(EXPENSES, ID, toJson(expense));
     }
 
     /** Removes every expense and settlement of this group. */
     @Override
     public void deleteAllForGroup(String groupId) {
-        supabase.delete(EXPENSES, SupabaseClient.eq(GROUP_ID, groupId));
-        supabase.delete(SETTLEMENTS, SupabaseClient.eq(GROUP_ID, groupId));
+        this.supabase.delete(EXPENSES, SupabaseClient.eq(GROUP_ID, groupId));
+        this.supabase.delete(SETTLEMENTS, SupabaseClient.eq(GROUP_ID, groupId));
     }
 
     /** Records a payment between two members. */
     public void saveSettlement(Settlement settlement) {
-        JSONObject json = new JSONObject();
+        final JSONObject json = new JSONObject();
         json.put(ID, settlement.getId());
         json.put(GROUP_ID, settlement.getGroupId());
         json.put(FROM, settlement.getFromEmail());
         json.put(TO, settlement.getToEmail());
         json.put(AMOUNT, settlement.getAmount().toPlainString());
         json.put(DATE, settlement.getDate().toString());
-        supabase.upsert(SETTLEMENTS, ID, json);
+        this.supabase.upsert(SETTLEMENTS, ID, json);
     }
 
     private static JSONObject toJson(Expense expense) {
-        JSONObject json = new JSONObject();
+        final JSONObject json = new JSONObject();
         json.put(ID, expense.getId());
         json.put(GROUP_ID, expense.getGroupId());
         json.put(DESCRIPTION, expense.getDescription());
@@ -148,19 +152,27 @@ public class SupabaseExpenseDataAccessObject implements ExpenseDataAccess {
 
     private static Expense expenseFromJson(JSONObject json) {
         try {
-            List<String> participants = new ArrayList<>();
-            JSONArray list = json.getJSONArray(PARTICIPANTS);
+            final List<String> participants = new ArrayList<>();
+            final JSONArray list = json.getJSONArray(PARTICIPANTS);
             for (int i = 0; i < list.length(); i++) {
                 participants.add(list.getString(i));
             }
             // Rows saved before currencies were added have no original amount: use the normal amount, rate 1
-            BigDecimal amount = money(json);
-            String currency = json.getString(CURRENCY);
-            BigDecimal originalAmount = json.isNull(ORIGINAL_AMOUNT) ? amount
-                    : new BigDecimal(json.get(ORIGINAL_AMOUNT).toString()).setScale(2, RoundingMode.HALF_UP);
-            String originalCurrency = json.isNull(ORIGINAL_CURRENCY) ? currency : json.getString(ORIGINAL_CURRENCY);
-            BigDecimal rate = json.isNull(EXCHANGE_RATE) ? BigDecimal.ONE
-                    : new BigDecimal(json.get(EXCHANGE_RATE).toString());
+            final BigDecimal amount = money(json);
+            final String currency = json.getString(CURRENCY);
+            BigDecimal originalAmount = amount;
+            if (!json.isNull(ORIGINAL_AMOUNT)) {
+                originalAmount = new BigDecimal(json.get(ORIGINAL_AMOUNT).toString())
+                        .setScale(2, RoundingMode.HALF_UP);
+            }
+            String originalCurrency = currency;
+            if (!json.isNull(ORIGINAL_CURRENCY)) {
+                originalCurrency = json.getString(ORIGINAL_CURRENCY);
+            }
+            BigDecimal rate = BigDecimal.ONE;
+            if (!json.isNull(EXCHANGE_RATE)) {
+                rate = new BigDecimal(json.get(EXCHANGE_RATE).toString());
+            }
             return new Expense(json.getString(ID), json.getString(GROUP_ID), json.getString(DESCRIPTION),
                     json.getString(PAYER), participants, amount, currency,
                     LocalDate.parse(json.getString(DATE)), splitStrategy(json.optString(SPLIT, EQUAL_SPLIT)),

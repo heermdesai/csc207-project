@@ -22,6 +22,13 @@ public class AddExpenseInteractor implements AddExpenseInputBoundary {
     private final SplitStrategy splitStrategy;
     private final ExchangeRateDataAccessInterface exchangeRates;
 
+    /**
+     * Creates a new add expense interactor.
+     * @param dataAccessObject the data access object
+     * @param presenter the presenter
+     * @param splitStrategy the split strategy
+     * @param exchangeRates the exchange rates
+     */
     public AddExpenseInteractor(AddExpenseDataAccessInterface dataAccessObject,
                                 AddExpenseOutputBoundary presenter,
                                 SplitStrategy splitStrategy,
@@ -35,56 +42,69 @@ public class AddExpenseInteractor implements AddExpenseInputBoundary {
     @Override
     public void execute(AddExpenseInputData input) {
         // 1. Find the group
-        Group group = dataAccessObject.getGroup(input.getGroupId());
+        final Group group = this.dataAccessObject.getGroup(input.getGroupId());
         if (group == null) {
-            presenter.prepareFailView("Group not found.");
-            return;
+            this.presenter.prepareFailView("Group not found.");
         }
+        else {
+            // 2. Check what the user entered (same checks as Edit Expense)
+            final String error = ExpenseInputChecker.check(group, input.getDescription(), input.getAmount(),
+                    input.getPayerEmail(), input.getParticipantEmails());
+            if (error != null) {
+                this.presenter.prepareFailView(error);
+            }
+            else {
+                convertAndSave(group, input);
+            }
+        }
+    }
 
-        // 2. Check what the user entered (same checks as Edit Expense)
-        String error = ExpenseInputChecker.check(group, input.getDescription(), input.getAmount(),
-                input.getPayerEmail(), input.getParticipantEmails());
-        if (error != null) {
-            presenter.prepareFailView(error);
-            return;
-        }
-        String description = input.getDescription().trim();
-        BigDecimal originalAmount = ExpenseInputChecker.toAmount(input.getAmount());
-        String payerEmail = input.getPayerEmail();
-        List<String> participantEmails = input.getParticipantEmails();
+    /**
+     * Converts the checked amount to the group's currency, then saves the expense.
+     * @param group the expense's group
+     * @param input what the user entered (already checked)
+     */
+    private void convertAndSave(Group group, AddExpenseInputData input) {
+        final String description = input.getDescription().trim();
+        final BigDecimal originalAmount = ExpenseInputChecker.toAmount(input.getAmount());
+        final String payerEmail = input.getPayerEmail();
+        final List<String> participantEmails = input.getParticipantEmails();
 
         // 3. Convert to the group's currency (no currency chosen = the group's currency)
-        String baseCurrency = group.getBaseCurrency();
+        final String baseCurrency = group.getBaseCurrency();
         String originalCurrency = input.getCurrency();
         if (originalCurrency == null || originalCurrency.isBlank()) {
             originalCurrency = baseCurrency;
         }
         BigDecimal rate = BigDecimal.ONE;
+        String rateError = null;
         if (!originalCurrency.equals(baseCurrency)) {
             try {
-                rate = exchangeRates.getRate(originalCurrency, baseCurrency);
+                rate = this.exchangeRates.getRate(originalCurrency, baseCurrency);
             }
             catch (ExchangeRateException e) {
-                presenter.prepareFailView(e.getMessage());
-                return;
+                rateError = e.getMessage();
             }
         }
-        BigDecimal amount = originalAmount.multiply(rate).setScale(2, RoundingMode.HALF_UP);
-        if (amount.signum() <= 0) {
-            // e.g. 0.01 JPY is less than one cent in CAD
-            presenter.prepareFailView("Amount is too small after converting to " + baseCurrency + ".");
-            return;
+        final BigDecimal amount = originalAmount.multiply(rate).setScale(2, RoundingMode.HALF_UP);
+        if (rateError != null) {
+            this.presenter.prepareFailView(rateError);
         }
+        else if (amount.signum() <= 0) {
+            // e.g. 0.01 JPY is less than one cent in CAD
+            this.presenter.prepareFailView("Amount is too small after converting to " + baseCurrency + ".");
+        }
+        else {
+            // 4. Create and save the expense (split uses the converted amount)
+            final Expense expense = new Expense(UUID.randomUUID().toString(), group.getId(), description,
+                    payerEmail, participantEmails, amount, baseCurrency,
+                    LocalDate.now(), this.splitStrategy, originalAmount, originalCurrency, rate);
+            this.dataAccessObject.saveExpense(expense);
 
-        // 4. Create and save the expense (split uses the converted amount)
-        Expense expense = new Expense(UUID.randomUUID().toString(), group.getId(), description,
-                payerEmail, participantEmails, amount, baseCurrency,
-                LocalDate.now(), splitStrategy, originalAmount, originalCurrency, rate);
-        dataAccessObject.saveExpense(expense);
-
-        // 5. Tell the presenter
-        AddExpenseOutputData outputData = new AddExpenseOutputData(expense.getId(), description, amount,
-                baseCurrency, payerEmail, expense.getShares(), originalAmount, originalCurrency);
-        presenter.prepareSuccessView(outputData);
+            // 5. Tell the presenter
+            final AddExpenseOutputData outputData = new AddExpenseOutputData(expense.getId(), description, amount,
+                    baseCurrency, payerEmail, expense.getShares(), originalAmount, originalCurrency);
+            this.presenter.prepareSuccessView(outputData);
+        }
     }
 }

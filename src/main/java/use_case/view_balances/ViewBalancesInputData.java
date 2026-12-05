@@ -7,11 +7,19 @@ public class ViewBalancesInputData {
 
     private final String groupId;
 
+    /**
+     * Creates a new view balances input data.
+     * @param groupId the group id
+     */
     public ViewBalancesInputData(String groupId) {
         this.groupId = groupId;
     }
 
+    /**
+     * Returns the group id.
+     * @return the group id
+     */
     public String getGroupId() {
-        return groupId;
+        return this.groupId;
     }
 }

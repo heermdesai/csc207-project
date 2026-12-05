@@ -13,6 +13,10 @@ public class ViewBalancesPresenter implements ViewBalancesOutputBoundary {
 
     private final ViewBalancesViewModel viewModel;
 
+    /**
+     * Creates a new view balances presenter.
+     * @param viewModel the view model
+     */
     public ViewBalancesPresenter(ViewBalancesViewModel viewModel) {
         this.viewModel = viewModel;
     }
@@ -27,15 +31,15 @@ public class ViewBalancesPresenter implements ViewBalancesOutputBoundary {
         }
         state.setBalanceLines(lines);
         state.setAllSettledUp(outputData.isAllSettledUp());
-        viewModel.setState(state);
-        viewModel.firePropertyChanged();
+        this.viewModel.setState(state);
+        this.viewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
         final ViewBalancesState state = new ViewBalancesState();
         state.setError(errorMessage);
-        viewModel.setState(state);
-        viewModel.firePropertyChanged();
+        this.viewModel.setState(state);
+        this.viewModel.firePropertyChanged();
     }
 }

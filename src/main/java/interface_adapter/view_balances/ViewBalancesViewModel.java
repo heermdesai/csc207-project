@@ -7,6 +7,9 @@ import interface_adapter.ViewModel;
  */
 public class ViewBalancesViewModel extends ViewModel<ViewBalancesState> {
 
+    /**
+     * Creates a new view balances view model.
+     */
     public ViewBalancesViewModel() {
         super("balances");
         setState(new ViewBalancesState());

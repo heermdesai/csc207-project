@@ -6,11 +6,19 @@ import use_case.view_dashboard.ViewDashboardInputData;
 public class ViewDashboardController {
     private final ViewDashboardInputBoundary viewDashboardInteractor;
 
+    /**
+     * Creates a new view dashboard controller.
+     * @param viewDashboardInteractor the view dashboard interactor
+     */
     public ViewDashboardController(ViewDashboardInputBoundary viewDashboardInteractor) {
         this.viewDashboardInteractor = viewDashboardInteractor;
     }
 
+    /**
+     * Starts the View Dashboard use case with what the user entered.
+     * @param email the email
+     */
     public void execute(String email) {
-        viewDashboardInteractor.execute(new ViewDashboardInputData(email));
+        this.viewDashboardInteractor.execute(new ViewDashboardInputData(email));
     }
 }

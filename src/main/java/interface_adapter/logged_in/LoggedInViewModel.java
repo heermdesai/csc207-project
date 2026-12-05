@@ -7,6 +7,9 @@ import interface_adapter.ViewModel;
  */
 public class LoggedInViewModel extends ViewModel<LoggedInState> {
 
+    /**
+     * Creates a new logged in view model.
+     */
     public LoggedInViewModel() {
         super("logged in");
         setState(new LoggedInState());

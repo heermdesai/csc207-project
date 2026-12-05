@@ -20,24 +20,24 @@ public class InMemoryUserDataAccessObject implements SignupUserDataAccessInterfa
 
     @Override
     public boolean existsByEmail(String identifier) {
-        return users.containsKey(identifier);
+        return this.users.containsKey(identifier);
     }
 
     @Override
     public void save(User user) {
-        users.put(user.getEmail(), user);
+        this.users.put(user.getEmail(), user);
     }
 
     @Override
     public User get(String email) {
-        return users.get(email);
+        return this.users.get(email);
     }
 
     private String currentEmail;
 
     @Override
     public String getCurrentEmail() {
-        return currentEmail;
+        return this.currentEmail;
     }
 
     @Override

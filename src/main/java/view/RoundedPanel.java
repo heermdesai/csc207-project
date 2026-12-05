@@ -35,13 +35,13 @@ class RoundedPanel extends JPanel {
     protected void paintComponent(Graphics g) {
         final Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        if (fill != null) {
-            g2.setColor(fill);
-            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+        if (this.fill != null) {
+            g2.setColor(this.fill);
+            g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, this.arc, this.arc);
         }
-        if (border != null) {
-            g2.setColor(border);
-            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+        if (this.border != null) {
+            g2.setColor(this.border);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, this.arc, this.arc);
         }
         g2.dispose();
         super.paintComponent(g);

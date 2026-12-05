@@ -28,76 +28,76 @@ class FrankfurterExchangeRateDataAccessObjectTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/v1/latest", exchange -> {
-            lastQuery = exchange.getRequestURI().getQuery();
-            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-            exchange.sendResponseHeaders(status, bytes.length);
+        this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        this.server.createContext("/v1/latest", exchange -> {
+            this.lastQuery = exchange.getRequestURI().getQuery();
+            final byte[] bytes = this.body.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(this.status, bytes.length);
             try (OutputStream out = exchange.getResponseBody()) {
                 out.write(bytes);
             }
         });
-        server.start();
-        url = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1/latest";
+        this.server.start();
+        this.url = "http://127.0.0.1:" + this.server.getAddress().getPort() + "/v1/latest";
     }
 
     @AfterEach
     void tearDown() {
-        server.stop(0);
+        this.server.stop(0);
     }
 
     @Test
     void readsTheRateFromTheAnswer() throws ExchangeRateException {
-        BigDecimal rate = new FrankfurterExchangeRateDataAccessObject(url).getRate("EUR", "CAD");
+        final BigDecimal rate = new FrankfurterExchangeRateDataAccessObject(this.url).getRate("EUR", "CAD");
 
         assertEquals(new BigDecimal("1.4627"), rate);
-        assertEquals("base=EUR&symbols=CAD", lastQuery);
+        assertEquals("base=EUR&symbols=CAD", this.lastQuery);
     }
 
     @Test
     void errorAnswerMeansNotSupported() {
-        status = 404;
-        body = "{\"message\":\"not found\"}";
+        this.status = 404;
+        this.body = "{\"message\":\"not found\"}";
 
-        ExchangeRateException e = assertThrows(ExchangeRateException.class,
-                () -> new FrankfurterExchangeRateDataAccessObject(url).getRate("XYZ", "CAD"));
+        final ExchangeRateException e = assertThrows(ExchangeRateException.class,
+                () -> new FrankfurterExchangeRateDataAccessObject(this.url).getRate("XYZ", "CAD"));
         assertEquals("XYZ to CAD is not supported.", e.getMessage());
     }
 
     @Test
     void missingRateMeansNotSupported() {
-        body = "{\"amount\":1.0,\"base\":\"EUR\",\"date\":\"2026-12-02\",\"rates\":{}}";
+        this.body = "{\"amount\":1.0,\"base\":\"EUR\",\"date\":\"2026-12-02\",\"rates\":{}}";
 
         assertThrows(ExchangeRateException.class,
-                () -> new FrankfurterExchangeRateDataAccessObject(url).getRate("EUR", "CAD"));
+                () -> new FrankfurterExchangeRateDataAccessObject(this.url).getRate("EUR", "CAD"));
     }
 
     @Test
     void noServerMeansCheckInternet() {
-        server.stop(0);
+        this.server.stop(0);
 
-        ExchangeRateException e = assertThrows(ExchangeRateException.class,
-                () -> new FrankfurterExchangeRateDataAccessObject(url).getRate("EUR", "CAD"));
+        final ExchangeRateException e = assertThrows(ExchangeRateException.class,
+                () -> new FrankfurterExchangeRateDataAccessObject(this.url).getRate("EUR", "CAD"));
         assertEquals("Couldn't get the exchange rate. Check your internet connection.", e.getMessage());
     }
 
     @Test
     void tooManyRequestsSaysTryLater() {
-        status = 429;
-        body = "{}";
+        this.status = 429;
+        this.body = "{}";
 
-        ExchangeRateException e = assertThrows(ExchangeRateException.class,
-                () -> new FrankfurterExchangeRateDataAccessObject(url).getRate("EUR", "CAD"));
+        final ExchangeRateException e = assertThrows(ExchangeRateException.class,
+                () -> new FrankfurterExchangeRateDataAccessObject(this.url).getRate("EUR", "CAD"));
         assertEquals("Too many exchange-rate requests. Please try again later.", e.getMessage());
     }
 
     @Test
     void serverErrorSaysUnavailable() {
-        status = 503;
-        body = "{}";
+        this.status = 503;
+        this.body = "{}";
 
-        ExchangeRateException e = assertThrows(ExchangeRateException.class,
-                () -> new FrankfurterExchangeRateDataAccessObject(url).getRate("EUR", "CAD"));
+        final ExchangeRateException e = assertThrows(ExchangeRateException.class,
+                () -> new FrankfurterExchangeRateDataAccessObject(this.url).getRate("EUR", "CAD"));
         assertEquals("The exchange-rate service is temporarily unavailable. Please try again later.",
                 e.getMessage());
     }

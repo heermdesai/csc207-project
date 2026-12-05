@@ -24,6 +24,11 @@ public class SupabaseUserDataAccessObject implements UserDataAccess {
     private String currentEmail;
     private final Map<String, String> names = new HashMap<>();
 
+    /**
+     * Creates a new supabase user data access object.
+     * @param supabase the supabase
+     * @param userFactory the user factory
+     */
     public SupabaseUserDataAccessObject(SupabaseClient supabase, UserFactory userFactory) {
         this.supabase = supabase;
         this.userFactory = userFactory;
@@ -36,34 +41,41 @@ public class SupabaseUserDataAccessObject implements UserDataAccess {
 
     @Override
     public User get(String email) {
-        JSONArray rows = supabase.select(TABLE, SupabaseClient.eq(EMAIL, email));
+        final JSONArray rows = this.supabase.select(TABLE, SupabaseClient.eq(EMAIL, email));
         if (rows.isEmpty()) {
             return null;
         }
-        JSONObject row = rows.getJSONObject(0);
-        return userFactory.restore(row.optString(NAME, ""), row.getString(EMAIL), row.getString(PASSWORD_HASH));
+        final JSONObject row = rows.getJSONObject(0);
+        return this.userFactory.restore(row.optString(NAME, ""), row.getString(EMAIL), row.getString(PASSWORD_HASH));
     }
 
     @Override
     public void save(User user) {
-        JSONObject row = new JSONObject();
+        final JSONObject row = new JSONObject();
         row.put(EMAIL, user.getEmail());
         row.put(PASSWORD_HASH, user.getPassword());
         row.put(NAME, user.getName());
-        supabase.upsert(TABLE, EMAIL, row);
+        this.supabase.upsert(TABLE, EMAIL, row);
     }
 
     @Override
     public String getName(String email) {
-        return names.computeIfAbsent(email, key -> {
+        return this.names.computeIfAbsent(email, key -> {
             final User user = get(key);
-            return user == null ? UserFactory.nameFromEmail(key) : user.getName();
+            final String name;
+            if (user == null) {
+                name = UserFactory.nameFromEmail(key);
+            }
+            else {
+                name = user.getName();
+            }
+            return name;
         });
     }
 
     @Override
     public String getCurrentEmail() {
-        return currentEmail;
+        return this.currentEmail;
     }
 
     @Override

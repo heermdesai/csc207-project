@@ -13,26 +13,50 @@ public class ViewBalancesState {
     private boolean allSettledUp;
     private String error;
 
+    /**
+     * Returns the balance lines.
+     * @return the balance lines
+     */
     public List<String> getBalanceLines() {
-        return Collections.unmodifiableList(balanceLines);
+        return Collections.unmodifiableList(this.balanceLines);
     }
 
+    /**
+     * Sets the balance lines.
+     * @param balanceLines the new balance lines
+     */
     public void setBalanceLines(List<String> balanceLines) {
         this.balanceLines = new ArrayList<>(balanceLines);
     }
 
+    /**
+     * Returns whether this view balances state is all settled up.
+     * @return true if all settled up, false otherwise
+     */
     public boolean isAllSettledUp() {
-        return allSettledUp;
+        return this.allSettledUp;
     }
 
+    /**
+     * Sets the all settled up.
+     * @param allSettledUp the new all settled up
+     */
     public void setAllSettledUp(boolean allSettledUp) {
         this.allSettledUp = allSettledUp;
     }
 
+    /**
+     * Returns the error.
+     * @return the error
+     */
     public String getError() {
-        return error;
+        return this.error;
     }
 
+    /**
+     * Sets the error.
+     * @param error the new error
+     */
     public void setError(String error) {
         this.error = error;
     }

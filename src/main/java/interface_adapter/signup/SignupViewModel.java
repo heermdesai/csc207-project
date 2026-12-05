@@ -17,6 +17,9 @@ public class SignupViewModel extends ViewModel<SignupState> {
 
     public static final String TO_LOGIN_BUTTON_LABEL = "Go to Login";
 
+    /**
+     * Creates a new signup view model.
+     */
     public SignupViewModel() {
         super("sign up");
         setState(new SignupState());

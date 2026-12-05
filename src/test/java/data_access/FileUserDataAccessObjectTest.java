@@ -18,7 +18,7 @@ class FileUserDataAccessObjectTest {
 
     @Test
     void nameIsStillThereAfterReopening() throws IOException {
-        final String csv = folder.resolve("users.csv").toString();
+        final String csv = this.folder.resolve("users.csv").toString();
         new FileUserDataAccessObject(csv, new UserFactory())
                 .save(new UserFactory().create("Saky, Garg", "saky@mail.com", "password123"));
 
@@ -29,7 +29,7 @@ class FileUserDataAccessObjectTest {
 
     @Test
     void oldFilesWithoutNamesStillLoad() throws IOException {
-        final Path csv = folder.resolve("users.csv");
+        final Path csv = this.folder.resolve("users.csv");
         final String hash = new UserFactory().create("x", "heer.desai@mail.com", "password123").getPassword();
         Files.writeString(csv, "email,password\nheer.desai@mail.com," + hash + "\n");
 
@@ -41,7 +41,7 @@ class FileUserDataAccessObjectTest {
     @Test
     void unknownMembersFallBackToTheirEmail() throws IOException {
         final FileUserDataAccessObject users =
-                new FileUserDataAccessObject(folder.resolve("users.csv").toString(), new UserFactory());
+                new FileUserDataAccessObject(this.folder.resolve("users.csv").toString(), new UserFactory());
         assertEquals("Saanvi", users.getName("saanvi@mail.com"));
     }
 }

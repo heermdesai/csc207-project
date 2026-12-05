@@ -55,32 +55,40 @@ public class ViewBalancesDemo {
 
         @Override
         public Group getGroup(String groupId) {
-            return group.getId().equals(groupId) ? group : null;
+            Group found = null;
+            if (this.group.getId().equals(groupId)) {
+                found = this.group;
+            }
+            return found;
         }
 
         @Override
         public List<Expense> getExpenses(String groupId) {
-            return expenses;
+            return this.expenses;
         }
 
         @Override
         public List<Settlement> getSettlements(String groupId) {
-            return settlements;
+            return this.settlements;
         }
 
         @Override
         public String getCurrentEmail() {
-            return currentEmail;
+            return this.currentEmail;
         }
     }
 
+    /**
+     * Starts the program.
+     * @param args the command-line arguments (not used)
+     */
     public static void main(String[] args) {
         // A made-up group, since Create Group isn't wired to this screen yet
-        Group group = new Group("g1", "Roommates", "ABC123", "CAD", ALICE);
+        final Group group = new Group("g1", "Roommates", "ABC123", "CAD", ALICE);
         group.addMember(BOB);
         group.addMember(CHEN);
 
-        DemoStorage storage = new DemoStorage(group);
+        final DemoStorage storage = new DemoStorage(group);
         storage.currentEmail = ALICE;
         // Alice pays 90.00 for everyone: each share is 30.00
         storage.expenses.add(new Expense("e1", "g1", "Groceries", ALICE, List.of(ALICE, BOB, CHEN),
@@ -93,37 +101,47 @@ public class ViewBalancesDemo {
                 new BigDecimal("20.00"), LocalDate.of(2026, 1, 10)));
 
         // Build the pieces and connect them (what AppBuilder will do)
-        ViewBalancesViewModel viewModel = new ViewBalancesViewModel();
-        ViewBalancesPresenter presenter = new ViewBalancesPresenter(viewModel);
-        ViewBalancesInteractor interactor = new ViewBalancesInteractor(storage, presenter);
-        ViewBalancesController controller = new ViewBalancesController(interactor);
+        final ViewBalancesViewModel viewModel = new ViewBalancesViewModel();
+        final ViewBalancesPresenter presenter = new ViewBalancesPresenter(viewModel);
+        final ViewBalancesInteractor interactor = new ViewBalancesInteractor(storage, presenter);
+        final ViewBalancesController controller = new ViewBalancesController(interactor);
 
         // A throwaway display that listens to the view model, like the real view will
-        JLabel title = new JLabel("Balances: " + group.getName());
+        final JLabel title = new JLabel("Balances: " + group.getName());
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
-        JLabel status = new JLabel(" ");
-        JLabel error = new JLabel(" ");
+        final JLabel status = new JLabel(" ");
+        final JLabel error = new JLabel(" ");
         error.setForeground(new Color(196, 64, 48));
-        JTextArea lines = new JTextArea(8, 30);
+        final JTextArea lines = new JTextArea(8, 30);
         lines.setEditable(false);
         lines.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
 
         viewModel.addPropertyChangeListener(evt -> {
-            ViewBalancesState state = viewModel.getState();
+            final ViewBalancesState state = viewModel.getState();
             lines.setText(String.join("\n", state.getBalanceLines()));
-            error.setText(state.getError() == null ? " " : state.getError());
-            status.setText(state.getError() != null ? " "
-                    : state.isAllSettledUp() ? "Everyone is settled up." : "Positive = owed money, negative = owes money.");
+            String errorText = " ";
+            String statusText = " ";
+            if (state.getError() != null) {
+                errorText = state.getError();
+            }
+            else if (state.isAllSettledUp()) {
+                statusText = "Everyone is settled up.";
+            }
+            else {
+                statusText = "Positive = owed money, negative = owes money.";
+            }
+            error.setText(errorText);
+            status.setText(statusText);
         });
 
         // Lets you pretend to be a different logged-in person
-        JComboBox<String> viewAs = new JComboBox<>(new String[] {ALICE, BOB, CHEN, STRANGER});
+        final JComboBox<String> viewAs = new JComboBox<>(new String[] {ALICE, BOB, CHEN, STRANGER});
         viewAs.addActionListener(evt -> {
             storage.currentEmail = (String) viewAs.getSelectedItem();
             controller.execute(group.getId());
         });
 
-        JPanel panel = new JPanel();
+        final JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         panel.add(title);
@@ -143,7 +161,7 @@ public class ViewBalancesDemo {
         // What the group page will do when someone opens a group's balances
         controller.execute(group.getId());
 
-        JFrame frame = new JFrame("Splitter: View Balances");
+        final JFrame frame = new JFrame("Splitter: View Balances");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(panel);
         frame.setSize(720, 480);

@@ -14,21 +14,21 @@ public class EqualSplitStrategy implements SplitStrategy {
 
     @Override
     public Map<String, BigDecimal> split(BigDecimal total, List<String> participantEmails) {
-        BigDecimal numberOfPeople = new BigDecimal(participantEmails.size());
+        final BigDecimal numberOfPeople = new BigDecimal(participantEmails.size());
 
         // 10.00 / 3 = 3.33 (round down to cents)
-        BigDecimal share = total.divide(numberOfPeople, 2, RoundingMode.DOWN);
+        final BigDecimal share = total.divide(numberOfPeople, 2, RoundingMode.DOWN);
 
         // 10.00 - (3.33 * 3) = 0.01 left over
-        BigDecimal leftover = total.subtract(share.multiply(numberOfPeople));
+        final BigDecimal leftover = total.subtract(share.multiply(numberOfPeople));
 
-        Map<String, BigDecimal> shares = new HashMap<>();
+        final Map<String, BigDecimal> shares = new HashMap<>();
         for (String email : participantEmails) {
             shares.put(email, share);
         }
 
         // the first person pays the leftover cent(s)
-        String firstPerson = participantEmails.get(0);
+        final String firstPerson = participantEmails.get(0);
         shares.put(firstPerson, share.add(leftover));
 
         return shares;

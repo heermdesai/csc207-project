@@ -18,18 +18,34 @@ public class ViewModel<T> {
 
     private T state;
 
+    /**
+     * Creates a new view model.
+     * @param viewName the view name
+     */
     public ViewModel(String viewName) {
         this.viewName = viewName;
     }
 
+    /**
+     * Returns the view name.
+     * @return the view name
+     */
     public String getViewName() {
         return this.viewName;
     }
 
+    /**
+     * Returns the state.
+     * @return the state
+     */
     public T getState() {
         return this.state;
     }
 
+    /**
+     * Sets the state.
+     * @param state the new state
+     */
     public void setState(T state) {
         this.state = state;
     }

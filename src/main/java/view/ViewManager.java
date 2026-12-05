@@ -16,6 +16,12 @@ public class ViewManager implements PropertyChangeListener {
     private final JPanel views;
     private final ViewManagerModel viewManagerModel;
 
+    /**
+     * Creates a new view manager.
+     * @param views the views
+     * @param cardLayout the card layout
+     * @param viewManagerModel the view manager model
+     */
     public ViewManager(JPanel views, CardLayout cardLayout, ViewManagerModel viewManagerModel) {
         this.views = views;
         this.cardLayout = cardLayout;
@@ -27,7 +33,7 @@ public class ViewManager implements PropertyChangeListener {
     public void propertyChange(PropertyChangeEvent evt) {
         if (evt.getPropertyName().equals("state")) {
             final String viewModelName = (String) evt.getNewValue();
-            cardLayout.show(views, viewModelName);
+            this.cardLayout.show(this.views, viewModelName);
         }
     }
 }

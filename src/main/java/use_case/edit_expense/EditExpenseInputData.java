@@ -13,6 +13,15 @@ public class EditExpenseInputData {
     private final String payerEmail;
     private final List<String> participantEmails;
 
+    /**
+     * Creates a new edit expense input data.
+     * @param expenseId the expense id
+     * @param description the description
+     * @param amount the amount
+     * @param currency the currency
+     * @param payerEmail the payer email
+     * @param participantEmails the participant emails
+     */
     public EditExpenseInputData(String expenseId, String description, String amount, String currency,
                                 String payerEmail, List<String> participantEmails) {
         this.expenseId = expenseId;
@@ -24,26 +33,26 @@ public class EditExpenseInputData {
     }
 
     String getExpenseId() {
-        return expenseId;
+        return this.expenseId;
     }
 
     String getDescription() {
-        return description;
+        return this.description;
     }
 
     String getAmount() {
-        return amount;
+        return this.amount;
     }
 
     String getCurrency() {
-        return currency;
+        return this.currency;
     }
 
     String getPayerEmail() {
-        return payerEmail;
+        return this.payerEmail;
     }
 
     List<String> getParticipantEmails() {
-        return participantEmails;
+        return this.participantEmails;
     }
 }

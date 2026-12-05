@@ -6,11 +6,15 @@ package use_case.delete_expense;
 public class DeleteExpenseInputData {
     private final String expenseId;
 
+    /**
+     * Creates a new delete expense input data.
+     * @param expenseId the expense id
+     */
     public DeleteExpenseInputData(String expenseId) {
         this.expenseId = expenseId;
     }
 
     String getExpenseId() {
-        return expenseId;
+        return this.expenseId;
     }
 }

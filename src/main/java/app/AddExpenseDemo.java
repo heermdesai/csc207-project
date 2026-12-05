@@ -24,43 +24,47 @@ import javax.swing.JFrame;
  * so it can be tried before the group page exists. Delete once it's wired into AppBuilder.
  */
 public class AddExpenseDemo {
+    /**
+     * Starts the program.
+     * @param args the command-line arguments (not used)
+     */
     public static void main(String[] args) {
         // A made-up group, since Create Group isn't finished yet
-        InMemoryExpenseDataAccessObject dataAccessObject = new InMemoryExpenseDataAccessObject();
-        Group group = new Group("g1", "Roommates", "ABC123", "CAD", "alice@mail.com");
+        final InMemoryExpenseDataAccessObject dataAccessObject = new InMemoryExpenseDataAccessObject();
+        final Group group = new Group("g1", "Roommates", "ABC123", "CAD", "alice@mail.com");
         group.addMember("bob@mail.com");
         group.addMember("chen@mail.com");
         dataAccessObject.addGroup(group);
 
         // Build the pieces and connect them (what AppBuilder will do)
-        AddExpenseViewModel viewModel = new AddExpenseViewModel();
-        AddExpenseView view = new AddExpenseView(viewModel);
-        AddExpensePresenter presenter = new AddExpensePresenter(viewModel);
-        FrankfurterExchangeRateDataAccessObject exchangeRates = new FrankfurterExchangeRateDataAccessObject();
-        AddExpenseInteractor interactor = new AddExpenseInteractor(dataAccessObject, presenter,
+        final AddExpenseViewModel viewModel = new AddExpenseViewModel();
+        final AddExpenseView view = new AddExpenseView(viewModel);
+        final AddExpensePresenter presenter = new AddExpensePresenter(viewModel);
+        final FrankfurterExchangeRateDataAccessObject exchangeRates = new FrankfurterExchangeRateDataAccessObject();
+        final AddExpenseInteractor interactor = new AddExpenseInteractor(dataAccessObject, presenter,
                 new EqualSplitStrategy(), exchangeRates);
         view.setAddExpenseController(new AddExpenseController(interactor));
 
         // Delete Expense uses the same storage and the same screen
-        DeleteExpensePresenter deletePresenter = new DeleteExpensePresenter(viewModel);
-        DeleteExpenseInteractor deleteInteractor = new DeleteExpenseInteractor(dataAccessObject, deletePresenter);
+        final DeleteExpensePresenter deletePresenter = new DeleteExpensePresenter(viewModel);
+        final DeleteExpenseInteractor deleteInteractor = new DeleteExpenseInteractor(dataAccessObject, deletePresenter);
         view.setDeleteExpenseController(new DeleteExpenseController(deleteInteractor));
 
         // Edit Expense also uses the same storage and the same screen
-        EditExpensePresenter editPresenter = new EditExpensePresenter(viewModel);
-        EditExpenseInteractor editInteractor = new EditExpenseInteractor(dataAccessObject, editPresenter,
+        final EditExpensePresenter editPresenter = new EditExpensePresenter(viewModel);
+        final EditExpenseInteractor editInteractor = new EditExpenseInteractor(dataAccessObject, editPresenter,
                 new EqualSplitStrategy(), exchangeRates);
         view.setEditExpenseController(new EditExpenseController(editInteractor));
 
         // What the group page will do when someone opens a group
-        AddExpenseState state = viewModel.getState();
+        final AddExpenseState state = viewModel.getState();
         state.setGroupId(group.getId());
         state.setBaseCurrency(group.getBaseCurrency());
         state.setMemberEmails(group.getMemberEmails());
         viewModel.setState(state);
         viewModel.firePropertyChanged();
 
-        JFrame frame = new JFrame("Splitter: Add Expense");
+        final JFrame frame = new JFrame("Splitter: Add Expense");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(view);
         frame.setSize(720, 480);

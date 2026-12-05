@@ -9,12 +9,20 @@ import use_case.delete_expense.DeleteExpenseInputData;
 public class DeleteExpenseController {
     private final DeleteExpenseInputBoundary deleteExpenseInteractor;
 
+    /**
+     * Creates a new delete expense controller.
+     * @param deleteExpenseInteractor the delete expense interactor
+     */
     public DeleteExpenseController(DeleteExpenseInputBoundary deleteExpenseInteractor) {
         this.deleteExpenseInteractor = deleteExpenseInteractor;
     }
 
+    /**
+     * Starts the Delete Expense use case with what the user entered.
+     * @param expenseId the expense id
+     */
     public void execute(String expenseId) {
-        DeleteExpenseInputData inputData = new DeleteExpenseInputData(expenseId);
-        deleteExpenseInteractor.execute(inputData);
+        final DeleteExpenseInputData inputData = new DeleteExpenseInputData(expenseId);
+        this.deleteExpenseInteractor.execute(inputData);
     }
 }

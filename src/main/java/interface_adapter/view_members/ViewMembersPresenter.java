@@ -13,17 +13,25 @@ import java.util.List;
 public class ViewMembersPresenter implements ViewMembersOutputBoundary {
     private final ViewMembersViewModel viewMembersViewModel;
 
+    /**
+     * Creates a new view members presenter.
+     * @param viewMembersViewModel the view model for view members
+     */
     public ViewMembersPresenter(ViewMembersViewModel viewMembersViewModel) {
         this.viewMembersViewModel = viewMembersViewModel;
     }
 
     @Override
     public void prepareSuccessView(ViewMembersOutputData outputData) {
-        List<ViewMembersState.GroupRow> rows = new ArrayList<>();
+        final List<ViewMembersState.GroupRow> rows = new ArrayList<>();
         for (GroupMembersData group : outputData.getGroups()) {
-            List<String> members = group.getMemberEmails();
-            String details = "Code " + group.getJoinCode() + " · " + group.getBaseCurrency()
-                    + " · " + members.size() + (members.size() == 1 ? " member" : " members");
+            final List<String> members = group.getMemberEmails();
+            String memberWord = " members";
+            if (members.size() == 1) {
+                memberWord = " member";
+            }
+            final String details = "Code " + group.getJoinCode() + " \u00b7 " + group.getBaseCurrency()
+                    + " \u00b7 " + members.size() + memberWord;
             String inviteHint = null;
             if (members.size() == 1) {
                 inviteHint = "Only you so far. Share code " + group.getJoinCode() + " so friends can join.";
@@ -32,19 +40,19 @@ public class ViewMembersPresenter implements ViewMembersOutputBoundary {
                     members, group.getMemberNames(), inviteHint, group.getBaseCurrency()));
         }
 
-        ViewMembersState state = viewMembersViewModel.getState();
+        final ViewMembersState state = this.viewMembersViewModel.getState();
         state.setGroups(rows);
         state.setErrorMessage(null);
-        viewMembersViewModel.setState(state);
-        viewMembersViewModel.firePropertyChanged();
+        this.viewMembersViewModel.setState(state);
+        this.viewMembersViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        ViewMembersState state = viewMembersViewModel.getState();
+        final ViewMembersState state = this.viewMembersViewModel.getState();
         state.setGroups(new ArrayList<>());
         state.setErrorMessage(errorMessage);
-        viewMembersViewModel.setState(state);
-        viewMembersViewModel.firePropertyChanged();
+        this.viewMembersViewModel.setState(state);
+        this.viewMembersViewModel.firePropertyChanged();
     }
 }

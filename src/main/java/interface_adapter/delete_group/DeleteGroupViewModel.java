@@ -7,6 +7,9 @@ import interface_adapter.ViewModel;
  */
 public class DeleteGroupViewModel extends ViewModel<DeleteGroupState> {
 
+    /**
+     * Creates a new delete group view model.
+     */
     public DeleteGroupViewModel() {
         super("delete group");
         setState(new DeleteGroupState());

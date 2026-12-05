@@ -62,14 +62,19 @@ class InputField extends RoundedPanel {
         toggle.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         toggle.setToolTipText("Show or hide the password");
         toggle.addActionListener(evt -> {
-            final boolean hidden = passwordField.getEchoChar() != 0;
-            passwordField.setEchoChar(hidden ? (char) 0 : hiddenChar);
-            toggle.setText(hidden ? HIDE : SHOW);
+            if (passwordField.getEchoChar() != 0) {
+                passwordField.setEchoChar((char) 0);
+                toggle.setText(HIDE);
+            }
+            else {
+                passwordField.setEchoChar(hiddenChar);
+                toggle.setText(SHOW);
+            }
         });
         return toggle;
     }
 
     JTextField getField() {
-        return field;
+        return this.field;
     }
 }

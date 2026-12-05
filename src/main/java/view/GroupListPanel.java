@@ -31,6 +31,11 @@ public class GroupListPanel extends JPanel implements PropertyChangeListener {
     private final JPanel list = new JPanel();
     private final Consumer<ViewMembersState.GroupRow> onOpen;
 
+    /**
+     * Creates a new group list panel.
+     * @param viewMembersViewModel the view model for view members
+     * @param onOpen the on open
+     */
     public GroupListPanel(ViewMembersViewModel viewMembersViewModel, Consumer<ViewMembersState.GroupRow> onOpen) {
         this.viewMembersViewModel = viewMembersViewModel;
         this.onOpen = onOpen;
@@ -38,10 +43,10 @@ public class GroupListPanel extends JPanel implements PropertyChangeListener {
 
         setLayout(new BorderLayout());
         setOpaque(false);
-        list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
-        list.setOpaque(false);
+        this.list.setLayout(new BoxLayout(this.list, BoxLayout.Y_AXIS));
+        this.list.setOpaque(false);
 
-        final JScrollPane scroll = new JScrollPane(list);
+        final JScrollPane scroll = new JScrollPane(this.list);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
@@ -50,8 +55,8 @@ public class GroupListPanel extends JPanel implements PropertyChangeListener {
     }
 
     private void showMessage(String message) {
-        list.removeAll();
-        list.add(AuthLayout.text(message, Font.PLAIN, 13f, Theme.MUTED));
+        this.list.removeAll();
+        this.list.add(AuthLayout.text(message, Font.PLAIN, 13f, Theme.MUTED));
         refresh();
     }
 
@@ -64,7 +69,7 @@ public class GroupListPanel extends JPanel implements PropertyChangeListener {
         titleRow.setOpaque(false);
         titleRow.setAlignmentX(LEFT_ALIGNMENT);
         titleRow.add(AuthLayout.text(group.getName(), Font.BOLD, 15f, Theme.INK), BorderLayout.WEST);
-        titleRow.add(AuthLayout.text("Open →", Font.BOLD, 12f, Theme.MUTED), BorderLayout.EAST);
+        titleRow.add(AuthLayout.text("Open \u2192", Font.BOLD, 12f, Theme.MUTED), BorderLayout.EAST);
         titleRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, titleRow.getPreferredSize().height));
         row.add(titleRow);
         row.add(Box.createVerticalStrut(4));
@@ -78,7 +83,7 @@ public class GroupListPanel extends JPanel implements PropertyChangeListener {
         makeClickable(row, new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                onOpen.accept(group);
+                GroupListPanel.this.onOpen.accept(group);
             }
         });
         row.setToolTipText("Open " + group.getName());
@@ -96,25 +101,25 @@ public class GroupListPanel extends JPanel implements PropertyChangeListener {
     }
 
     private void refresh() {
-        list.revalidate();
-        list.repaint();
+        this.list.revalidate();
+        this.list.repaint();
     }
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        final ViewMembersState state = viewMembersViewModel.getState();
+        final ViewMembersState state = this.viewMembersViewModel.getState();
         if (state.getErrorMessage() != null) {
             showMessage(state.getErrorMessage());
-            return;
         }
-        if (state.getGroups().isEmpty()) {
+        else if (state.getGroups().isEmpty()) {
             showMessage("You're not in any groups yet. Create one or join with a code.");
-            return;
         }
-        list.removeAll();
-        for (ViewMembersState.GroupRow group : state.getGroups()) {
-            list.add(row(group));
+        else {
+            this.list.removeAll();
+            for (ViewMembersState.GroupRow group : state.getGroups()) {
+                this.list.add(row(group));
+            }
+            refresh();
         }
-        refresh();
     }
 }

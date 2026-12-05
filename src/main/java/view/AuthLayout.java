@@ -63,10 +63,16 @@ final class AuthLayout {
     }
 
     private static JComponent tab(String text, boolean active, Runnable onClick) {
-        final RoundedPanel pill = new RoundedPanel(new BorderLayout(), 18, active ? Theme.SURFACE : null, null);
+        Color pillColor = null;
+        Color textColor = Theme.MUTED;
+        if (active) {
+            pillColor = Theme.SURFACE;
+            textColor = Theme.INK;
+        }
+        final RoundedPanel pill = new RoundedPanel(new BorderLayout(), 18, pillColor, null);
         final JButton button = new JButton(text);
         button.setFont(Theme.font(Font.BOLD, 14f));
-        button.setForeground(active ? Theme.INK : Theme.MUTED);
+        button.setForeground(textColor);
         button.setContentAreaFilled(false);
         button.setBorderPainted(false);
         button.setFocusPainted(false);
@@ -112,7 +118,11 @@ final class AuthLayout {
 
     static void showError(JLabel label, String message) {
         final boolean hasMessage = message != null && !message.isEmpty();
-        label.setText(hasMessage ? message : " ");
+        String shown = " ";
+        if (hasMessage) {
+            shown = message;
+        }
+        label.setText(shown);
         label.setVisible(hasMessage);
     }
 

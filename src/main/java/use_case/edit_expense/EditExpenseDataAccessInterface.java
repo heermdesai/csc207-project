@@ -15,4 +15,4 @@ public interface EditExpenseDataAccessInterface {
 
     /** Swaps the stored expense that has the same id for this one. */
     void replaceExpense(Expense expense);
-}
+}

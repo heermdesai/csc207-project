@@ -10,10 +10,15 @@ import java.util.Map;
  */
 public class TransferSuggester {
 
+    /**
+     * Suggests.
+     * @param balances the balances
+     * @return the list of suggested transfers
+     */
     public List<SuggestedTransfer> suggest(Map<String, BigDecimal> balances) {
-        List<String> emails = new ArrayList<>(balances.keySet());
-        List<BigDecimal> remaining = new ArrayList<>(balances.values());
-        List<SuggestedTransfer> best = new ArrayList<>();
+        final List<String> emails = new ArrayList<>(balances.keySet());
+        final List<BigDecimal> remaining = new ArrayList<>(balances.values());
+        final List<SuggestedTransfer> best = new ArrayList<>();
         best.addAll(findBest(emails, remaining, new ArrayList<>(), null));
         return best;
     }
@@ -21,7 +26,7 @@ public class TransferSuggester {
     private List<SuggestedTransfer> findBest(List<String> emails, List<BigDecimal> balances,
                                              List<SuggestedTransfer> payments,
                                              List<SuggestedTransfer> best) {
-        int first = firstNonZero(balances);
+        final int first = firstNonZero(balances);
         if (first == -1) {
             if (best == null || payments.size() < best.size()) {
                 return new ArrayList<>(payments);
@@ -32,10 +37,10 @@ public class TransferSuggester {
             return best;
         }
 
-        BigDecimal firstBalance = balances.get(first);
+        final BigDecimal firstBalance = balances.get(first);
         BigDecimal previousOtherBalance = null;
         for (int other = first + 1; other < balances.size(); other++) {
-            BigDecimal otherBalance = balances.get(other);
+            final BigDecimal otherBalance = balances.get(other);
             if (firstBalance.signum() == otherBalance.signum() || otherBalance.signum() == 0) {
                 continue;
             }
@@ -45,7 +50,7 @@ public class TransferSuggester {
             }
             previousOtherBalance = otherBalance;
 
-            BigDecimal amount = firstBalance.abs().min(otherBalance.abs());
+            final BigDecimal amount = firstBalance.abs().min(otherBalance.abs());
             SuggestedTransfer payment;
             if (firstBalance.signum() < 0) {
                 payment = new SuggestedTransfer(emails.get(first), emails.get(other), amount);
@@ -63,7 +68,11 @@ public class TransferSuggester {
             balances.set(first, firstBalance);
             balances.set(other, otherBalance);
         }
-        return best == null ? new ArrayList<>() : best;
+        List<SuggestedTransfer> result = best;
+        if (result == null) {
+            result = new ArrayList<>();
+        }
+        return result;
     }
 
     private int firstNonZero(List<BigDecimal> balances) {
