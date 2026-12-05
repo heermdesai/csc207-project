@@ -1,5 +1,8 @@
 package use_case.view_dashboard;
 
+/**
+ * The input for the View Dashboard use case: the email of the logged-in user.
+ */
 public class ViewDashboardInputData {
     private final String email;
 

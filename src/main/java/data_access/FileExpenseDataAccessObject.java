@@ -17,6 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
+/**
+ * Stores expenses and settlements in a local JSON file (expenses.json).
+ */
 public class FileExpenseDataAccessObject implements ExpenseDataAccess {
     private static final String EXPENSES = "expenses";
     private static final String SETTLEMENTS = "settlements";

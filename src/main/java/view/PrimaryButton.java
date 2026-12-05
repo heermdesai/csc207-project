@@ -10,6 +10,9 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+/**
+ * A filled, rounded button used for the main action on a screen.
+ */
 class PrimaryButton extends JButton {
 
     private static final int HEIGHT = 44;

@@ -6,6 +6,9 @@ import java.awt.GraphicsEnvironment;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * The app's colours and fonts, kept in one place so every screen looks the same.
+ */
 final class Theme {
 
     static final Color INK = new Color(20, 20, 20);

@@ -1,5 +1,8 @@
 package use_case.logout;
 
+/**
+ * The Logout use case: forgets who is logged in and tells the presenter.
+ */
 public class LogoutInteractor implements LogoutInputBoundary {
 
     private final LogoutUserDataAccessInterface userDataAccessObject;

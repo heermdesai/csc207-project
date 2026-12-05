@@ -56,7 +56,8 @@ public class TransferSuggester {
                 payment = new SuggestedTransfer(emails.get(first), emails.get(other), amount);
                 balances.set(first, firstBalance.add(amount));
                 balances.set(other, otherBalance.subtract(amount));
-            } else {
+            }
+            else {
                 payment = new SuggestedTransfer(emails.get(other), emails.get(first), amount);
                 balances.set(first, firstBalance.subtract(amount));
                 balances.set(other, otherBalance.add(amount));

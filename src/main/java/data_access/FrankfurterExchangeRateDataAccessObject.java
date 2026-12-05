@@ -24,10 +24,12 @@ public class FrankfurterExchangeRateDataAccessObject implements ExchangeRateData
     private static final int TOO_MANY_REQUESTS = 429;
     private static final int SERVER_ERROR = 500;
     private static final int BAD_REQUEST = 400;
+    private static final int CONNECT_TIMEOUT_SECONDS = 5;
+    private static final int REQUEST_TIMEOUT_SECONDS = 10;
 
     // Give up instead of waiting forever: 5 s to connect, 10 s for the whole answer
     private final HttpClient http = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
+            .connectTimeout(Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS))
             .build();
     private final String apiUrl;
 
@@ -45,7 +47,7 @@ public class FrankfurterExchangeRateDataAccessObject implements ExchangeRateData
     public BigDecimal getRate(String fromCurrency, String toCurrency) throws ExchangeRateException {
         final HttpRequest request = HttpRequest.newBuilder(
                         URI.create(this.apiUrl + "?base=" + fromCurrency + "&symbols=" + toCurrency))
-                .timeout(Duration.ofSeconds(10))
+                .timeout(Duration.ofSeconds(REQUEST_TIMEOUT_SECONDS))
                 .GET()
                 .build();
 

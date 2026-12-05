@@ -12,6 +12,9 @@ import java.awt.Insets;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 
+/**
+ * A rounded text field; password fields also get a Show/Hide button.
+ */
 class InputField extends RoundedPanel {
 
     private static final int HEIGHT = 44;

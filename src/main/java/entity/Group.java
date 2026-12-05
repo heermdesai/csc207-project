@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * A group of members who share expenses. It has a join code for inviting people and a base currency
+ * that all its balances are in.
+ */
 public class Group {
 
     private final String id;

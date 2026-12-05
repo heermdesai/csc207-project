@@ -17,6 +17,9 @@ import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 
+/**
+ * Shared layout helpers: the two-column log in / sign up screen, labels, form fields and message text.
+ */
 final class AuthLayout {
 
     static final int FORM_WIDTH = 400;

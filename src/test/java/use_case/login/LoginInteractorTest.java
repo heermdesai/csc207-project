@@ -60,7 +60,8 @@ class LoginInteractorTest {
                 fail("Switching views is unexpected.");
             }
         };
-        new LoginInteractor(repository, presenter).execute(new LoginInputData(" Paul@Mail.UToronto.ca ", "password123"));
+        new LoginInteractor(repository, presenter)
+                .execute(new LoginInputData(" Paul@Mail.UToronto.ca ", "password123"));
     }
 
     @Test

@@ -8,6 +8,9 @@ import interface_adapter.login.LoginViewModel;
 import use_case.logout.LogoutOutputBoundary;
 import use_case.logout.LogoutOutputData;
 
+/**
+ * The Presenter for the Logout use case: clears the logged-in state and switches back to the login screen.
+ */
 public class LogoutPresenter implements LogoutOutputBoundary {
 
     private final ViewManagerModel viewManagerModel;

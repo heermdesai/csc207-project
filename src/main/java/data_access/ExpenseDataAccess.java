@@ -9,8 +9,12 @@ import use_case.settle_up.SettleUpDataAccessInterface;
 import use_case.view_balances.ViewBalancesDataAccessInterface;
 import use_case.view_dashboard.ViewDashboardExpenseDataAccessInterface;
 
+/**
+ * Everything the expense use cases need from storage, combined into one interface
+ * so a single storage object (file or Supabase) can serve all of them.
+ */
 public interface ExpenseDataAccess extends AddExpenseDataAccessInterface, ViewBalancesDataAccessInterface,
-        DeleteExpenseDataAccessInterface, EditExpenseDataAccessInterface, LoadExpensesDataAccessInterface, 
+        DeleteExpenseDataAccessInterface, EditExpenseDataAccessInterface, LoadExpensesDataAccessInterface,
         ViewDashboardExpenseDataAccessInterface, SettleUpDataAccessInterface,
         DeleteGroupExpensesDataAccessInterface {
 }

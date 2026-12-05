@@ -65,6 +65,9 @@ public class SettleUpOutputData {
         return this.transfers.isEmpty();
     }
 
+    /**
+     * One suggested payment: who pays whom, and how much.
+     */
     public static class TransferRow {
         private final String fromEmail;
         private final String toEmail;

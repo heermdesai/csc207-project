@@ -7,7 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Presenter for the View Balances use case. It prepares the data for the view model and handles success and failure cases.
+ * The Presenter for the View Balances use case.
+ * It prepares the data for the view model and handles success and failure cases.
  */
 public class ViewBalancesPresenter implements ViewBalancesOutputBoundary {
 

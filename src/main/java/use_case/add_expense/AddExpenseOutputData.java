@@ -44,7 +44,9 @@ public class AddExpenseOutputData {
      * Returns the expense id.
      * @return the expense id
      */
-    public String getExpenseId() {return this.expenseId; }
+    public String getExpenseId() {
+        return this.expenseId;
+    }
 
     /**
      * Returns the description.

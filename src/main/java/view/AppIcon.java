@@ -10,6 +10,9 @@ import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
+/**
+ * Draws the app icon from the logo and sets it as the window (and Mac Dock) icon.
+ */
 public final class AppIcon {
 
     private static final Color TILE = new Color(20, 20, 20);

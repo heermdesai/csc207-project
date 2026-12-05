@@ -1,5 +1,8 @@
 package use_case.logout;
 
+/**
+ * The result of a successful logout: the email of the user who logged out.
+ */
 public class LogoutOutputData {
 
     private final String email;

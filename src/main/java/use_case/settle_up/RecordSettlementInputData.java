@@ -1,5 +1,8 @@
 package use_case.settle_up;
 
+/**
+ * The input for recording a payment: the group, who paid, who was paid, and how much.
+ */
 public class RecordSettlementInputData {
 
     private final String groupId;

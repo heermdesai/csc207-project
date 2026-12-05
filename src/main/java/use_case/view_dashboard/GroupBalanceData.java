@@ -2,6 +2,9 @@ package use_case.view_dashboard;
 
 import java.math.BigDecimal;
 
+/**
+ * The user's balance in one group (positive: they get money back, negative: they owe).
+ */
 public class GroupBalanceData {
     private final String groupName;
     private final String currency;

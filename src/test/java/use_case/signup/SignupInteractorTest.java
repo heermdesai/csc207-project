@@ -87,8 +87,10 @@ class SignupInteractorTest {
 
     @Test
     void invalidEmailIsRejected() {
-        expectFailure(new SignupInputData("Saky", "saky", "password123", "password123"), "Enter a valid email address.");
-        expectFailure(new SignupInputData("Saky", "saky@mail", "password123", "password123"), "Enter a valid email address.");
+        expectFailure(new SignupInputData("Saky", "saky", "password123", "password123"),
+                "Enter a valid email address.");
+        expectFailure(new SignupInputData("Saky", "saky@mail", "password123", "password123"),
+                "Enter a valid email address.");
     }
 
     @Test
@@ -99,7 +101,8 @@ class SignupInteractorTest {
 
     @Test
     void mismatchedPasswordsAreRejected() {
-        expectFailure(new SignupInputData("Saky", "saky@mail.com", "password123", "password124"), "Passwords don't match.");
+        expectFailure(new SignupInputData("Saky", "saky@mail.com", "password123", "password124"),
+                "Passwords don't match.");
     }
 
     @Test
@@ -113,7 +116,8 @@ class SignupInteractorTest {
     @Test
     void nothingSavedOnFailure() {
         final InMemoryUserDataAccessObject repository = new InMemoryUserDataAccessObject();
-        expectFailure(repository, new SignupInputData("Saky", "bad", "password123", "password123"), "Enter a valid email address.");
+        expectFailure(repository, new SignupInputData("Saky", "bad", "password123", "password123"),
+                "Enter a valid email address.");
         assertFalse(repository.existsByEmail("bad"));
     }
 }

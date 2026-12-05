@@ -3,6 +3,9 @@ package interface_adapter.view_dashboard;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The state shown on the home dashboard: one row per group balance, one row per recent expense, and any error.
+ */
 public class ViewDashboardState {
     private List<BalanceRow> balances = new ArrayList<>();
     private List<ExpenseRow> recentExpenses = new ArrayList<>();
@@ -56,6 +59,9 @@ public class ViewDashboardState {
         this.errorMessage = errorMessage;
     }
 
+    /**
+     * One line in the dashboard's balances list: a group name and the user's balance as text.
+     */
     public static class BalanceRow {
         private final String groupName;
         private final String text;
@@ -98,6 +104,9 @@ public class ViewDashboardState {
         }
     }
 
+    /**
+     * One line in the dashboard's recent expenses list: a title and a details line.
+     */
     public static class ExpenseRow {
         private final String title;
         private final String details;

@@ -10,6 +10,9 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+/**
+ * An outlined, rounded button used for secondary actions such as Settle up, Cancel and Log out.
+ */
 class SecondaryButton extends JButton {
 
     private static final int HEIGHT = 36;

@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * The Presenter for the View Dashboard use case: turns balances and recent expenses into text for the home screen.
+ */
 public class ViewDashboardPresenter implements ViewDashboardOutputBoundary {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
     private static final String SEPARATOR = " \u00b7 ";

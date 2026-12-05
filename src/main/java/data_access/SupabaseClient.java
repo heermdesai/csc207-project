@@ -22,6 +22,9 @@ import java.util.Properties;
  * All the Supabase DAOs share one of these, so the HTTP code lives in one place.
  */
 public class SupabaseClient {
+    // HTTP status codes 200-299 mean success: status / 100 == 2
+    private static final int STATUS_CLASS = 100;
+    private static final int SUCCESS_CLASS = 2;
     private final String projectUrl;
     private final String apiKey;
     private final HttpClient http = HttpClient.newHttpClient();
@@ -130,7 +133,7 @@ public class SupabaseClient {
     private String send(HttpRequest request) {
         try {
             final HttpResponse<String> response = this.http.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() / 100 != 2) {
+            if (response.statusCode() / STATUS_CLASS != SUCCESS_CLASS) {
                 throw new RuntimeException("Supabase error " + response.statusCode() + ": " + response.body());
             }
             String body = response.body();

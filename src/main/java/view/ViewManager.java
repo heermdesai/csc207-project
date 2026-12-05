@@ -2,8 +2,8 @@ package view;
 
 import interface_adapter.ViewManagerModel;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.CardLayout;
+import javax.swing.JPanel;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 

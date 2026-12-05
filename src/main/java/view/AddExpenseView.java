@@ -57,7 +57,8 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     // Editing: which expense is being edited (null = adding a new one)
     private String editingExpenseId = null;
     private final PrimaryButton addButton = new PrimaryButton("Add expense");
-    private final SecondaryButton cancelEditButton = new SecondaryButton("Cancel edit", Theme.INK, Theme.BORDER, Theme.CANVAS);
+    private final SecondaryButton cancelEditButton =
+            new SecondaryButton("Cancel edit", Theme.INK, Theme.BORDER, Theme.CANVAS);
 
     private final JTextField descriptionField = new JTextField();
     private final JTextField amountField = new JTextField();
@@ -163,7 +164,8 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         card.add(AuthLayout.text("Expenses", Font.BOLD, 16f, Theme.INK), BorderLayout.NORTH);
         card.add(body, BorderLayout.CENTER);
 
-        final SecondaryButton deleteButton = new SecondaryButton("Delete selected", Theme.ERROR, Theme.BORDER, Theme.CANVAS);
+        final SecondaryButton deleteButton =
+                new SecondaryButton("Delete selected", Theme.ERROR, Theme.BORDER, Theme.CANVAS);
         deleteButton.addActionListener(event -> deleteSelected());
         final SecondaryButton editButton = new SecondaryButton("Edit selected", Theme.INK, Theme.BORDER, Theme.CANVAS);
         editButton.addActionListener(event -> editSelected());
