@@ -168,4 +168,13 @@ class EditExpenseInteractorTest {
         assertEquals(new BigDecimal("20.00"), dataAccessObject.getExpense("e1").getAmount());
         assertEquals("CAD", dataAccessObject.getExpense("e1").getOriginalCurrency());
     }
+
+    @Test
+    void amountTooSmallAfterConvertingIsRejected() {
+        exchangeRates.setRate("0.0093");
+        editInCurrency("e1", "0.01", "JPY");
+
+        assertEquals("Amount is too small after converting to CAD.", presenter.errorMessage);
+        assertEquals(new BigDecimal("20.00"), dataAccessObject.getExpense("e1").getAmount());
+    }
 }

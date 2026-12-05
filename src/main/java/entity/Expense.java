@@ -48,6 +48,15 @@ public class Expense {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero.");
         }
+        if (originalAmount == null || originalAmount.signum() <= 0) {
+            throw new IllegalArgumentException("Original amount must be greater than zero.");
+        }
+        if (originalCurrency == null || originalCurrency.isBlank()) {
+            throw new IllegalArgumentException("Original currency cannot be empty.");
+        }
+        if (exchangeRate == null || exchangeRate.signum() <= 0) {
+            throw new IllegalArgumentException("Exchange rate must be greater than zero.");
+        }
         this.id = id;
         this.groupId = groupId;
         this.description = description;

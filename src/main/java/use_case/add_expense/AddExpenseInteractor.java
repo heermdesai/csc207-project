@@ -70,6 +70,11 @@ public class AddExpenseInteractor implements AddExpenseInputBoundary {
             }
         }
         BigDecimal amount = originalAmount.multiply(rate).setScale(2, RoundingMode.HALF_UP);
+        if (amount.signum() <= 0) {
+            // e.g. 0.01 JPY is less than one cent in CAD
+            presenter.prepareFailView("Amount is too small after converting to " + baseCurrency + ".");
+            return;
+        }
 
         // 4. Create and save the expense (split uses the converted amount)
         Expense expense = new Expense(UUID.randomUUID().toString(), group.getId(), description,

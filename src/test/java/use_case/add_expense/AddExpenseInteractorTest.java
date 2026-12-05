@@ -198,4 +198,13 @@ class AddExpenseInteractorTest {
         assertEquals("Amount must be a number.", presenter.errorMessage);
         assertEquals(0, exchangeRates.getCalls());
     }
+
+    @Test
+    void amountTooSmallAfterConvertingIsRejected() {
+        exchangeRates.setRate("0.0093");   // like JPY to CAD
+        addInCurrency("Candy", "0.01", "JPY");
+
+        assertEquals("Amount is too small after converting to CAD.", presenter.errorMessage);
+        assertTrue(dataAccessObject.getExpenses().isEmpty());
+    }
 }

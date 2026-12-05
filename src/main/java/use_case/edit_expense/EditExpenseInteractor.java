@@ -83,6 +83,11 @@ public class EditExpenseInteractor implements EditExpenseInputBoundary {
             }
         }
         BigDecimal amount = originalAmount.multiply(rate).setScale(2, RoundingMode.HALF_UP);
+        if (amount.signum() <= 0) {
+            // e.g. 0.01 JPY is less than one cent in CAD
+            presenter.prepareFailView("Amount is too small after converting to " + baseCurrency + ".");
+            return;
+        }
 
         // 5. Build the updated expense: same id, group and date; new values
         Expense newExpense = new Expense(oldExpense.getId(), oldExpense.getGroupId(), description,
