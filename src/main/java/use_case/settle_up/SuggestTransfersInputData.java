@@ -4,11 +4,19 @@ public class SuggestTransfersInputData {
 
     private final String groupId;
 
+    /**
+     * Creates a new suggest transfers input data.
+     * @param groupId the group id
+     */
     public SuggestTransfersInputData(String groupId) {
         this.groupId = groupId;
     }
 
+    /**
+     * Returns the group id.
+     * @return the group id
+     */
     public String getGroupId() {
-        return groupId;
+        return this.groupId;
     }
 }

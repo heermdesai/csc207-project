@@ -9,18 +9,32 @@ public class LoginOutputData {
     private final String name;
     private final boolean useCaseFailed;
 
+    /**
+     * Creates a new login output data.
+     * @param email the email
+     * @param name the name
+     * @param useCaseFailed the use case failed
+     */
     public LoginOutputData(String email, String name, boolean useCaseFailed) {
         this.email = email;
         this.name = name;
         this.useCaseFailed = useCaseFailed;
     }
 
+    /**
+     * Returns the email.
+     * @return the email
+     */
     public String getEmail() {
-        return email;
+        return this.email;
     }
 
+    /**
+     * Returns the name.
+     * @return the name
+     */
     public String getName() {
-        return name;
+        return this.name;
     }
 
 }

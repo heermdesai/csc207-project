@@ -17,6 +17,13 @@ public class LoginPresenter implements LoginOutputBoundary {
     private final ViewManagerModel viewManagerModel;
     private final SignupViewModel signupViewModel;
 
+    /**
+     * Creates a new login presenter.
+     * @param viewManagerModel the view manager model
+     * @param loggedInViewModel the view model for logged in
+     * @param loginViewModel the view model for login
+     * @param signupViewModel the view model for signup
+     */
     public LoginPresenter(ViewManagerModel viewManagerModel,
                           LoggedInViewModel loggedInViewModel,
                           LoginViewModel loginViewModel,
@@ -31,26 +38,26 @@ public class LoginPresenter implements LoginOutputBoundary {
     public void prepareSuccessView(LoginOutputData response) {
         // On success, switch to the logged in view.
 
-        final LoggedInState loggedInState = loggedInViewModel.getState();
+        final LoggedInState loggedInState = this.loggedInViewModel.getState();
         loggedInState.setEmail(response.getEmail());
         loggedInState.setName(response.getName());
         this.loggedInViewModel.setState(loggedInState);
         this.loggedInViewModel.firePropertyChanged();
 
-        this.viewManagerModel.setState(loggedInViewModel.getViewName());
+        this.viewManagerModel.setState(this.loggedInViewModel.getViewName());
         this.viewManagerModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String error) {
-        final LoginState loginState = loginViewModel.getState();
+        final LoginState loginState = this.loginViewModel.getState();
         loginState.setLoginError(error);
-        loginViewModel.firePropertyChanged();
+        this.loginViewModel.firePropertyChanged();
     }
 
     @Override
     public void switchToSignupView() {
-        viewManagerModel.setState(signupViewModel.getViewName());
-        viewManagerModel.firePropertyChanged();
+        this.viewManagerModel.setState(this.signupViewModel.getViewName());
+        this.viewManagerModel.firePropertyChanged();
     }
 }

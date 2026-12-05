@@ -33,10 +33,10 @@ public final class PasswordHasher {
      * @return the value to store
      */
     public static String hash(String password) {
-        byte[] salt = new byte[SALT_BYTES];
+        final byte[] salt = new byte[SALT_BYTES];
         RANDOM.nextBytes(salt);
-        byte[] hash = pbkdf2(password, salt, ITERATIONS);
-        Base64.Encoder base64 = Base64.getEncoder();
+        final byte[] hash = pbkdf2(password, salt, ITERATIONS);
+        final Base64.Encoder base64 = Base64.getEncoder();
         return PREFIX + "$" + ITERATIONS + "$" + base64.encodeToString(salt) + "$" + base64.encodeToString(hash);
     }
 
@@ -50,14 +50,14 @@ public final class PasswordHasher {
         if (password == null || stored == null) {
             return false;
         }
-        String[] parts = stored.split("\\$");
+        final String[] parts = stored.split("\\$");
         if (parts.length != 4 || !PREFIX.equals(parts[0])) {
             return false;
         }
         try {
-            int iterations = Integer.parseInt(parts[1]);
-            byte[] salt = Base64.getDecoder().decode(parts[2]);
-            byte[] expected = Base64.getDecoder().decode(parts[3]);
+            final int iterations = Integer.parseInt(parts[1]);
+            final byte[] salt = Base64.getDecoder().decode(parts[2]);
+            final byte[] expected = Base64.getDecoder().decode(parts[3]);
             // isEqual takes the same time whether the first byte or the last byte differs,
             // so timing can't leak how close a guess was
             return MessageDigest.isEqual(expected, pbkdf2(password, salt, iterations));
@@ -68,7 +68,7 @@ public final class PasswordHasher {
     }
 
     private static byte[] pbkdf2(String password, byte[] salt, int iterations) {
-        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, HASH_BITS);
+        final PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, HASH_BITS);
         try {
             return SecretKeyFactory.getInstance(ALGORITHM).generateSecret(spec).getEncoded();
         }

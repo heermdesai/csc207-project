@@ -7,16 +7,29 @@ public class DeleteGroupInputData {
     private final String groupId;
     private final String email;
 
+    /**
+     * Creates a new delete group input data.
+     * @param groupId the group id
+     * @param email the email
+     */
     public DeleteGroupInputData(String groupId, String email) {
         this.groupId = groupId;
         this.email = email;
     }
 
+    /**
+     * Returns the group id.
+     * @return the group id
+     */
     public String getGroupId() {
-        return groupId;
+        return this.groupId;
     }
 
+    /**
+     * Returns the email.
+     * @return the email
+     */
     public String getEmail() {
-        return email;
+        return this.email;
     }
 }

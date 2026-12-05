@@ -15,6 +15,12 @@ public class ViewMembersInteractor implements ViewMembersInputBoundary {
     private final MemberNameDataAccessInterface nameDataAccess;
     private final ViewMembersOutputBoundary presenter;
 
+    /**
+     * Creates a new view members interactor.
+     * @param groupDataAccess the storage to use
+     * @param nameDataAccess the storage to use
+     * @param presenter the presenter
+     */
     public ViewMembersInteractor(ViewMembersDataAccessInterface groupDataAccess,
                                  MemberNameDataAccessInterface nameDataAccess,
                                  ViewMembersOutputBoundary presenter) {
@@ -25,21 +31,21 @@ public class ViewMembersInteractor implements ViewMembersInputBoundary {
 
     @Override
     public void execute(ViewMembersInputData inputData) {
-        String email = inputData.getEmail();
+        final String email = inputData.getEmail();
         if (email == null || email.trim().isEmpty()) {
-            presenter.prepareFailView("You need to be logged in to see your groups.");
-            return;
+            this.presenter.prepareFailView("You need to be logged in to see your groups.");
         }
-
-        List<GroupMembersData> groups = new ArrayList<>();
-        for (Group group : groupDataAccess.getGroupsForMember(email)) {
-            Map<String, String> names = new LinkedHashMap<>();
-            for (String member : group.getMemberEmails()) {
-                names.put(member, nameDataAccess.getName(member));
+        else {
+            final List<GroupMembersData> groups = new ArrayList<>();
+            for (Group group : this.groupDataAccess.getGroupsForMember(email)) {
+                final Map<String, String> names = new LinkedHashMap<>();
+                for (String member : group.getMemberEmails()) {
+                    names.put(member, this.nameDataAccess.getName(member));
+                }
+                groups.add(new GroupMembersData(group.getId(), group.getName(), group.getJoinCode(),
+                        group.getBaseCurrency(), group.getMemberEmails(), names));
             }
-            groups.add(new GroupMembersData(group.getId(), group.getName(), group.getJoinCode(),
-                    group.getBaseCurrency(), group.getMemberEmails(), names));
+            this.presenter.prepareSuccessView(new ViewMembersOutputData(groups));
         }
-        presenter.prepareSuccessView(new ViewMembersOutputData(groups));
     }
 }

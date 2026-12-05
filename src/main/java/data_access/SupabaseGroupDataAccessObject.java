@@ -23,6 +23,10 @@ public class SupabaseGroupDataAccessObject implements GroupDataAccess {
 
     private final SupabaseClient supabase;
 
+    /**
+     * Creates a new supabase group data access object.
+     * @param supabase the supabase
+     */
     public SupabaseGroupDataAccessObject(SupabaseClient supabase) {
         this.supabase = supabase;
     }
@@ -50,17 +54,17 @@ public class SupabaseGroupDataAccessObject implements GroupDataAccess {
 
     @Override
     public void deleteGroup(String groupId) {
-        supabase.delete(TABLE, SupabaseClient.eq(ID, groupId));
+        this.supabase.delete(TABLE, SupabaseClient.eq(ID, groupId));
     }
 
     @Override
     public void save(Group group) {
-        supabase.upsert(TABLE, ID, toJson(group));
+        this.supabase.upsert(TABLE, ID, toJson(group));
     }
 
     private List<Group> select(String filter) {
-        JSONArray rows = supabase.select(TABLE, filter);
-        List<Group> groups = new ArrayList<>();
+        final JSONArray rows = this.supabase.select(TABLE, filter);
+        final List<Group> groups = new ArrayList<>();
         for (int i = 0; i < rows.length(); i++) {
             groups.add(fromJson(rows.getJSONObject(i)));
         }
@@ -68,11 +72,15 @@ public class SupabaseGroupDataAccessObject implements GroupDataAccess {
     }
 
     private static Group first(List<Group> groups) {
-        return groups.isEmpty() ? null : groups.get(0);
+        Group group = null;
+        if (!groups.isEmpty()) {
+            group = groups.get(0);
+        }
+        return group;
     }
 
     private static JSONObject toJson(Group group) {
-        JSONObject json = new JSONObject();
+        final JSONObject json = new JSONObject();
         json.put(ID, group.getId());
         json.put(NAME, group.getName());
         json.put(JOIN_CODE, group.getJoinCode());
@@ -83,9 +91,9 @@ public class SupabaseGroupDataAccessObject implements GroupDataAccess {
 
     private static Group fromJson(JSONObject json) {
         try {
-            JSONArray members = json.getJSONArray(MEMBERS);
+            final JSONArray members = json.getJSONArray(MEMBERS);
             // The first member is the creator; the rest joined later
-            Group group = new Group(json.getString(ID), json.getString(NAME), json.getString(JOIN_CODE),
+            final Group group = new Group(json.getString(ID), json.getString(NAME), json.getString(JOIN_CODE),
                     json.getString(BASE_CURRENCY), members.getString(0));
             for (int i = 1; i < members.length(); i++) {
                 group.addMember(members.getString(i));

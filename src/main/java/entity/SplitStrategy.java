@@ -10,5 +10,11 @@ import java.util.Map;
  * as another class without changing Expense.
  */
 public interface SplitStrategy {
+    /**
+     * Splits.
+     * @param total the total
+     * @param participantEmails the participant emails
+     * @return the map of string to big decimal
+     */
     Map<String, BigDecimal> split(BigDecimal total, List<String> participantEmails);
 }

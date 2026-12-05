@@ -12,6 +12,16 @@ public class RecentExpenseData {
     private final String currency;
     private final LocalDate date;
 
+    /**
+     * Creates a new recent expense data.
+     * @param description the description
+     * @param groupName the group name
+     * @param payerName the payer name
+     * @param paidByYou the paid by you
+     * @param amount the amount
+     * @param currency the currency
+     * @param date the date
+     */
     public RecentExpenseData(String description, String groupName, String payerName, boolean paidByYou,
                              BigDecimal amount, String currency, LocalDate date) {
         this.description = description;
@@ -23,31 +33,59 @@ public class RecentExpenseData {
         this.date = date;
     }
 
+    /**
+     * Returns the description.
+     * @return the description
+     */
     public String getDescription() {
-        return description;
+        return this.description;
     }
 
+    /**
+     * Returns the group name.
+     * @return the group name
+     */
     public String getGroupName() {
-        return groupName;
+        return this.groupName;
     }
 
+    /**
+     * Returns the payer name.
+     * @return the payer name
+     */
     public String getPayerName() {
-        return payerName;
+        return this.payerName;
     }
 
+    /**
+     * Returns whether this recent expense data is paid by you.
+     * @return true if paid by you, false otherwise
+     */
     public boolean isPaidByYou() {
-        return paidByYou;
+        return this.paidByYou;
     }
 
+    /**
+     * Returns the amount.
+     * @return the amount
+     */
     public BigDecimal getAmount() {
-        return amount;
+        return this.amount;
     }
 
+    /**
+     * Returns the currency.
+     * @return the currency
+     */
     public String getCurrency() {
-        return currency;
+        return this.currency;
     }
 
+    /**
+     * Returns the date.
+     * @return the date
+     */
     public LocalDate getDate() {
-        return date;
+        return this.date;
     }
 }

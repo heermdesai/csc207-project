@@ -16,37 +16,41 @@ import java.util.ArrayList;
 public class EditExpensePresenter implements EditExpenseOutputBoundary {
     private final AddExpenseViewModel addExpenseViewModel;
 
+    /**
+     * Creates a new edit expense presenter.
+     * @param addExpenseViewModel the view model for add expense
+     */
     public EditExpensePresenter(AddExpenseViewModel addExpenseViewModel) {
         this.addExpenseViewModel = addExpenseViewModel;
     }
 
     @Override
     public void prepareSuccessView(EditExpenseOutputData outputData) {
-        String row = AddExpensePresenter.formatRow(outputData.getDescription(), outputData.getOriginalAmount(),
+        final String row = AddExpensePresenter.formatRow(outputData.getDescription(), outputData.getOriginalAmount(),
                 outputData.getOriginalCurrency(), outputData.getAmount(), outputData.getCurrency(),
                 outputData.getPayerEmail(), outputData.getShares());
-        ExpenseFormValues values = new ExpenseFormValues(outputData.getDescription(),
+        final ExpenseFormValues values = new ExpenseFormValues(outputData.getDescription(),
                 outputData.getOriginalAmount().toPlainString(), outputData.getOriginalCurrency(),
                 outputData.getPayerEmail(),
                 new ArrayList<>(outputData.getShares().keySet()));
 
-        AddExpenseState state = addExpenseViewModel.getState();
-        int i = state.getExpenseIds().indexOf(outputData.getExpenseId());
+        final AddExpenseState state = this.addExpenseViewModel.getState();
+        final int i = state.getExpenseIds().indexOf(outputData.getExpenseId());
         if (i != -1) {
             state.replaceExpenseAt(i, row, values);
         }
         state.setErrorMessage(null);
         state.setSuccessMessage("Updated " + outputData.getDescription() + ".");
-        addExpenseViewModel.setState(state);
-        addExpenseViewModel.firePropertyChanged();
+        this.addExpenseViewModel.setState(state);
+        this.addExpenseViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        AddExpenseState state = addExpenseViewModel.getState();
+        final AddExpenseState state = this.addExpenseViewModel.getState();
         state.setErrorMessage(errorMessage);
         state.setSuccessMessage(null);
-        addExpenseViewModel.setState(state);
-        addExpenseViewModel.firePropertyChanged();
+        this.addExpenseViewModel.setState(state);
+        this.addExpenseViewModel.firePropertyChanged();
     }
 }

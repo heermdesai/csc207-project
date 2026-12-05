@@ -16,6 +16,17 @@ public class AddExpenseOutputData {
     private final BigDecimal originalAmount;
     private final String originalCurrency;
 
+    /**
+     * Creates a new add expense output data.
+     * @param expenseId the expense id
+     * @param description the description
+     * @param amount the amount
+     * @param currency the currency
+     * @param payerEmail the payer email
+     * @param shares the shares
+     * @param originalAmount the original amount
+     * @param originalCurrency the original currency
+     */
     public AddExpenseOutputData(String expenseId, String description, BigDecimal amount, String currency,
                                 String payerEmail, Map<String, BigDecimal> shares,
                                 BigDecimal originalAmount, String originalCurrency) {
@@ -29,34 +40,62 @@ public class AddExpenseOutputData {
         this.originalCurrency = originalCurrency;
     }
 
-    public String getExpenseId() {return expenseId; }
+    /**
+     * Returns the expense id.
+     * @return the expense id
+     */
+    public String getExpenseId() {return this.expenseId; }
 
+    /**
+     * Returns the description.
+     * @return the description
+     */
     public String getDescription() {
-        return description;
+        return this.description;
     }
 
+    /**
+     * Returns the amount.
+     * @return the amount
+     */
     public BigDecimal getAmount() {
-        return amount;
+        return this.amount;
     }
 
+    /**
+     * Returns the currency.
+     * @return the currency
+     */
     public String getCurrency() {
-        return currency;
+        return this.currency;
     }
 
+    /**
+     * Returns the payer email.
+     * @return the payer email
+     */
     public String getPayerEmail() {
-        return payerEmail;
+        return this.payerEmail;
     }
 
+    /**
+     * Returns the shares.
+     * @return the shares
+     */
     public Map<String, BigDecimal> getShares() {
-        return shares;
+        return this.shares;
     }
 
     /** The amount as the user typed it, before converting (same as getAmount() if no conversion). */
     public BigDecimal getOriginalAmount() {
-        return originalAmount;
+        return this.originalAmount;
     }
 
+    /**
+     * Returns the original currency.
+     * @return the original currency
+     */
     public String getOriginalCurrency() {
-        return originalCurrency;
+        return this.originalCurrency;
     }
 }

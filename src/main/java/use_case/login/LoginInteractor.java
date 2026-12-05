@@ -14,6 +14,11 @@ public class LoginInteractor implements LoginInputBoundary {
     private final LoginUserDataAccessInterface userDataAccessObject;
     private final LoginOutputBoundary loginPresenter;
 
+    /**
+     * Creates a new login interactor.
+     * @param userDataAccessInterface the user data access interface
+     * @param loginOutputBoundary the login output boundary
+     */
     public LoginInteractor(LoginUserDataAccessInterface userDataAccessInterface,
                            LoginOutputBoundary loginOutputBoundary) {
         this.userDataAccessObject = userDataAccessInterface;
@@ -22,25 +27,27 @@ public class LoginInteractor implements LoginInputBoundary {
 
     @Override
     public void execute(LoginInputData loginInputData) {
-        final String email = loginInputData.getEmail() == null
-                ? "" : loginInputData.getEmail().trim().toLowerCase(Locale.ROOT);
+        String email = "";
+        if (loginInputData.getEmail() != null) {
+            email = loginInputData.getEmail().trim().toLowerCase(Locale.ROOT);
+        }
         final String password = loginInputData.getPassword();
         if (email.isEmpty() || password == null || password.isEmpty()) {
-            loginPresenter.prepareFailView("Please enter your email and password.");
+            this.loginPresenter.prepareFailView("Please enter your email and password.");
         }
-        else if (!userDataAccessObject.existsByEmail(email)
-                || !userDataAccessObject.get(email).checkPassword(password)) {
-            loginPresenter.prepareFailView(INCORRECT_CREDENTIALS);
+        else if (!this.userDataAccessObject.existsByEmail(email)
+                || !this.userDataAccessObject.get(email).checkPassword(password)) {
+            this.loginPresenter.prepareFailView(INCORRECT_CREDENTIALS);
         }
         else {
-            final User user = userDataAccessObject.get(email);
-            userDataAccessObject.setCurrentEmail(user.getEmail());
-            loginPresenter.prepareSuccessView(new LoginOutputData(user.getEmail(), user.getName(), false));
+            final User user = this.userDataAccessObject.get(email);
+            this.userDataAccessObject.setCurrentEmail(user.getEmail());
+            this.loginPresenter.prepareSuccessView(new LoginOutputData(user.getEmail(), user.getName(), false));
         }
     }
 
     @Override
     public void switchToSignupView() {
-        loginPresenter.switchToSignupView();
+        this.loginPresenter.switchToSignupView();
     }
 }

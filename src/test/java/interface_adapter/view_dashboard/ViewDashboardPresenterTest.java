@@ -35,8 +35,9 @@ class ViewDashboardPresenterTest {
         assertEquals("Settled up", state.getBalances().get(2).getText());
         assertEquals(0, state.getBalances().get(2).getSign());
         assertEquals("Groceries", state.getRecentExpenses().get(0).getTitle());
-        assertEquals("Heer paid 90.00 CAD · Roommates · Nov 30", state.getRecentExpenses().get(0).getDetails());
-        assertEquals("You paid 40.50 USD · Trip · Dec 1", state.getRecentExpenses().get(1).getDetails());
+        assertEquals("Heer paid 90.00 CAD \u00b7 Roommates \u00b7 Nov 30",
+                state.getRecentExpenses().get(0).getDetails());
+        assertEquals("You paid 40.50 USD \u00b7 Trip \u00b7 Dec 1", state.getRecentExpenses().get(1).getDetails());
     }
 
     @Test

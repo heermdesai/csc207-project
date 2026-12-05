@@ -10,6 +10,10 @@ public class LoginController {
 
     private final LoginInputBoundary loginUseCaseInteractor;
 
+    /**
+     * Creates a new login controller.
+     * @param loginUseCaseInteractor the login use case interactor
+     */
     public LoginController(LoginInputBoundary loginUseCaseInteractor) {
         this.loginUseCaseInteractor = loginUseCaseInteractor;
     }
@@ -23,13 +27,13 @@ public class LoginController {
         final LoginInputData loginInputData = new LoginInputData(
                 email, password);
 
-        loginUseCaseInteractor.execute(loginInputData);
+        this.loginUseCaseInteractor.execute(loginInputData);
     }
 
     /**
      * Switches to the Sign Up view.
      */
     public void switchToSignupView() {
-        loginUseCaseInteractor.switchToSignupView();
+        this.loginUseCaseInteractor.switchToSignupView();
     }
 }

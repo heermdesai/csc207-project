@@ -31,32 +31,36 @@ class SettleUpInteractorTest {
         private String currentEmail = ALICE;
 
         FakeStorage() {
-            group.addMember(BOB);
+            this.group.addMember(BOB);
         }
 
         @Override
         public Group getGroup(String groupId) {
-            return group.getId().equals(groupId) ? group : null;
+            Group found = null;
+            if (this.group.getId().equals(groupId)) {
+                found = this.group;
+            }
+            return found;
         }
 
         @Override
         public List<Expense> getExpenses(String groupId) {
-            return expenses;
+            return this.expenses;
         }
 
         @Override
         public List<Settlement> getSettlements(String groupId) {
-            return settlements;
+            return this.settlements;
         }
 
         @Override
         public String getCurrentEmail() {
-            return currentEmail;
+            return this.currentEmail;
         }
 
         @Override
         public void saveSettlement(Settlement settlement) {
-            settlements.add(settlement);
+            this.settlements.add(settlement);
         }
     }
 
@@ -66,7 +70,7 @@ class SettleUpInteractorTest {
 
         @Override
         public void prepareSuccessView(SettleUpOutputData outputData) {
-            successData = outputData;
+            this.successData = outputData;
         }
 
         @Override
@@ -77,20 +81,20 @@ class SettleUpInteractorTest {
 
     @BeforeEach
     void setUp() {
-        storage = new FakeStorage();
-        presenter = new FakePresenter();
-        storage.expenses.add(new Expense("e1", "g1", "Groceries", ALICE, List.of(ALICE, BOB),
+        this.storage = new FakeStorage();
+        this.presenter = new FakePresenter();
+        this.storage.expenses.add(new Expense("e1", "g1", "Groceries", ALICE, List.of(ALICE, BOB),
                 new BigDecimal("30.00"), "CAD", LocalDate.of(2026, 1, 1), new EqualSplitStrategy()));
     }
 
     @Test
     void showsThePaymentNeededToSettleUp() {
-        new SuggestTransfersInteractor(storage, presenter)
+        new SuggestTransfersInteractor(this.storage, this.presenter)
                 .execute(new SuggestTransfersInputData("g1"));
 
-        assertNull(presenter.errorMessage);
-        assertEquals(1, presenter.successData.getTransfers().size());
-        SettleUpOutputData.TransferRow transfer = presenter.successData.getTransfers().get(0);
+        assertNull(this.presenter.errorMessage);
+        assertEquals(1, this.presenter.successData.getTransfers().size());
+        final SettleUpOutputData.TransferRow transfer = this.presenter.successData.getTransfers().get(0);
         assertEquals(BOB, transfer.getFromEmail());
         assertEquals(ALICE, transfer.getToEmail());
         assertEquals(0, new BigDecimal("15.00").compareTo(transfer.getAmount()));
@@ -98,34 +102,34 @@ class SettleUpInteractorTest {
 
     @Test
     void recordingPaymentSavesItAndRefreshesSuggestions() {
-        new RecordSettlementInteractor(storage, presenter).execute(
+        new RecordSettlementInteractor(this.storage, this.presenter).execute(
                 new RecordSettlementInputData("g1", BOB, ALICE, "15.00"));
 
-        assertNull(presenter.errorMessage);
-        assertEquals(1, storage.settlements.size());
-        assertTrue(presenter.successData.isNothingToSettle());
+        assertNull(this.presenter.errorMessage);
+        assertEquals(1, this.storage.settlements.size());
+        assertTrue(this.presenter.successData.isNothingToSettle());
     }
 
     @Test
     void alreadyRecordedPaymentIsNotSavedAgain() {
-        RecordSettlementInteractor interactor = new RecordSettlementInteractor(storage, presenter);
-        RecordSettlementInputData payment = new RecordSettlementInputData("g1", BOB, ALICE, "15.00");
+        final RecordSettlementInteractor interactor = new RecordSettlementInteractor(this.storage, this.presenter);
+        final RecordSettlementInputData payment = new RecordSettlementInputData("g1", BOB, ALICE, "15.00");
         interactor.execute(payment);
         interactor.execute(payment);
 
         assertEquals("That payment is no longer suggested. Please refresh the suggestions.",
-                presenter.errorMessage);
-        assertEquals(1, storage.settlements.size());
+                this.presenter.errorMessage);
+        assertEquals(1, this.storage.settlements.size());
     }
 
     @Test
     void nonMemberCannotRecordPayment() {
-        storage.currentEmail = "stranger@mail.com";
-        new RecordSettlementInteractor(storage, presenter).execute(
+        this.storage.currentEmail = "stranger@mail.com";
+        new RecordSettlementInteractor(this.storage, this.presenter).execute(
                 new RecordSettlementInputData("g1", BOB, ALICE, "15.00"));
 
-        assertEquals("You must be a group member to settle up.", presenter.errorMessage);
-        assertNull(presenter.successData);
-        assertTrue(storage.settlements.isEmpty());
+        assertEquals("You must be a group member to settle up.", this.presenter.errorMessage);
+        assertNull(this.presenter.successData);
+        assertTrue(this.storage.settlements.isEmpty());
     }
 }

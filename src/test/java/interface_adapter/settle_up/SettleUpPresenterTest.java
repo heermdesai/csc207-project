@@ -15,9 +15,9 @@ class SettleUpPresenterTest {
 
     @Test
     void putsSuccessAndFailureResultsIntoTheViewModel() {
-        SettleUpViewModel viewModel = new SettleUpViewModel();
-        SettleUpPresenter presenter = new SettleUpPresenter(viewModel);
-        SettleUpOutputData.TransferRow transfer = new SettleUpOutputData.TransferRow(
+        final SettleUpViewModel viewModel = new SettleUpViewModel();
+        final SettleUpPresenter presenter = new SettleUpPresenter(viewModel);
+        final SettleUpOutputData.TransferRow transfer = new SettleUpOutputData.TransferRow(
                 "bob@mail.com", "alice@mail.com", new BigDecimal("12.50"));
 
         presenter.prepareSuccessView(new SettleUpOutputData(List.of(transfer), "CAD"));

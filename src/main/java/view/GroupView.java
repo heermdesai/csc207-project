@@ -65,6 +65,10 @@ public class GroupView extends JPanel implements PropertyChangeListener {
     private String currentEmail;
     private ViewMembersState.GroupRow group;
 
+    /**
+     * Creates a new group view.
+     * @param viewBalancesViewModel the view model for view balances
+     */
     public GroupView(ViewBalancesViewModel viewBalancesViewModel) {
         this.viewBalancesViewModel = viewBalancesViewModel;
         viewBalancesViewModel.addPropertyChangeListener(this);
@@ -77,9 +81,9 @@ public class GroupView extends JPanel implements PropertyChangeListener {
     }
 
     private JPanel header() {
-        final SecondaryButton back = new SecondaryButton("← All groups", Theme.INK, Theme.BORDER, Theme.LIME_SOFT);
+        final SecondaryButton back = new SecondaryButton("\u2190 All groups", Theme.INK, Theme.BORDER, Theme.LIME_SOFT);
         back.setPreferredSize(new Dimension(130, 36));
-        back.addActionListener(evt -> onBack.run());
+        back.addActionListener(evt -> this.onBack.run());
         final JPanel backRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         backRow.setOpaque(false);
         backRow.setAlignmentX(LEFT_ALIGNMENT);
@@ -88,12 +92,12 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         final JPanel titles = AuthLayout.formColumn();
         titles.add(backRow);
         titles.add(Box.createVerticalStrut(18));
-        titles.add(nameLabel);
+        titles.add(this.nameLabel);
         titles.add(Box.createVerticalStrut(6));
-        titles.add(detailsLabel);
+        titles.add(this.detailsLabel);
 
-        addExpenseButton.setPreferredSize(new Dimension(160, 40));
-        addExpenseButton.addActionListener(evt -> openAddExpense());
+        this.addExpenseButton.setPreferredSize(new Dimension(160, 40));
+        this.addExpenseButton.addActionListener(evt -> openAddExpense());
         final JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttons.setOpaque(false);
         final SecondaryButton deleteButton = new SecondaryButton("Delete group", Theme.ERROR, Theme.BORDER,
@@ -101,14 +105,14 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         deleteButton.setPreferredSize(new Dimension(130, 40));
         deleteButton.addActionListener(evt -> confirmDeleteGroup());
         buttons.add(deleteButton);
-        buttons.add(new CopyButton("Copy code", 120, 40, () -> group == null ? null : group.getJoinCode()));
+        buttons.add(new CopyButton("Copy code", 120, 40, this::openJoinCode));
         
-        settleUpButton.setPreferredSize(new Dimension(130, 40));
-        settleUpButton.setEnabled(false);
-        settleUpButton.addActionListener(evt -> openSettleUp());
+        this.settleUpButton.setPreferredSize(new Dimension(130, 40));
+        this.settleUpButton.setEnabled(false);
+        this.settleUpButton.addActionListener(evt -> openSettleUp());
         
-        buttons.add(settleUpButton);
-        buttons.add(addExpenseButton);
+        buttons.add(this.settleUpButton);
+        buttons.add(this.addExpenseButton);
         final JPanel actions = new JPanel(new BorderLayout());
         actions.setOpaque(false);
         actions.add(buttons, BorderLayout.SOUTH);
@@ -133,14 +137,14 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         c.insets = new Insets(0, 0, 0, GAP);
         final JPanel balances = new JPanel(new BorderLayout(0, 12));
         balances.setOpaque(false);
-        balances.add(scroll(balancesList), BorderLayout.CENTER);
-        balances.add(balancesNote, BorderLayout.SOUTH);
+        balances.add(scroll(this.balancesList), BorderLayout.CENTER);
+        balances.add(this.balancesNote, BorderLayout.SOUTH);
         grid.add(card("Balances", balances), c);
 
         c.gridx = 1;
         c.weightx = 0.45;
         c.insets = new Insets(0, 0, 0, 0);
-        grid.add(card("Members", scroll(membersList)), c);
+        grid.add(card("Members", scroll(this.membersList)), c);
         return grid;
     }
 
@@ -165,6 +169,10 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         return card;
     }
 
+    /**
+     * Sets the load expenses controller.
+     * @param loadExpensesController the new load expenses controller
+     */
     public void setLoadExpensesController(LoadExpensesController loadExpensesController) {
         this.loadExpensesController = loadExpensesController;
     }
@@ -176,15 +184,14 @@ public class GroupView extends JPanel implements PropertyChangeListener {
     }
 
     private void confirmDeleteGroup() {
-        if (deleteGroupController == null || group == null) {
-            return;
-        }
-        final int answer = JOptionPane.showConfirmDialog(this,
-                "Delete \u201c" + group.getName() + "\u201d? Its expenses are removed for everyone, "
-                        + "and this can't be undone.",
-                "Delete group", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (answer == JOptionPane.YES_OPTION) {
-            deleteGroupController.execute(groupId, currentEmail);
+        if (this.deleteGroupController != null && this.group != null) {
+            final int answer = JOptionPane.showConfirmDialog(this,
+                    "Delete \u201c" + this.group.getName() + "\u201d? Its expenses are removed for everyone, "
+                            + "and this can't be undone.",
+                    "Delete group", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (answer == JOptionPane.YES_OPTION) {
+                this.deleteGroupController.execute(this.groupId, this.currentEmail);
+            }
         }
     }
 
@@ -194,62 +201,89 @@ public class GroupView extends JPanel implements PropertyChangeListener {
                     JOptionPane.ERROR_MESSAGE);
         }
         else if (state.getDeletedGroupName() != null) {
-            group = null;
-            groupId = null;
-            onBack.run();
+            this.group = null;
+            this.groupId = null;
+            this.onBack.run();
         }
     }
 
+    /**
+     * Sets the view balances controller.
+     * @param viewBalancesController the new view balances controller
+     */
     public void setViewBalancesController(ViewBalancesController viewBalancesController) {
         this.viewBalancesController = viewBalancesController;
     }
 
+    /**
+     * Connects the add expense view.
+     * @param addExpenseView the add expense view
+     * @param addExpenseViewModel the view model for add expense
+     */
     public void setAddExpenseView(AddExpenseView addExpenseView, AddExpenseViewModel addExpenseViewModel) {
         this.addExpenseView = addExpenseView;
         this.addExpenseViewModel = addExpenseViewModel;
     }
 
+    /**
+     * Connects the settle up view.
+     * @param settleUpView the settle up view
+     * @param settleUpController the controller for settle up
+     */
     public void setSettleUpView(SettleUpView settleUpView, SettleUpController settleUpController) {
         this.settleUpView = settleUpView;
         this.settleUpController = settleUpController;
     }
 
+    /**
+     * Sets the on back.
+     * @param onBack the new on back
+     */
     public void setOnBack(Runnable onBack) {
         this.onBack = onBack;
     }
 
+    /**
+     * Returns the open group id.
+     * @return the open group id
+     */
     public String getOpenGroupId() {
-        return groupId;
+        return this.groupId;
     }
 
+    /**
+     * Opens.
+     * @param group the group
+     * @param email the email
+     */
     public void open(ViewMembersState.GroupRow group, String email) {
-        final boolean sameGroup = group.getGroupId().equals(groupId);
+        final boolean sameGroup = group.getGroupId().equals(this.groupId);
         this.group = group;
-        groupId = group.getGroupId();
-        currentEmail = email;
-        nameLabel.setText(group.getName());
-        detailsLabel.setText(group.getDetails());
+        this.groupId = group.getGroupId();
+        this.currentEmail = email;
+        this.nameLabel.setText(group.getName());
+        this.detailsLabel.setText(group.getDetails());
         showMembers(group.getMemberEmails());
         prepareAddExpense(group.getMemberEmails(), group.getMemberNames(), group.getBaseCurrency(), sameGroup);
-        if (loadExpensesController != null) {
-            loadExpensesController.execute(groupId);
+        if (this.loadExpensesController != null) {
+            this.loadExpensesController.execute(this.groupId);
         }
-        addExpenseButton.setEnabled(addExpenseView != null);
-        settleUpButton.setEnabled(settleUpView != null);
+        this.addExpenseButton.setEnabled(this.addExpenseView != null);
+        this.settleUpButton.setEnabled(this.settleUpView != null);
         if (!sameGroup) {
-            balancesList.removeAll();
-            balancesNote.setText(" ");
+            this.balancesList.removeAll();
+            this.balancesNote.setText(" ");
         }
         refreshBalances();
     }
 
     private void showMembers(List<String> memberEmails) {
-        membersList.removeAll();
+        this.membersList.removeAll();
         for (String email : memberEmails) {
-            membersList.add(personRow(email, null, Theme.MUTED));
+            this.membersList.add(personRow(email, null, Theme.MUTED));
         }
-        membersList.revalidate();
-        membersList.repaint();
+        this.membersList.revalidate();
+        this.membersList.repaint();
     }
 
     private JPanel personRow(String email, String right, Color rightColor) {
@@ -259,10 +293,16 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         row.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER),
                 BorderFactory.createEmptyBorder(10, 0, 10, 0)));
-        final String name = group == null ? email : group.getNameFor(email);
+        String name = email;
+        if (this.group != null) {
+            name = this.group.getNameFor(email);
+        }
         row.add(avatar(name), BorderLayout.WEST);
         final JPanel who = AuthLayout.formColumn();
-        final String shownName = email.equalsIgnoreCase(currentEmail) ? name + " (you)" : name;
+        String shownName = name;
+        if (email.equalsIgnoreCase(this.currentEmail)) {
+            shownName = name + " (you)";
+        }
         who.add(AuthLayout.text(shownName, Font.BOLD, 13f, Theme.INK));
         if (!name.equals(email)) {
             who.add(AuthLayout.text(email, Font.PLAIN, 11f, Theme.MUTED));
@@ -275,10 +315,22 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         return row;
     }
 
+    /** Returns the open group's join code, or null when no group is open. */
+    private String openJoinCode() {
+        String code = null;
+        if (this.group != null) {
+            code = this.group.getJoinCode();
+        }
+        return code;
+    }
+
     private static JComponent avatar(String name) {
         final RoundedPanel circle = new RoundedPanel(new BorderLayout(), 28, Theme.LIME_SOFT, null);
         circle.setPreferredSize(new Dimension(28, 28));
-        final String initial = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT);
+        String initial = "?";
+        if (!name.isEmpty()) {
+            initial = name.substring(0, 1).toUpperCase(Locale.ROOT);
+        }
         final JLabel letter = AuthLayout.text(initial, Font.BOLD, 12f, Theme.INK);
         letter.setHorizontalAlignment(JLabel.CENTER);
         circle.add(letter, BorderLayout.CENTER);
@@ -287,77 +339,77 @@ public class GroupView extends JPanel implements PropertyChangeListener {
 
     private void prepareAddExpense(List<String> memberEmails, Map<String, String> memberNames,
                                    String baseCurrency, boolean sameGroup) {
-        if (addExpenseViewModel == null) {
-            return;
+        if (this.addExpenseViewModel != null) {
+            final AddExpenseState state = this.addExpenseViewModel.getState();
+            state.setGroupId(this.groupId);
+            state.setBaseCurrency(baseCurrency);
+            state.setMemberEmails(memberEmails);
+            state.setMemberNames(memberNames);
+            if (!sameGroup) {
+                state.clearExpenses();
+            }
+            state.setErrorMessage(null);
+            state.setSuccessMessage(null);
+            this.addExpenseViewModel.setState(state);
+            this.addExpenseViewModel.firePropertyChanged();
         }
-        final AddExpenseState state = addExpenseViewModel.getState();
-        state.setGroupId(groupId);
-        state.setBaseCurrency(baseCurrency);
-        state.setMemberEmails(memberEmails);
-        state.setMemberNames(memberNames);
-        if (!sameGroup) {
-            state.clearExpenses();
-        }
-        state.setErrorMessage(null);
-        state.setSuccessMessage(null);
-        addExpenseViewModel.setState(state);
-        addExpenseViewModel.firePropertyChanged();
     }
 
     private void openAddExpense() {
-        if (addExpenseView == null) {
-            return;
+        if (this.addExpenseView != null) {
+            final AddExpenseState current = this.addExpenseViewModel.getState();
+            prepareAddExpense(current.getMemberEmails(), current.getMemberNames(), current.getBaseCurrency(), true);
+            final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Add expense",
+                    JDialog.ModalityType.APPLICATION_MODAL);
+            dialog.setContentPane(this.addExpenseView);
+            dialog.setSize(EXPENSE_DIALOG_SIZE);
+            dialog.setLocationRelativeTo(this);
+            dialog.setVisible(true);
+            refreshBalances();
         }
-        final AddExpenseState current = addExpenseViewModel.getState();
-        prepareAddExpense(current.getMemberEmails(), current.getMemberNames(), current.getBaseCurrency(), true);
-        final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Add expense",
-                JDialog.ModalityType.APPLICATION_MODAL);
-        dialog.setContentPane(addExpenseView);
-        dialog.setSize(EXPENSE_DIALOG_SIZE);
-        dialog.setLocationRelativeTo(this);
-        dialog.setVisible(true);
-        refreshBalances();
     }
 
     private void openSettleUp() {
-        if (settleUpView == null || groupId == null) {
-            return;
+        if (this.settleUpView != null && this.groupId != null) {
+            this.settleUpView.setGroupId(this.groupId);
+            this.settleUpController.suggestTransfers(this.groupId);
+            final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Settle up",
+                    JDialog.ModalityType.APPLICATION_MODAL);
+            dialog.setContentPane(this.settleUpView);
+            dialog.setSize(EXPENSE_DIALOG_SIZE);
+            dialog.setLocationRelativeTo(this);
+            dialog.setVisible(true);
+            refreshBalances();
         }
-        settleUpView.setGroupId(groupId);
-        settleUpController.suggestTransfers(groupId);
-        final JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "Settle up",
-                JDialog.ModalityType.APPLICATION_MODAL);
-        dialog.setContentPane(settleUpView);
-        dialog.setSize(EXPENSE_DIALOG_SIZE);
-        dialog.setLocationRelativeTo(this);
-        dialog.setVisible(true);
-        refreshBalances();
     }
 
     private void refreshBalances() {
-        if (viewBalancesController != null && groupId != null) {
-            viewBalancesController.execute(groupId);
+        if (this.viewBalancesController != null && this.groupId != null) {
+            this.viewBalancesController.execute(this.groupId);
         }
     }
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        final ViewBalancesState state = viewBalancesViewModel.getState();
-        balancesList.removeAll();
+        final ViewBalancesState state = this.viewBalancesViewModel.getState();
+        this.balancesList.removeAll();
         if (state.getError() != null) {
-            balancesNote.setForeground(Theme.ERROR);
-            balancesNote.setText(state.getError());
+            this.balancesNote.setForeground(Theme.ERROR);
+            this.balancesNote.setText(state.getError());
         }
         else {
             for (String line : state.getBalanceLines()) {
-                balancesList.add(balanceRow(line));
+                this.balancesList.add(balanceRow(line));
             }
-            balancesNote.setForeground(Theme.MUTED);
-            balancesNote.setText(state.isAllSettledUp() ? "Everyone is settled up."
-                    : "Green means they get money back, red means they owe.");
+            this.balancesNote.setForeground(Theme.MUTED);
+            String note = "Green means they get money back, red means they owe.";
+            if (state.isAllSettledUp()) {
+                note = "Everyone is settled up.";
+            }
+            this.balancesNote.setText(note);
         }
-        balancesList.revalidate();
-        balancesList.repaint();
+        this.balancesList.revalidate();
+        this.balancesList.repaint();
     }
 
     private JPanel balanceRow(String line) {
@@ -384,7 +436,11 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         if (isZero(amount)) {
             return Theme.MUTED;
         }
-        return amount.startsWith("-") ? Theme.ERROR : OWED;
+        Color color = OWED;
+        if (amount.startsWith("-")) {
+            color = Theme.ERROR;
+        }
+        return color;
     }
 
     private static boolean isZero(String amount) {

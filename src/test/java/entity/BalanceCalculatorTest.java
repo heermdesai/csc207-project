@@ -26,7 +26,8 @@ class BalanceCalculatorTest {
 
     @Test
     void membersWithNoActivityStillAppearAtZero() {
-        Map<String, BigDecimal> result = new BalanceCalculator().calculate(List.of(ANA, BEN), List.of(), List.of());
+        final Map<String, BigDecimal> result = new BalanceCalculator().calculate(List.of(ANA, BEN), List.of(),
+                List.of());
         assertEquals(2, result.size());
         assertBalance("0", result.get(ANA));
         assertBalance("0", result.get(BEN));
@@ -34,7 +35,7 @@ class BalanceCalculatorTest {
 
     @Test
     void payerIsOwedAndOthersOwe() {
-        Map<String, BigDecimal> result = new BalanceCalculator().calculate(
+        final Map<String, BigDecimal> result = new BalanceCalculator().calculate(
                 List.of(ANA, BEN, CAL), List.of(expense(ANA, "30.00", List.of(ANA, BEN, CAL))), List.of());
         assertBalance("20.00", result.get(ANA));
         assertBalance("-10.00", result.get(BEN));
@@ -43,8 +44,9 @@ class BalanceCalculatorTest {
 
     @Test
     void settlementReducesWhatWasOwed() {
-        Settlement benPaysAna = new Settlement("s1", "g1", BEN, ANA, new BigDecimal("10.00"), LocalDate.of(2026, 1, 2));
-        Map<String, BigDecimal> result = new BalanceCalculator().calculate(
+        final Settlement benPaysAna = new Settlement("s1", "g1", BEN, ANA, new BigDecimal("10.00"), LocalDate.of(2026,
+                1, 2));
+        final Map<String, BigDecimal> result = new BalanceCalculator().calculate(
                 List.of(ANA, BEN, CAL), List.of(expense(ANA, "30.00", List.of(ANA, BEN, CAL))), List.of(benPaysAna));
         assertBalance("10.00", result.get(ANA));
         assertBalance("0.00", result.get(BEN));
@@ -53,17 +55,17 @@ class BalanceCalculatorTest {
 
     @Test
     void balancesAlwaysSumToZero() {
-        Settlement s = new Settlement("s1", "g1", CAL, BEN, new BigDecimal("3.33"), LocalDate.of(2026, 1, 2));
-        Map<String, BigDecimal> result = new BalanceCalculator().calculate(
+        final Settlement s = new Settlement("s1", "g1", CAL, BEN, new BigDecimal("3.33"), LocalDate.of(2026, 1, 2));
+        final Map<String, BigDecimal> result = new BalanceCalculator().calculate(
                 List.of(ANA, BEN, CAL), List.of(expense(BEN, "10.00", List.of(ANA, BEN, CAL))), List.of(s));
-        BigDecimal sum = result.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        final BigDecimal sum = result.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         assertBalance("0", sum);
     }
 
     @Test
     void personNoLongerInMemberListDoesNotCrash() {
         // CAL paid but is not in the member list (e.g. left the group)
-        Map<String, BigDecimal> result = new BalanceCalculator().calculate(
+        final Map<String, BigDecimal> result = new BalanceCalculator().calculate(
                 List.of(ANA, BEN), List.of(expense(CAL, "20.00", List.of(ANA, BEN))), List.of());
         assertBalance("20.00", result.get(CAL));
         assertBalance("-10.00", result.get(ANA));

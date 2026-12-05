@@ -23,6 +23,11 @@ public class RecordSettlementInteractor implements RecordSettlementInputBoundary
     private final SettleUpDataAccessInterface dataAccess;
     private final SettleUpOutputBoundary presenter;
 
+    /**
+     * Creates a new record settlement interactor.
+     * @param dataAccess the storage to use
+     * @param presenter the presenter
+     */
     public RecordSettlementInteractor(SettleUpDataAccessInterface dataAccess,
                                       SettleUpOutputBoundary presenter) {
         this.dataAccess = dataAccess;
@@ -31,54 +36,81 @@ public class RecordSettlementInteractor implements RecordSettlementInputBoundary
 
     @Override
     public void execute(RecordSettlementInputData inputData) {
-        String groupId = inputData.getGroupId();
+        final String groupId = inputData.getGroupId();
         if (groupId == null || groupId.trim().isEmpty()) {
-            presenter.prepareFailView("Please select a group.");
-            return;
+            this.presenter.prepareFailView("Please select a group.");
         }
+        else {
+            final Group group = this.dataAccess.getGroup(groupId);
+            if (group == null) {
+                this.presenter.prepareFailView("Group not found.");
+            }
+            else if (!isCurrentUserMember(group)) {
+                this.presenter.prepareFailView("You must be a group member to settle up.");
+            }
+            else {
+                recordPayment(group, inputData);
+            }
+        }
+    }
 
-        Group group = dataAccess.getGroup(groupId);
-        if (group == null) {
-            presenter.prepareFailView("Group not found.");
-            return;
+    /**
+     * Checks the payment amount and saves the payment if it is still a suggested one.
+     * @param group the group the payment belongs to
+     * @param inputData the payment the user marked as paid
+     */
+    private void recordPayment(Group group, RecordSettlementInputData inputData) {
+        final BigDecimal amount = parseAmount(inputData.getAmount());
+        if (amount == null) {
+            this.presenter.prepareFailView("Payment amount must be a number.");
         }
-        String currentEmail = dataAccess.getCurrentEmail();
-        if (currentEmail == null || !group.isMember(currentEmail)) {
-            presenter.prepareFailView("You must be a group member to settle up.");
-            return;
+        else if (amount.signum() <= 0) {
+            this.presenter.prepareFailView("Payment amount must be greater than zero.");
         }
+        else if (!isCurrentSuggestion(getSuggestions(group), inputData, amount)) {
+            this.presenter.prepareFailView(STALE_PAYMENT_ERROR);
+        }
+        else {
+            final Settlement settlement = new Settlement(UUID.randomUUID().toString(), group.getId(),
+                    inputData.getFromEmail(), inputData.getToEmail(), amount, LocalDate.now());
+            this.dataAccess.saveSettlement(settlement);
+            this.presenter.prepareSuccessView(SettleUpOutputData.fromSuggestedTransfers(
+                    getSuggestions(group), group.getBaseCurrency()));
+        }
+    }
 
-        BigDecimal amount;
+    /**
+     * Reads a payment amount.
+     * @param text the amount as typed
+     * @return the amount, or null if it isn't a number
+     */
+    private static BigDecimal parseAmount(String text) {
+        BigDecimal amount = null;
         try {
-            amount = new BigDecimal(inputData.getAmount());
+            amount = new BigDecimal(text);
         }
         catch (NumberFormatException | NullPointerException exception) {
-            presenter.prepareFailView("Payment amount must be a number.");
-            return;
+            // Not a number: leave the amount empty
+            amount = null;
         }
-        if (amount.signum() <= 0) {
-            presenter.prepareFailView("Payment amount must be greater than zero.");
-            return;
-        }
+        return amount;
+    }
 
-        List<SuggestedTransfer> transfers = getSuggestions(group);
-        if (!isCurrentSuggestion(transfers, inputData, amount)) {
-            presenter.prepareFailView(STALE_PAYMENT_ERROR);
-            return;
-        }
-
-        Settlement settlement = new Settlement(UUID.randomUUID().toString(), group.getId(),
-                inputData.getFromEmail(), inputData.getToEmail(), amount, LocalDate.now());
-        dataAccess.saveSettlement(settlement);
-        presenter.prepareSuccessView(SettleUpOutputData.fromSuggestedTransfers(
-                getSuggestions(group), group.getBaseCurrency()));
+    /**
+     * Checks whether the logged-in user belongs to the group.
+     * @param group the group to check
+     * @return true if the logged-in user is a member
+     */
+    private boolean isCurrentUserMember(Group group) {
+        final String currentEmail = this.dataAccess.getCurrentEmail();
+        return currentEmail != null && group.isMember(currentEmail);
     }
 
     private List<SuggestedTransfer> getSuggestions(Group group) {
-        Map<String, BigDecimal> balances = new BalanceCalculator().calculate(
+        final Map<String, BigDecimal> balances = new BalanceCalculator().calculate(
                 group.getMemberEmails(),
-                dataAccess.getExpenses(group.getId()),
-                dataAccess.getSettlements(group.getId()));
+                this.dataAccess.getExpenses(group.getId()),
+                this.dataAccess.getSettlements(group.getId()));
         return new TransferSuggester().suggest(balances);
     }
 

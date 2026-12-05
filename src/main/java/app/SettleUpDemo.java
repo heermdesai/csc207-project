@@ -32,12 +32,16 @@ public class SettleUpDemo {
     private static final String CHEN = "chen@mail.com";
     private static final String STRANGER = "stranger@mail.com";
 
+    /**
+     * Starts the program.
+     * @param args the command-line arguments (not used)
+     */
     public static void main(String[] args) {
-        Group group = new Group("g1", "Roommates", "ABC123", "CAD", ALICE);
+        final Group group = new Group("g1", "Roommates", "ABC123", "CAD", ALICE);
         group.addMember(BOB);
         group.addMember(CHEN);
 
-        InMemoryExpenseDataAccessObject storage = new InMemoryExpenseDataAccessObject();
+        final InMemoryExpenseDataAccessObject storage = new InMemoryExpenseDataAccessObject();
         storage.addGroup(group);
         storage.setCurrentEmail(ALICE);
         storage.saveExpense(new Expense("e1", "g1", "Groceries", ALICE,
@@ -49,29 +53,29 @@ public class SettleUpDemo {
         storage.saveSettlement(new Settlement("s1", "g1", CHEN, ALICE,
                 new BigDecimal("20.00"), LocalDate.of(2026, 1, 10)));
 
-        SettleUpViewModel viewModel = new SettleUpViewModel();
-        SettleUpPresenter presenter = new SettleUpPresenter(viewModel);
-        SettleUpController controller = new SettleUpController(
+        final SettleUpViewModel viewModel = new SettleUpViewModel();
+        final SettleUpPresenter presenter = new SettleUpPresenter(viewModel);
+        final SettleUpController controller = new SettleUpController(
                 new SuggestTransfersInteractor(storage, presenter),
                 new RecordSettlementInteractor(storage, presenter));
-        SettleUpView settleUpView = new SettleUpView(viewModel);
+        final SettleUpView settleUpView = new SettleUpView(viewModel);
         settleUpView.setGroupId(group.getId());
         settleUpView.setSettleUpController(controller);
 
-        JComboBox<String> viewAs = new JComboBox<>(new String[] {ALICE, BOB, CHEN, STRANGER});
+        final JComboBox<String> viewAs = new JComboBox<>(new String[] {ALICE, BOB, CHEN, STRANGER});
         viewAs.addActionListener(event -> {
             storage.setCurrentEmail((String) viewAs.getSelectedItem());
             controller.suggestTransfers(group.getId());
         });
 
-        JPanel demoControls = new JPanel();
+        final JPanel demoControls = new JPanel();
         demoControls.setLayout(new BoxLayout(demoControls, BoxLayout.Y_AXIS));
         demoControls.add(new JLabel("Demo user:"));
         demoControls.add(viewAs);
         demoControls.add(Box.createVerticalStrut(12));
         demoControls.add(settleUpView);
 
-        JFrame frame = new JFrame("Splitter: Settle Up");
+        final JFrame frame = new JFrame("Splitter: Settle Up");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(demoControls);
         frame.setSize(720, 560);

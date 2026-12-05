@@ -9,5 +9,9 @@ public interface JoinGroupDataAccessInterface {
     /** Returns the group with this join code, or null if there isn't one. */
     Group getByJoinCode(String joinCode);
 
+    /**
+     * Saves.
+     * @param group the group
+     */
     void save(Group group);
 }

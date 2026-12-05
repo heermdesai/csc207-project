@@ -11,5 +11,9 @@ public interface AddExpenseDataAccessInterface {
     /** Returns the group with this id, or null if it doesn't exist. */
     Group getGroup(String groupId);
 
+    /**
+     * Saves the expense.
+     * @param expense the expense
+     */
     void saveExpense(Expense expense);
 }

@@ -14,12 +14,12 @@ class InMemoryExpenseDataAccessObjectTest {
 
     @Test
     void storesSettlementsAndReturnsDataForTheRequestedGroup() {
-        InMemoryExpenseDataAccessObject storage = new InMemoryExpenseDataAccessObject();
-        Group group = new Group("g1", "Roommates", "ABC123", "CAD", "alice@mail.com");
+        final InMemoryExpenseDataAccessObject storage = new InMemoryExpenseDataAccessObject();
+        final Group group = new Group("g1", "Roommates", "ABC123", "CAD", "alice@mail.com");
         storage.addGroup(group);
         storage.setCurrentEmail("alice@mail.com");
 
-        Settlement settlement = new Settlement("s1", "g1", "bob@mail.com", "alice@mail.com",
+        final Settlement settlement = new Settlement("s1", "g1", "bob@mail.com", "alice@mail.com",
                 new BigDecimal("10.00"), LocalDate.of(2026, 1, 1));
         storage.saveSettlement(settlement);
 

@@ -17,6 +17,11 @@ public class SuggestTransfersInteractor implements SuggestTransfersInputBoundary
     private final SettleUpDataAccessInterface dataAccess;
     private final SettleUpOutputBoundary presenter;
 
+    /**
+     * Creates a new suggest transfers interactor.
+     * @param dataAccess the storage to use
+     * @param presenter the presenter
+     */
     public SuggestTransfersInteractor(SettleUpDataAccessInterface dataAccess,
                                      SettleUpOutputBoundary presenter) {
         this.dataAccess = dataAccess;
@@ -25,33 +30,32 @@ public class SuggestTransfersInteractor implements SuggestTransfersInputBoundary
 
     @Override
     public void execute(SuggestTransfersInputData inputData) {
-        String groupId = inputData.getGroupId();
+        final String groupId = inputData.getGroupId();
         if (groupId == null || groupId.trim().isEmpty()) {
-            presenter.prepareFailView("Please select a group.");
-            return;
+            this.presenter.prepareFailView("Please select a group.");
         }
-
-        Group group = dataAccess.getGroup(groupId);
-        if (group == null) {
-            presenter.prepareFailView("Group not found.");
-            return;
+        else {
+            final Group group = this.dataAccess.getGroup(groupId);
+            if (group == null) {
+                this.presenter.prepareFailView("Group not found.");
+            }
+            else if (!isCurrentUserMember(group)) {
+                this.presenter.prepareFailView("You must be a group member to settle up.");
+            }
+            else {
+                final Map<String, BigDecimal> balances = new BalanceCalculator().calculate(
+                        group.getMemberEmails(),
+                        this.dataAccess.getExpenses(group.getId()),
+                        this.dataAccess.getSettlements(group.getId()));
+                final List<SuggestedTransfer> transfers = new TransferSuggester().suggest(balances);
+                this.presenter.prepareSuccessView(SettleUpOutputData.fromSuggestedTransfers(
+                        transfers, group.getBaseCurrency()));
+            }
         }
-        if (!isCurrentUserMember(group)) {
-            presenter.prepareFailView("You must be a group member to settle up.");
-            return;
-        }
-
-        Map<String, BigDecimal> balances = new BalanceCalculator().calculate(
-                group.getMemberEmails(),
-                dataAccess.getExpenses(group.getId()),
-                dataAccess.getSettlements(group.getId()));
-        List<SuggestedTransfer> transfers = new TransferSuggester().suggest(balances);
-        presenter.prepareSuccessView(SettleUpOutputData.fromSuggestedTransfers(
-                transfers, group.getBaseCurrency()));
     }
 
     private boolean isCurrentUserMember(Group group) {
-        String currentEmail = dataAccess.getCurrentEmail();
+        final String currentEmail = this.dataAccess.getCurrentEmail();
         return currentEmail != null && group.isMember(currentEmail);
     }
 }

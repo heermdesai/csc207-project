@@ -26,7 +26,7 @@ public class ExpenseInputChecker {
         if (amountText.trim().isEmpty()) {
             return "Amount cannot be empty.";
         }
-        BigDecimal amount;
+        final BigDecimal amount;
         try {
             amount = toAmount(amountText);
         }

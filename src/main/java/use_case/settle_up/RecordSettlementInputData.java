@@ -7,6 +7,13 @@ public class RecordSettlementInputData {
     private final String toEmail;
     private final String amount;
 
+    /**
+     * Creates a new record settlement input data.
+     * @param groupId the group id
+     * @param fromEmail the from email
+     * @param toEmail the to email
+     * @param amount the amount
+     */
     public RecordSettlementInputData(String groupId, String fromEmail, String toEmail, String amount) {
         this.groupId = groupId;
         this.fromEmail = fromEmail;
@@ -14,19 +21,35 @@ public class RecordSettlementInputData {
         this.amount = amount;
     }
 
+    /**
+     * Returns the group id.
+     * @return the group id
+     */
     public String getGroupId() {
-        return groupId;
+        return this.groupId;
     }
 
+    /**
+     * Returns the from email.
+     * @return the from email
+     */
     public String getFromEmail() {
-        return fromEmail;
+        return this.fromEmail;
     }
 
+    /**
+     * Returns the to email.
+     * @return the to email
+     */
     public String getToEmail() {
-        return toEmail;
+        return this.toEmail;
     }
 
+    /**
+     * Returns the amount.
+     * @return the amount
+     */
     public String getAmount() {
-        return amount;
+        return this.amount;
     }
 }

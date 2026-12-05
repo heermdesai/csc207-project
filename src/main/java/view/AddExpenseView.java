@@ -68,12 +68,16 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     private final List<JCheckBox> participantBoxes = new ArrayList<>();
     private final JLabel messageLabel = AuthLayout.text(" ", Font.PLAIN, 13f, Theme.MUTED);
     private final DefaultListModel<String> expenseListModel = new DefaultListModel<>();
-    private final JList<String> expenseList = new JList<>(expenseListModel);
+    private final JList<String> expenseList = new JList<>(this.expenseListModel);
     private final JLabel emptyExpenses = AuthLayout.text("No expenses yet.", Font.PLAIN, 13f, Theme.MUTED);
 
     private List<String> shownMembers = new ArrayList<>();
     private Map<String, String> memberNames = new LinkedHashMap<>();
 
+    /**
+     * Creates a new add expense view.
+     * @param addExpenseViewModel the view model for add expense
+     */
     public AddExpenseView(AddExpenseViewModel addExpenseViewModel) {
         this.addExpenseViewModel = addExpenseViewModel;
         this.addExpenseViewModel.addPropertyChangeListener(this);
@@ -86,42 +90,42 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     }
 
     private JPanel formCard() {
-        addButton.addActionListener(event -> submit());
-        cancelEditButton.addActionListener(event -> cancelEdit());
-        cancelEditButton.setVisible(false);
-        amountField.addActionListener(event -> submit());
+        this.addButton.addActionListener(event -> submit());
+        this.cancelEditButton.addActionListener(event -> cancelEdit());
+        this.cancelEditButton.setVisible(false);
+        this.amountField.addActionListener(event -> submit());
 
-        currencyBox.setFont(Theme.font(Font.PLAIN, 14f));
-        currencyBox.setAlignmentX(LEFT_ALIGNMENT);
-        currencyBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
+        this.currencyBox.setFont(Theme.font(Font.PLAIN, 14f));
+        this.currencyBox.setAlignmentX(LEFT_ALIGNMENT);
+        this.currencyBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
 
-        payerBox.setFont(Theme.font(Font.PLAIN, 14f));
-        payerBox.setAlignmentX(LEFT_ALIGNMENT);
-        payerBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
-        final ListCellRenderer<? super String> defaultPayerRenderer = payerBox.getRenderer();
-        payerBox.setRenderer((list, email, index, selected, focused) -> defaultPayerRenderer
+        this.payerBox.setFont(Theme.font(Font.PLAIN, 14f));
+        this.payerBox.setAlignmentX(LEFT_ALIGNMENT);
+        this.payerBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
+        final ListCellRenderer<? super String> defaultPayerRenderer = this.payerBox.getRenderer();
+        this.payerBox.setRenderer((list, email, index, selected, focused) -> defaultPayerRenderer
                 .getListCellRendererComponent(list, nameFor(email), index, selected, focused));
-        participantsPanel.setOpaque(false);
-        participantsPanel.setAlignmentX(LEFT_ALIGNMENT);
+        this.participantsPanel.setOpaque(false);
+        this.participantsPanel.setAlignmentX(LEFT_ALIGNMENT);
 
         final JPanel form = AuthLayout.formColumn();
         form.add(AuthLayout.heading("Add expense", "Split equally between the people involved."));
         form.add(Box.createVerticalStrut(20));
-        form.add(AuthLayout.field("Description", new InputField(descriptionField), null));
+        form.add(AuthLayout.field("Description", new InputField(this.descriptionField), null));
         form.add(Box.createVerticalStrut(14));
-        form.add(AuthLayout.field("Amount", new InputField(amountField), null));
+        form.add(AuthLayout.field("Amount", new InputField(this.amountField), null));
         form.add(Box.createVerticalStrut(14));
-        form.add(labelled("Currency", currencyBox));
+        form.add(labelled("Currency", this.currencyBox));
         form.add(Box.createVerticalStrut(14));
-        form.add(labelled("Paid by", payerBox));
+        form.add(labelled("Paid by", this.payerBox));
         form.add(Box.createVerticalStrut(14));
-        form.add(labelled("Split between", participantsPanel));
+        form.add(labelled("Split between", this.participantsPanel));
         form.add(Box.createVerticalStrut(14));
-        form.add(messageLabel);
+        form.add(this.messageLabel);
         form.add(Box.createVerticalStrut(12));
-        form.add(addButton);
+        form.add(this.addButton);
         form.add(Box.createVerticalStrut(8));
-        form.add(cancelEditButton);
+        form.add(this.cancelEditButton);
 
         final RoundedPanel card = new RoundedPanel(new BorderLayout(), 24, Theme.SURFACE, Theme.BORDER);
         card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
@@ -131,7 +135,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     }
 
     private JPanel expensesCard() {
-        final JList<String> list = expenseList;
+        final JList<String> list = this.expenseList;
         list.setCellRenderer(expenseRowRenderer());
         list.setOpaque(false);
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -151,7 +155,7 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
 
         final JPanel body = new JPanel(new BorderLayout());
         body.setOpaque(false);
-        body.add(emptyExpenses, BorderLayout.NORTH);
+        body.add(this.emptyExpenses, BorderLayout.NORTH);
         body.add(scroll, BorderLayout.CENTER);
 
         final RoundedPanel card = new RoundedPanel(new BorderLayout(0, 14), 24, Theme.SURFACE, Theme.BORDER);
@@ -178,8 +182,10 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
             final String value = withNames(entry);
             final int width = Math.max((list.getWidth() - 8) * HTML_WIDTH_PERCENT / 100, 200);
             final int split = value.indexOf(": ");
-            final String text = split < 0 ? escape(value)
-                    : "<b>" + escape(value.substring(0, split)) + "</b><br>" + escape(value.substring(split + 2));
+            String text = escape(value);
+            if (split >= 0) {
+                text = "<b>" + escape(value.substring(0, split)) + "</b><br>" + escape(value.substring(split + 2));
+            }
             final JLabel row = new JLabel("<html><body style='width:" + width + "px'>" + text + "</body></html>");
             row.setFont(Theme.font(Font.PLAIN, 13f));
             row.setForeground(Theme.INK);
@@ -187,8 +193,12 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
                 row.setOpaque(true);
                 row.setBackground(Theme.CANVAS);
             }
+            int topLine = 1;
+            if (index == 0) {
+                topLine = 0;
+            }
             row.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createMatteBorder(index == 0 ? 0 : 1, 0, 0, 0, Theme.BORDER),
+                    BorderFactory.createMatteBorder(topLine, 0, 0, 0, Theme.BORDER),
                     BorderFactory.createEmptyBorder(ROW_PADDING, 0, ROW_PADDING, 0)));
             return row;
         };
@@ -198,13 +208,16 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         if (email == null) {
             return null;
         }
-        final String name = memberNames.get(email);
-        return name == null || name.isBlank() ? email : name;
+        String name = this.memberNames.get(email);
+        if (name == null || name.isBlank()) {
+            name = email;
+        }
+        return name;
     }
 
     private String withNames(String text) {
         String result = text;
-        final List<String> emails = new ArrayList<>(memberNames.keySet());
+        final List<String> emails = new ArrayList<>(this.memberNames.keySet());
         emails.sort(Comparator.comparingInt(String::length).reversed());
         for (String email : emails) {
             result = result.replace(email, nameFor(email));
@@ -233,92 +246,114 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
         return AddExpenseViewModel.VIEW_NAME;
     }
 
+    /**
+     * Sets the add expense controller.
+     * @param addExpenseController the new add expense controller
+     */
     public void setAddExpenseController(AddExpenseController addExpenseController) {
         this.addExpenseController = addExpenseController;
     }
 
+    /**
+     * Sets the delete expense controller.
+     * @param deleteExpenseController the new delete expense controller
+     */
     public void setDeleteExpenseController(DeleteExpenseController deleteExpenseController) {
         this.deleteExpenseController = deleteExpenseController;
     }
 
+    /**
+     * Sets the edit expense controller.
+     * @param editExpenseController the new edit expense controller
+     */
     public void setEditExpenseController(EditExpenseController editExpenseController) {
         this.editExpenseController = editExpenseController;
     }
 
     /** Runs when "Edit selected" is clicked: fills the form with that expense's values. */
     private void editSelected() {
-        final int row = expenseList.getSelectedIndex();
+        final int row = this.expenseList.getSelectedIndex();
         if (row == -1) {
-            messageLabel.setForeground(Theme.ERROR);
-            messageLabel.setText("Select an expense to edit.");
-            return;
+            this.messageLabel.setForeground(Theme.ERROR);
+            this.messageLabel.setText("Select an expense to edit.");
         }
-        final AddExpenseState state = addExpenseViewModel.getState();
+        else {
+            startEditing(row);
+        }
+    }
+
+    /**
+     * Fills the form with the chosen expense so it can be changed.
+     * @param row the expense's position in the list
+     */
+    private void startEditing(int row) {
+        final AddExpenseState state = this.addExpenseViewModel.getState();
         final ExpenseFormValues values = state.getExpenseValues().get(row);
 
-        descriptionField.setText(values.getDescription());
-        amountField.setText(values.getAmount());
-        currencyBox.setSelectedItem(values.getCurrency());
-        payerBox.setSelectedItem(values.getPayerEmail());
-        for (JCheckBox box : participantBoxes) {
+        this.descriptionField.setText(values.getDescription());
+        this.amountField.setText(values.getAmount());
+        this.currencyBox.setSelectedItem(values.getCurrency());
+        this.payerBox.setSelectedItem(values.getPayerEmail());
+        for (JCheckBox box : this.participantBoxes) {
             box.setSelected(values.getParticipantEmails().contains(box.getActionCommand()));
         }
 
-        editingExpenseId = state.getExpenseIds().get(row);
-        addButton.setText("Save changes");
-        cancelEditButton.setVisible(true);
-        messageLabel.setForeground(Theme.MUTED);
-        messageLabel.setText("Editing " + values.getDescription() + ". Change it, then click Save changes.");
+        this.editingExpenseId = state.getExpenseIds().get(row);
+        this.addButton.setText("Save changes");
+        this.cancelEditButton.setVisible(true);
+        this.messageLabel.setForeground(Theme.MUTED);
+        this.messageLabel.setText("Editing " + values.getDescription() + ". Change it, then click Save changes.");
     }
 
     /** Runs when "Cancel edit" is clicked: back to adding, nothing changed. */
     private void cancelEdit() {
         stopEditing();
-        descriptionField.setText("");
-        amountField.setText("");
-        currencyBox.setSelectedItem(baseCurrency);
-        messageLabel.setText(" ");
+        this.descriptionField.setText("");
+        this.amountField.setText("");
+        this.currencyBox.setSelectedItem(this.baseCurrency);
+        this.messageLabel.setText(" ");
     }
 
     private void stopEditing() {
-        editingExpenseId = null;
-        addButton.setText("Add expense");
-        cancelEditButton.setVisible(false);
+        this.editingExpenseId = null;
+        this.addButton.setText("Add expense");
+        this.cancelEditButton.setVisible(false);
     }
 
     /** Runs when "Delete selected" is clicked. */
     private void deleteSelected() {
-        final int row = expenseList.getSelectedIndex();
+        final int row = this.expenseList.getSelectedIndex();
         if (row == -1) {
-            messageLabel.setForeground(Theme.ERROR);
-            messageLabel.setText("Select an expense to delete.");
-            return;
+            this.messageLabel.setForeground(Theme.ERROR);
+            this.messageLabel.setText("Select an expense to delete.");
         }
-        final int answer = JOptionPane.showConfirmDialog(this, "Delete this expense?",
-                "Delete expense", JOptionPane.YES_NO_OPTION);
-        if (answer == JOptionPane.YES_OPTION) {
-            final String expenseId = addExpenseViewModel.getState().getExpenseIds().get(row);
-            deleteExpenseController.execute(expenseId);
+        else {
+            final int answer = JOptionPane.showConfirmDialog(this, "Delete this expense?",
+                    "Delete expense", JOptionPane.YES_NO_OPTION);
+            if (answer == JOptionPane.YES_OPTION) {
+                final String expenseId = this.addExpenseViewModel.getState().getExpenseIds().get(row);
+                this.deleteExpenseController.execute(expenseId);
+            }
         }
     }
 
     private void submit() {
         final List<String> participants = new ArrayList<>();
-        for (JCheckBox box : participantBoxes) {
+        for (JCheckBox box : this.participantBoxes) {
             if (box.isSelected()) {
                 participants.add(box.getActionCommand());
             }
         }
-        final String payer = (String) payerBox.getSelectedItem();
-        final String groupId = addExpenseViewModel.getState().getGroupId();
-        final String currency = (String) currencyBox.getSelectedItem();
+        final String payer = (String) this.payerBox.getSelectedItem();
+        final String groupId = this.addExpenseViewModel.getState().getGroupId();
+        final String currency = (String) this.currencyBox.getSelectedItem();
 
-        if (editingExpenseId != null) {
-            editExpenseController.execute(editingExpenseId, descriptionField.getText(),
-                    amountField.getText(), currency, payer, participants);
+        if (this.editingExpenseId != null) {
+            this.editExpenseController.execute(this.editingExpenseId, this.descriptionField.getText(),
+                    this.amountField.getText(), currency, payer, participants);
         }
         else {
-            addExpenseController.execute(groupId, descriptionField.getText(), amountField.getText(),
+            this.addExpenseController.execute(groupId, this.descriptionField.getText(), this.amountField.getText(),
                     currency, payer, participants);
         }
     }
@@ -327,54 +362,54 @@ public class AddExpenseView extends JPanel implements PropertyChangeListener {
     public void propertyChange(PropertyChangeEvent evt) {
         final AddExpenseState state = (AddExpenseState) evt.getNewValue();
 
-        if (!state.getMemberEmails().equals(shownMembers) || !state.getMemberNames().equals(memberNames)) {
-            memberNames = state.getMemberNames();
+        if (!state.getMemberEmails().equals(this.shownMembers) || !state.getMemberNames().equals(this.memberNames)) {
+            this.memberNames = state.getMemberNames();
             showMembers(state.getMemberEmails());
         }
 
         // A different group was opened: start the currency on that group's currency
-        if (!state.getBaseCurrency().equals(baseCurrency)) {
-            baseCurrency = state.getBaseCurrency();
-            currencyBox.setSelectedItem(baseCurrency);
+        if (!state.getBaseCurrency().equals(this.baseCurrency)) {
+            this.baseCurrency = state.getBaseCurrency();
+            this.currencyBox.setSelectedItem(this.baseCurrency);
         }
 
-        expenseListModel.clear();
+        this.expenseListModel.clear();
         for (String row : state.getExpenseRows()) {
-            expenseListModel.addElement(row);
+            this.expenseListModel.addElement(row);
         }
-        emptyExpenses.setVisible(expenseListModel.isEmpty());
+        this.emptyExpenses.setVisible(this.expenseListModel.isEmpty());
 
         if (state.getErrorMessage() != null) {
-            messageLabel.setForeground(Theme.ERROR);
-            messageLabel.setText(state.getErrorMessage());
+            this.messageLabel.setForeground(Theme.ERROR);
+            this.messageLabel.setText(state.getErrorMessage());
         }
         else if (state.getSuccessMessage() != null) {
-            messageLabel.setForeground(SUCCESS);
-            messageLabel.setText(state.getSuccessMessage());
-            descriptionField.setText("");
-            amountField.setText("");
-            currencyBox.setSelectedItem(baseCurrency);
+            this.messageLabel.setForeground(SUCCESS);
+            this.messageLabel.setText(state.getSuccessMessage());
+            this.descriptionField.setText("");
+            this.amountField.setText("");
+            this.currencyBox.setSelectedItem(this.baseCurrency);
             stopEditing();
         }
     }
 
     private void showMembers(List<String> memberEmails) {
-        shownMembers = memberEmails;
-        payerBox.removeAllItems();
-        participantsPanel.removeAll();
-        participantBoxes.clear();
+        this.shownMembers = memberEmails;
+        this.payerBox.removeAllItems();
+        this.participantsPanel.removeAll();
+        this.participantBoxes.clear();
         for (String email : memberEmails) {
-            payerBox.addItem(email);
+            this.payerBox.addItem(email);
             final JCheckBox box = new JCheckBox(nameFor(email), true);
             box.setActionCommand(email);
             box.setToolTipText(email);
             box.setFont(Theme.font(Font.PLAIN, 13f));
             box.setForeground(Theme.INK);
             box.setOpaque(false);
-            participantBoxes.add(box);
-            participantsPanel.add(box);
+            this.participantBoxes.add(box);
+            this.participantsPanel.add(box);
         }
-        participantsPanel.revalidate();
-        participantsPanel.repaint();
+        this.participantsPanel.revalidate();
+        this.participantsPanel.repaint();
     }
 }

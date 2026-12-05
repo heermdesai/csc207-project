@@ -5,6 +5,10 @@ package use_case;
  */
 public class ExchangeRateException extends Exception {
 
+    /**
+     * Creates a new exchange rate exception.
+     * @param message the message
+     */
     public ExchangeRateException(String message) {
         super(message);
     }

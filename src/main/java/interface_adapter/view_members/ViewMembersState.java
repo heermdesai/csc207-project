@@ -26,6 +26,17 @@ public class ViewMembersState {
         private final List<String> memberEmails;
         private final Map<String, String> memberNames;
 
+        /**
+         * Creates a new group row.
+         * @param groupId the group id
+         * @param name the name
+         * @param joinCode the join code
+         * @param details the details
+         * @param memberEmails the member emails
+         * @param memberNames the member names
+         * @param inviteHint the invite hint
+         * @param baseCurrency the base currency
+         */
         public GroupRow(String groupId, String name, String joinCode, String details, List<String> memberEmails,
                         Map<String, String> memberNames, String inviteHint, String baseCurrency) {
             this.groupId = groupId;
@@ -43,61 +54,118 @@ public class ViewMembersState {
             this.baseCurrency = baseCurrency;
         }
 
+        /**
+         * Returns the base currency.
+         * @return the base currency
+         */
         public String getBaseCurrency() {
-            return baseCurrency;
+            return this.baseCurrency;
         }
 
+        /**
+         * Returns the group id.
+         * @return the group id
+         */
         public String getGroupId() {
-            return groupId;
+            return this.groupId;
         }
 
+        /**
+         * Returns the member emails.
+         * @return the member emails
+         */
         public List<String> getMemberEmails() {
-            return new ArrayList<>(memberEmails);
+            return new ArrayList<>(this.memberEmails);
         }
 
+        /**
+         * Returns the member names.
+         * @return the member names
+         */
         public Map<String, String> getMemberNames() {
-            return new LinkedHashMap<>(memberNames);
+            return new LinkedHashMap<>(this.memberNames);
         }
 
+        /**
+         * Returns the name for for the given email.
+         * @param email the email
+         * @return the name for
+         */
         public String getNameFor(String email) {
-            final String memberName = memberNames.get(email);
-            return memberName == null || memberName.isBlank() ? email : memberName;
+            final String memberName = this.memberNames.get(email);
+            String shown = memberName;
+            if (shown == null || shown.isBlank()) {
+                shown = email;
+            }
+            return shown;
         }
 
+        /**
+         * Returns the name.
+         * @return the name
+         */
         public String getName() {
-            return name;
+            return this.name;
         }
 
+        /**
+         * Returns the join code.
+         * @return the join code
+         */
         public String getJoinCode() {
-            return joinCode;
+            return this.joinCode;
         }
 
+        /**
+         * Returns the details.
+         * @return the details
+         */
         public String getDetails() {
-            return details;
+            return this.details;
         }
 
+        /**
+         * Returns the members.
+         * @return the members
+         */
         public String getMembers() {
-            return members;
+            return this.members;
         }
 
         /** A reminder to share the code, or null if the group already has other members. */
         public String getInviteHint() {
-            return inviteHint;
+            return this.inviteHint;
         }
     }
 
+    /**
+     * Returns the groups.
+     * @return the groups
+     */
     public List<GroupRow> getGroups() {
-        return new ArrayList<>(groups);
+        return new ArrayList<>(this.groups);
     }
 
+    /**
+     * Sets the groups.
+     * @param groups the new groups
+     */
     public void setGroups(List<GroupRow> groups) {
         this.groups = new ArrayList<>(groups);
     }
 
+    /**
+     * Returns the error message.
+     * @return the error message
+     */
     public String getErrorMessage() {
-        return errorMessage;
+        return this.errorMessage;
     }
 
+    /**
+     * Sets the error message.
+     * @param errorMessage the new error message
+     */
     public void setErrorMessage(String errorMessage) {
         this.errorMessage = errorMessage;
     }

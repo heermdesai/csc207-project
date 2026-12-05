@@ -19,6 +19,12 @@ public class SignupInteractor implements SignupInputBoundary {
     private final SignupOutputBoundary userPresenter;
     private final UserFactory userFactory;
 
+    /**
+     * Creates a new signup interactor.
+     * @param signupDataAccessInterface the signup data access interface
+     * @param signupOutputBoundary the signup output boundary
+     * @param userFactory the user factory
+     */
     public SignupInteractor(SignupUserDataAccessInterface signupDataAccessInterface,
                             SignupOutputBoundary signupOutputBoundary,
                             UserFactory userFactory) {
@@ -29,35 +35,38 @@ public class SignupInteractor implements SignupInputBoundary {
 
     @Override
     public void execute(SignupInputData signupInputData) {
-        final String name = signupInputData.getName() == null ? "" : signupInputData.getName().trim();
+        String name = "";
+        if (signupInputData.getName() != null) {
+            name = signupInputData.getName().trim();
+        }
         final String email = normalize(signupInputData.getEmail());
         final String password = signupInputData.getPassword();
 
         if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
-            userPresenter.prepareFailView("Please fill in every field.");
+            this.userPresenter.prepareFailView("Please fill in every field.");
         }
         else if (name.length() > MAX_NAME_LENGTH) {
-            userPresenter.prepareFailView("Name must be " + MAX_NAME_LENGTH + " characters or less.");
+            this.userPresenter.prepareFailView("Name must be " + MAX_NAME_LENGTH + " characters or less.");
         }
         else if (name.chars().anyMatch(Character::isISOControl)) {
-            userPresenter.prepareFailView("Name contains invalid characters.");
+            this.userPresenter.prepareFailView("Name contains invalid characters.");
         }
         else if (!EMAIL_FORMAT.matcher(email).matches()) {
-            userPresenter.prepareFailView("Enter a valid email address.");
+            this.userPresenter.prepareFailView("Enter a valid email address.");
         }
         else if (password.length() < MIN_PASSWORD_LENGTH) {
-            userPresenter.prepareFailView("Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
+            this.userPresenter.prepareFailView("Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
         }
         else if (!password.equals(signupInputData.getRepeatPassword())) {
-            userPresenter.prepareFailView("Passwords don't match.");
+            this.userPresenter.prepareFailView("Passwords don't match.");
         }
-        else if (userDataAccessObject.existsByEmail(email)) {
-            userPresenter.prepareFailView("An account with this email already exists.");
+        else if (this.userDataAccessObject.existsByEmail(email)) {
+            this.userPresenter.prepareFailView("An account with this email already exists.");
         }
         else {
-            final User user = userFactory.create(name, email, password);
-            userDataAccessObject.save(user);
-            userPresenter.prepareSuccessView(new SignupOutputData(user.getEmail(), false));
+            final User user = this.userFactory.create(name, email, password);
+            this.userDataAccessObject.save(user);
+            this.userPresenter.prepareSuccessView(new SignupOutputData(user.getEmail(), false));
         }
     }
 
@@ -70,6 +79,6 @@ public class SignupInteractor implements SignupInputBoundary {
 
     @Override
     public void switchToLoginView() {
-        userPresenter.switchToLoginView();
+        this.userPresenter.switchToLoginView();
     }
 }

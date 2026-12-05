@@ -13,6 +13,12 @@ public class DeleteGroupInteractor implements DeleteGroupInputBoundary {
     private final DeleteGroupExpensesDataAccessInterface expenseDataAccess;
     private final DeleteGroupOutputBoundary presenter;
 
+    /**
+     * Creates a new delete group interactor.
+     * @param groupDataAccess the storage to use
+     * @param expenseDataAccess the storage to use
+     * @param presenter the presenter
+     */
     public DeleteGroupInteractor(DeleteGroupDataAccessInterface groupDataAccess,
                                  DeleteGroupExpensesDataAccessInterface expenseDataAccess,
                                  DeleteGroupOutputBoundary presenter) {
@@ -23,26 +29,29 @@ public class DeleteGroupInteractor implements DeleteGroupInputBoundary {
 
     @Override
     public void execute(DeleteGroupInputData inputData) {
-        String email = inputData.getEmail() == null ? "" : inputData.getEmail().trim().toLowerCase(Locale.ROOT);
+        String email = "";
+        if (inputData.getEmail() != null) {
+            email = inputData.getEmail().trim().toLowerCase(Locale.ROOT);
+        }
+        Group group = null;
+        if (!email.isEmpty()) {
+            group = this.groupDataAccess.getGroup(inputData.getGroupId());
+        }
+
         if (email.isEmpty()) {
-            presenter.prepareFailView("You need to be logged in to delete a group.");
-            return;
+            this.presenter.prepareFailView("You need to be logged in to delete a group.");
         }
-
-        Group group = groupDataAccess.getGroup(inputData.getGroupId());
-        if (group == null) {
-            presenter.prepareFailView("This group no longer exists.");
-            return;
+        else if (group == null) {
+            this.presenter.prepareFailView("This group no longer exists.");
         }
-
-        if (!email.equals(group.getCreatorEmail())) {
-            presenter.prepareFailView("Only the person who created “" + group.getName()
-                    + "” can delete it.");
-            return;
+        else if (!email.equals(group.getCreatorEmail())) {
+            this.presenter.prepareFailView("Only the person who created \u201c" + group.getName()
+                    + "\u201d can delete it.");
         }
-
-        expenseDataAccess.deleteAllForGroup(group.getId());
-        groupDataAccess.deleteGroup(group.getId());
-        presenter.prepareSuccessView(new DeleteGroupOutputData(group.getName()));
+        else {
+            this.expenseDataAccess.deleteAllForGroup(group.getId());
+            this.groupDataAccess.deleteGroup(group.getId());
+            this.presenter.prepareSuccessView(new DeleteGroupOutputData(group.getName()));
+        }
     }
 }

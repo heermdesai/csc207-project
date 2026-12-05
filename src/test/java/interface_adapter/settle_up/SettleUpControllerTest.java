@@ -12,9 +12,9 @@ class SettleUpControllerTest {
 
     @Test
     void sendsScreenActionsToTheCorrectUseCases() {
-        SuggestTransfersInputData[] suggestionInput = new SuggestTransfersInputData[1];
-        RecordSettlementInputData[] settlementInput = new RecordSettlementInputData[1];
-        SettleUpController controller = new SettleUpController(
+        final SuggestTransfersInputData[] suggestionInput = new SuggestTransfersInputData[1];
+        final RecordSettlementInputData[] settlementInput = new RecordSettlementInputData[1];
+        final SettleUpController controller = new SettleUpController(
                 input -> suggestionInput[0] = input,
                 input -> settlementInput[0] = input);
 

@@ -26,7 +26,7 @@ class DeleteExpenseInteractorTest {
 
         @Override
         public void prepareSuccessView(DeleteExpenseOutputData outputData) {
-            successData = outputData;
+            this.successData = outputData;
         }
 
         @Override
@@ -42,74 +42,74 @@ class DeleteExpenseInteractorTest {
 
     @BeforeEach
     void setUp() {
-        dataAccessObject = new InMemoryExpenseDataAccessObject();
-        dataAccessObject.saveExpense(expense("e1", "Dinner"));
-        dataAccessObject.saveExpense(expense("e2", "Pizza"));
-        presenter = new FakePresenter();
-        interactor = new DeleteExpenseInteractor(dataAccessObject, presenter);
+        this.dataAccessObject = new InMemoryExpenseDataAccessObject();
+        this.dataAccessObject.saveExpense(expense("e1", "Dinner"));
+        this.dataAccessObject.saveExpense(expense("e2", "Pizza"));
+        this.presenter = new FakePresenter();
+        this.interactor = new DeleteExpenseInteractor(this.dataAccessObject, this.presenter);
     }
 
     @Test
     void existingExpenseIsDeleted() {
-        interactor.execute(new DeleteExpenseInputData("e1"));
+        this.interactor.execute(new DeleteExpenseInputData("e1"));
 
-        assertNull(presenter.errorMessage);
-        assertEquals("e1", presenter.successData.getExpenseId());
-        assertEquals("Dinner", presenter.successData.getDescription());
-        assertEquals(1, dataAccessObject.getExpenses().size());
-        assertNull(dataAccessObject.getExpense("e1"));
+        assertNull(this.presenter.errorMessage);
+        assertEquals("e1", this.presenter.successData.getExpenseId());
+        assertEquals("Dinner", this.presenter.successData.getDescription());
+        assertEquals(1, this.dataAccessObject.getExpenses().size());
+        assertNull(this.dataAccessObject.getExpense("e1"));
     }
 
     @Test
     void missingExpenseFailsAndNothingIsDeleted() {
-        interactor.execute(new DeleteExpenseInputData("nope"));
+        this.interactor.execute(new DeleteExpenseInputData("nope"));
 
-        assertEquals("This expense no longer exists.", presenter.errorMessage);
-        assertEquals(2, dataAccessObject.getExpenses().size());
+        assertEquals("This expense no longer exists.", this.presenter.errorMessage);
+        assertEquals(2, this.dataAccessObject.getExpenses().size());
     }
 
     @Test
     void deletingTwiceFailsTheSecondTime() {
-        interactor.execute(new DeleteExpenseInputData("e2"));
-        interactor.execute(new DeleteExpenseInputData("e2"));
+        this.interactor.execute(new DeleteExpenseInputData("e2"));
+        this.interactor.execute(new DeleteExpenseInputData("e2"));
 
-        assertEquals("This expense no longer exists.", presenter.errorMessage);
-        assertEquals(1, dataAccessObject.getExpenses().size());
+        assertEquals("This expense no longer exists.", this.presenter.errorMessage);
+        assertEquals(1, this.dataAccessObject.getExpenses().size());
     }
 
 
     @Test
     void deletingMiddleExpenseKeepsTheOthersInOrder() {
-        dataAccessObject.saveExpense(expense("e3", "Taxi"));   // list is now e1, e2, e3
+        this.dataAccessObject.saveExpense(expense("e3", "Taxi"));   // list is now e1, e2, e3
 
-        interactor.execute(new DeleteExpenseInputData("e2"));
+        this.interactor.execute(new DeleteExpenseInputData("e2"));
 
-        assertEquals(2, dataAccessObject.getExpenses().size());
-        assertEquals("e1", dataAccessObject.getExpenses().get(0).getId());
-        assertEquals("e3", dataAccessObject.getExpenses().get(1).getId());
+        assertEquals(2, this.dataAccessObject.getExpenses().size());
+        assertEquals("e1", this.dataAccessObject.getExpenses().get(0).getId());
+        assertEquals("e3", this.dataAccessObject.getExpenses().get(1).getId());
     }
 
     @Test
     void deletingLastExpenseKeepsTheOthers() {
-        interactor.execute(new DeleteExpenseInputData("e2"));
+        this.interactor.execute(new DeleteExpenseInputData("e2"));
 
-        assertEquals(1, dataAccessObject.getExpenses().size());
-        assertEquals("e1", dataAccessObject.getExpenses().get(0).getId());
+        assertEquals(1, this.dataAccessObject.getExpenses().size());
+        assertEquals("e1", this.dataAccessObject.getExpenses().get(0).getId());
     }
 
     @Test
     void deletingEveryExpenseLeavesAnEmptyList() {
-        interactor.execute(new DeleteExpenseInputData("e1"));
-        interactor.execute(new DeleteExpenseInputData("e2"));
+        this.interactor.execute(new DeleteExpenseInputData("e1"));
+        this.interactor.execute(new DeleteExpenseInputData("e2"));
 
-        assertTrue(dataAccessObject.getExpenses().isEmpty());
-        assertEquals("Pizza", presenter.successData.getDescription());
+        assertTrue(this.dataAccessObject.getExpenses().isEmpty());
+        assertEquals("Pizza", this.presenter.successData.getDescription());
     }
 
     @Test
-    void getExpensesReturnsACopy() {
-        dataAccessObject.getExpenses().clear();   // only clears the copy
+    void getExpensesReturnsCopy() {
+        this.dataAccessObject.getExpenses().clear();   // only clears the copy
 
-        assertEquals(2, dataAccessObject.getExpenses().size());
+        assertEquals(2, this.dataAccessObject.getExpenses().size());
     }
 }

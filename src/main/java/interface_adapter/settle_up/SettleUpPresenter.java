@@ -13,29 +13,33 @@ public class SettleUpPresenter implements SettleUpOutputBoundary {
 
     private final SettleUpViewModel viewModel;
 
+    /**
+     * Creates a new settle up presenter.
+     * @param viewModel the view model
+     */
     public SettleUpPresenter(SettleUpViewModel viewModel) {
         this.viewModel = viewModel;
     }
 
     @Override
     public void prepareSuccessView(SettleUpOutputData outputData) {
-        SettleUpState state = new SettleUpState();
-        List<SettleUpState.PaymentRow> rows = new ArrayList<>();
+        final SettleUpState state = new SettleUpState();
+        final List<SettleUpState.PaymentRow> rows = new ArrayList<>();
         for (SettleUpOutputData.TransferRow transfer : outputData.getTransfers()) {
             rows.add(new SettleUpState.PaymentRow(transfer.getFromEmail(), transfer.getToEmail(),
                     transfer.getAmount()));
         }
         state.setTransfers(rows);
         state.setCurrencyCode(outputData.getCurrencyCode());
-        viewModel.setState(state);
-        viewModel.firePropertyChanged();
+        this.viewModel.setState(state);
+        this.viewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        SettleUpState state = new SettleUpState();
+        final SettleUpState state = new SettleUpState();
         state.setError(errorMessage);
-        viewModel.setState(state);
-        viewModel.firePropertyChanged();
+        this.viewModel.setState(state);
+        this.viewModel.firePropertyChanged();
     }
 }

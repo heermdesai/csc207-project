@@ -9,13 +9,17 @@ import use_case.join_group.JoinGroupOutputData;
 public class JoinGroupPresenter implements JoinGroupOutputBoundary {
     private final JoinGroupViewModel joinGroupViewModel;
 
+    /**
+     * Creates a new join group presenter.
+     * @param joinGroupViewModel the view model for join group
+     */
     public JoinGroupPresenter(JoinGroupViewModel joinGroupViewModel) {
         this.joinGroupViewModel = joinGroupViewModel;
     }
 
     @Override
     public void prepareSuccessView(JoinGroupOutputData outputData) {
-        JoinGroupState state = joinGroupViewModel.getState();
+        final JoinGroupState state = this.joinGroupViewModel.getState();
         state.setGroupName(outputData.getGroupName());
         if (outputData.isAlreadyMember()) {
             state.setSuccessMessage("You're already in \u201c" + outputData.getGroupName() + "\u201d.");
@@ -24,17 +28,17 @@ public class JoinGroupPresenter implements JoinGroupOutputBoundary {
             state.setSuccessMessage("You joined \u201c" + outputData.getGroupName() + "\u201d.");
         }
         state.setErrorMessage(null);
-        joinGroupViewModel.setState(state);
-        joinGroupViewModel.firePropertyChanged();
+        this.joinGroupViewModel.setState(state);
+        this.joinGroupViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        JoinGroupState state = joinGroupViewModel.getState();
+        final JoinGroupState state = this.joinGroupViewModel.getState();
         state.setGroupName("");
         state.setSuccessMessage("");
         state.setErrorMessage(errorMessage);
-        joinGroupViewModel.setState(state);
-        joinGroupViewModel.firePropertyChanged();
+        this.joinGroupViewModel.setState(state);
+        this.joinGroupViewModel.firePropertyChanged();
     }
 }

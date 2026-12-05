@@ -9,23 +9,27 @@ import use_case.delete_group.DeleteGroupOutputData;
 public class DeleteGroupPresenter implements DeleteGroupOutputBoundary {
     private final DeleteGroupViewModel deleteGroupViewModel;
 
+    /**
+     * Creates a new delete group presenter.
+     * @param deleteGroupViewModel the view model for delete group
+     */
     public DeleteGroupPresenter(DeleteGroupViewModel deleteGroupViewModel) {
         this.deleteGroupViewModel = deleteGroupViewModel;
     }
 
     @Override
     public void prepareSuccessView(DeleteGroupOutputData outputData) {
-        DeleteGroupState state = new DeleteGroupState();
+        final DeleteGroupState state = new DeleteGroupState();
         state.setDeletedGroupName(outputData.getGroupName());
-        deleteGroupViewModel.setState(state);
-        deleteGroupViewModel.firePropertyChanged();
+        this.deleteGroupViewModel.setState(state);
+        this.deleteGroupViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        DeleteGroupState state = new DeleteGroupState();
+        final DeleteGroupState state = new DeleteGroupState();
         state.setErrorMessage(errorMessage);
-        deleteGroupViewModel.setState(state);
-        deleteGroupViewModel.firePropertyChanged();
+        this.deleteGroupViewModel.setState(state);
+        this.deleteGroupViewModel.firePropertyChanged();
     }
 }

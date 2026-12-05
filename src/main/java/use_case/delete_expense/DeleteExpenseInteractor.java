@@ -9,6 +9,11 @@ public class DeleteExpenseInteractor implements DeleteExpenseInputBoundary {
     private final DeleteExpenseDataAccessInterface dataAccessObject;
     private final DeleteExpenseOutputBoundary presenter;
 
+    /**
+     * Creates a new delete expense interactor.
+     * @param dataAccessObject the data access object
+     * @param presenter the presenter
+     */
     public DeleteExpenseInteractor(DeleteExpenseDataAccessInterface dataAccessObject,
                                    DeleteExpenseOutputBoundary presenter) {
         this.dataAccessObject = dataAccessObject;
@@ -18,18 +23,18 @@ public class DeleteExpenseInteractor implements DeleteExpenseInputBoundary {
     @Override
     public void execute(DeleteExpenseInputData input) {
         // 1. Find the expense
-        Expense expense = dataAccessObject.getExpense(input.getExpenseId());
+        final Expense expense = this.dataAccessObject.getExpense(input.getExpenseId());
         if (expense == null) {
-            presenter.prepareFailView("This expense no longer exists.");
-            return;
+            this.presenter.prepareFailView("This expense no longer exists.");
         }
+        else {
+            // 2. Delete it
+            this.dataAccessObject.deleteExpense(expense.getId());
 
-        // 2. Delete it
-        dataAccessObject.deleteExpense(expense.getId());
-
-        // 3. Tell the presenter
-        DeleteExpenseOutputData outputData = new DeleteExpenseOutputData(expense.getId(),
-                expense.getDescription());
-        presenter.prepareSuccessView(outputData);
+            // 3. Tell the presenter
+            final DeleteExpenseOutputData outputData = new DeleteExpenseOutputData(expense.getId(),
+                    expense.getDescription());
+            this.presenter.prepareSuccessView(outputData);
+        }
     }
 }

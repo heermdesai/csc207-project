@@ -32,17 +32,17 @@ public class InMemoryExpenseDataAccessObject
 
     /** Adds a group. Create Group will do this in the real app. */
     public void addGroup(Group group) {
-        groups.put(group.getId(), group);
+        this.groups.put(group.getId(), group);
     }
 
     @Override
     public Group getGroup(String groupId) {
-        return groups.get(groupId);
+        return this.groups.get(groupId);
     }
 
     @Override
     public void saveExpense(Expense expense) {
-        expenses.add(expense);
+        this.expenses.add(expense);
     }
 
     /**
@@ -50,13 +50,13 @@ public class InMemoryExpenseDataAccessObject
      * expenses directly.
      */
     public List<Expense> getExpenses() {
-        return new ArrayList<>(expenses);
+        return new ArrayList<>(this.expenses);
     }
 
     /** Returns the expense with this id, or null if there isn't one. */
     @Override
     public Expense getExpense(String expenseId) {
-        for (Expense expense : expenses) {
+        for (Expense expense : this.expenses) {
             if (expense.getId().equals(expenseId)) {
                 return expense;
             }
@@ -67,29 +67,40 @@ public class InMemoryExpenseDataAccessObject
     /** Removes the expense with this id. */
     @Override
     public void deleteExpense(String expenseId) {
-        for (int i = 0; i < expenses.size(); i++) {
-            if (expenses.get(i).getId().equals(expenseId)) {
-                expenses.remove(i);
-                return;
-            }
+        final int index = indexOfExpense(expenseId);
+        if (index >= 0) {
+            this.expenses.remove(index);
         }
     }
 
     /** Swaps the old expense for the edited one (same id, same position). */
     @Override
     public void replaceExpense(Expense newExpense) {
-        for (int i = 0; i < expenses.size(); i++) {
-            if (expenses.get(i).getId().equals(newExpense.getId())) {
-                expenses.set(i, newExpense);
-                return;
+        final int index = indexOfExpense(newExpense.getId());
+        if (index >= 0) {
+            this.expenses.set(index, newExpense);
+        }
+    }
+
+    /**
+     * Finds where an expense is in the list.
+     * @param expenseId the expense's id
+     * @return its position, or -1 if there is no expense with this id
+     */
+    private int indexOfExpense(String expenseId) {
+        int index = -1;
+        for (int i = 0; i < this.expenses.size() && index < 0; i++) {
+            if (this.expenses.get(i).getId().equals(expenseId)) {
+                index = i;
             }
         }
+        return index;
     }
 
     @Override
     public List<Expense> getExpenses(String groupId) {
-        List<Expense> groupExpenses = new ArrayList<>();
-        for (Expense expense : expenses) {
+        final List<Expense> groupExpenses = new ArrayList<>();
+        for (Expense expense : this.expenses) {
             if (groupId.equals(expense.getGroupId())) {
                 groupExpenses.add(expense);
             }
@@ -99,8 +110,8 @@ public class InMemoryExpenseDataAccessObject
 
     @Override
     public List<Settlement> getSettlements(String groupId) {
-        List<Settlement> groupSettlements = new ArrayList<>();
-        for (Settlement settlement : settlements) {
+        final List<Settlement> groupSettlements = new ArrayList<>();
+        for (Settlement settlement : this.settlements) {
             if (groupId.equals(settlement.getGroupId())) {
                 groupSettlements.add(settlement);
             }
@@ -110,15 +121,19 @@ public class InMemoryExpenseDataAccessObject
 
     @Override
     public String getCurrentEmail() {
-        return currentEmail;
+        return this.currentEmail;
     }
 
+    /**
+     * Sets the current email.
+     * @param currentEmail the new current email
+     */
     public void setCurrentEmail(String currentEmail) {
         this.currentEmail = currentEmail;
     }
 
     @Override
     public void saveSettlement(Settlement settlement) {
-        settlements.add(settlement);
+        this.settlements.add(settlement);
     }
-}
+}

@@ -14,10 +14,14 @@ import java.util.Locale;
 
 public class ViewDashboardPresenter implements ViewDashboardOutputBoundary {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH);
-    private static final String SEPARATOR = " · ";
+    private static final String SEPARATOR = " \u00b7 ";
 
     private final ViewDashboardViewModel viewDashboardViewModel;
 
+    /**
+     * Creates a new view dashboard presenter.
+     * @param viewDashboardViewModel the view model for view dashboard
+     */
     public ViewDashboardPresenter(ViewDashboardViewModel viewDashboardViewModel) {
         this.viewDashboardViewModel = viewDashboardViewModel;
     }
@@ -43,28 +47,31 @@ public class ViewDashboardPresenter implements ViewDashboardOutputBoundary {
 
         final List<ViewDashboardState.ExpenseRow> expenses = new ArrayList<>();
         for (RecentExpenseData expense : outputData.getRecentExpenses()) {
-            final String payer = expense.isPaidByYou() ? "You" : expense.getPayerName();
+            String payer = expense.getPayerName();
+            if (expense.isPaidByYou()) {
+                payer = "You";
+            }
             final String details = payer + " paid " + expense.getAmount().setScale(2, RoundingMode.HALF_UP)
                     .toPlainString() + " " + expense.getCurrency() + SEPARATOR + expense.getGroupName()
                     + SEPARATOR + DATE.format(expense.getDate());
             expenses.add(new ViewDashboardState.ExpenseRow(expense.getDescription(), details));
         }
 
-        final ViewDashboardState state = viewDashboardViewModel.getState();
+        final ViewDashboardState state = this.viewDashboardViewModel.getState();
         state.setBalances(balances);
         state.setRecentExpenses(expenses);
         state.setErrorMessage(null);
-        viewDashboardViewModel.setState(state);
-        viewDashboardViewModel.firePropertyChanged();
+        this.viewDashboardViewModel.setState(state);
+        this.viewDashboardViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        final ViewDashboardState state = viewDashboardViewModel.getState();
+        final ViewDashboardState state = this.viewDashboardViewModel.getState();
         state.setBalances(new ArrayList<>());
         state.setRecentExpenses(new ArrayList<>());
         state.setErrorMessage(errorMessage);
-        viewDashboardViewModel.setState(state);
-        viewDashboardViewModel.firePropertyChanged();
+        this.viewDashboardViewModel.setState(state);
+        this.viewDashboardViewModel.firePropertyChanged();
     }
 }

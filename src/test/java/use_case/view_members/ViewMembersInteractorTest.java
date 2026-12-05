@@ -25,8 +25,8 @@ class ViewMembersInteractorTest {
 
         @Override
         public List<Group> getGroupsForMember(String email) {
-            List<Group> result = new ArrayList<>();
-            for (Group group : groups) {
+            final List<Group> result = new ArrayList<>();
+            for (Group group : this.groups) {
                 if (group.isMember(email)) {
                     result.add(group);
                 }
@@ -42,7 +42,7 @@ class ViewMembersInteractorTest {
 
         @Override
         public void prepareSuccessView(ViewMembersOutputData outputData) {
-            successData = outputData;
+            this.successData = outputData;
         }
 
         @Override
@@ -53,22 +53,23 @@ class ViewMembersInteractorTest {
 
     @BeforeEach
     void setUp() {
-        storage = new FakeGroupStorage();
-        presenter = new FakePresenter();
-        interactor = new ViewMembersInteractor(storage, email -> email.split("@")[0].toUpperCase(), presenter);
+        this.storage = new FakeGroupStorage();
+        this.presenter = new FakePresenter();
+        this.interactor = new ViewMembersInteractor(this.storage, email -> email.split("@")[0].toUpperCase(),
+                this.presenter);
 
-        Group trip = new Group("g1", "Trip", "K7X2QP", "CAD", ANAHITA);
+        final Group trip = new Group("g1", "Trip", "K7X2QP", "CAD", ANAHITA);
         trip.addMember(SAANVI);
-        storage.groups.add(trip);
-        storage.groups.add(new Group("g2", "Saanvi's roommates", "ABC234", "USD", SAANVI));
+        this.storage.groups.add(trip);
+        this.storage.groups.add(new Group("g2", "Saanvi's roommates", "ABC234", "USD", SAANVI));
     }
 
     @Test
     void showsOnlyTheUsersGroupsWithMembers() {
-        interactor.execute(new ViewMembersInputData(ANAHITA));
+        this.interactor.execute(new ViewMembersInputData(ANAHITA));
 
-        assertNull(presenter.errorMessage);
-        List<GroupMembersData> groups = presenter.successData.getGroups();
+        assertNull(this.presenter.errorMessage);
+        final List<GroupMembersData> groups = this.presenter.successData.getGroups();
         assertEquals(1, groups.size());
         assertEquals("g1", groups.get(0).getGroupId());
         assertEquals("Trip", groups.get(0).getGroupName());
@@ -79,23 +80,23 @@ class ViewMembersInteractorTest {
 
     @Test
     void userInSeveralGroupsSeesAllOfThem() {
-        interactor.execute(new ViewMembersInputData(SAANVI));
+        this.interactor.execute(new ViewMembersInputData(SAANVI));
 
-        assertEquals(2, presenter.successData.getGroups().size());
+        assertEquals(2, this.presenter.successData.getGroups().size());
     }
 
     @Test
     void userWithNoGroupsGetsAnEmptyList() {
-        interactor.execute(new ViewMembersInputData("new@mail.com"));
+        this.interactor.execute(new ViewMembersInputData("new@mail.com"));
 
-        assertTrue(presenter.successData.getGroups().isEmpty());
+        assertTrue(this.presenter.successData.getGroups().isEmpty());
     }
 
     @Test
     void missingEmailFails() {
-        interactor.execute(new ViewMembersInputData(" "));
+        this.interactor.execute(new ViewMembersInputData(" "));
 
-        assertEquals("You need to be logged in to see your groups.", presenter.errorMessage);
-        assertNull(presenter.successData);
+        assertEquals("You need to be logged in to see your groups.", this.presenter.errorMessage);
+        assertNull(this.presenter.successData);
     }
 }

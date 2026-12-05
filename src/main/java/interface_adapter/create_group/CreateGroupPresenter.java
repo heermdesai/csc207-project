@@ -9,26 +9,30 @@ import use_case.create_group.CreateGroupOutputData;
 public class CreateGroupPresenter implements CreateGroupOutputBoundary {
     private final CreateGroupViewModel createGroupViewModel;
 
+    /**
+     * Creates a new create group presenter.
+     * @param createGroupViewModel the view model for create group
+     */
     public CreateGroupPresenter(CreateGroupViewModel createGroupViewModel) {
         this.createGroupViewModel = createGroupViewModel;
     }
 
     @Override
     public void prepareSuccessView(CreateGroupOutputData outputData) {
-        CreateGroupState state = createGroupViewModel.getState();
+        final CreateGroupState state = this.createGroupViewModel.getState();
         state.setGroupName(outputData.getGroupName());
         state.setJoinCode(outputData.getJoinCode());
         state.setErrorMessage(null);
-        createGroupViewModel.setState(state);
-        createGroupViewModel.firePropertyChanged();
+        this.createGroupViewModel.setState(state);
+        this.createGroupViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        CreateGroupState state = createGroupViewModel.getState();
+        final CreateGroupState state = this.createGroupViewModel.getState();
         state.setJoinCode("");
         state.setErrorMessage(errorMessage);
-        createGroupViewModel.setState(state);
-        createGroupViewModel.firePropertyChanged();
+        this.createGroupViewModel.setState(state);
+        this.createGroupViewModel.firePropertyChanged();
     }
 }

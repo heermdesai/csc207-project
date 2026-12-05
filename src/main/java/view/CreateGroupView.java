@@ -40,6 +40,10 @@ public class CreateGroupView extends JPanel implements PropertyChangeListener {
     private CreateGroupController createGroupController;
     private String creatorEmail = "";
 
+    /**
+     * Creates a new create group view.
+     * @param createGroupViewModel the view model for create group
+     */
     public CreateGroupView(CreateGroupViewModel createGroupViewModel) {
         this.createGroupViewModel = createGroupViewModel;
         createGroupViewModel.addPropertyChangeListener(this);
@@ -48,29 +52,29 @@ public class CreateGroupView extends JPanel implements PropertyChangeListener {
         setBackground(Theme.CANVAS);
         setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
 
-        currencyBox.setFont(Theme.font(Font.PLAIN, 14f));
-        currencyBox.setAlignmentX(LEFT_ALIGNMENT);
-        currencyBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
+        this.currencyBox.setFont(Theme.font(Font.PLAIN, 14f));
+        this.currencyBox.setAlignmentX(LEFT_ALIGNMENT);
+        this.currencyBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, FIELD_HEIGHT));
 
-        createButton.addActionListener(evt -> submit());
-        nameField.addActionListener(evt -> submit());
+        this.createButton.addActionListener(evt -> submit());
+        this.nameField.addActionListener(evt -> submit());
 
-        successBox = success();
-        successBox.setVisible(false);
+        this.successBox = success();
+        this.successBox.setVisible(false);
 
         final JPanel form = AuthLayout.formColumn();
         form.add(AuthLayout.heading("New group", "You'll get a join code to share with friends."));
         form.add(Box.createVerticalStrut(22));
-        form.add(AuthLayout.field("Group name", new InputField(nameField), null));
+        form.add(AuthLayout.field("Group name", new InputField(this.nameField), null));
         form.add(Box.createVerticalStrut(16));
-        form.add(labelled("Currency", currencyBox,
+        form.add(labelled("Currency", this.currencyBox,
                 AuthLayout.hint("All balances in this group are kept in this currency.")));
         form.add(Box.createVerticalStrut(14));
-        form.add(errorLabel);
+        form.add(this.errorLabel);
         form.add(Box.createVerticalStrut(14));
-        form.add(createButton);
+        form.add(this.createButton);
         form.add(Box.createVerticalStrut(18));
-        form.add(successBox);
+        form.add(this.successBox);
         add(form, BorderLayout.NORTH);
         setPreferredSize(new Dimension(WIDTH + 64, 470));
     }
@@ -89,13 +93,13 @@ public class CreateGroupView extends JPanel implements PropertyChangeListener {
     private JPanel success() {
         final RoundedPanel box = new RoundedPanel(new BorderLayout(0, 6), 24, Theme.LIME_SOFT, null);
         box.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
-        box.add(successTitle, BorderLayout.NORTH);
+        box.add(this.successTitle, BorderLayout.NORTH);
         final JPanel codeRow = new JPanel(new BorderLayout(12, 0));
         codeRow.setOpaque(false);
-        codeRow.add(joinCodeLabel, BorderLayout.CENTER);
+        codeRow.add(this.joinCodeLabel, BorderLayout.CENTER);
         final JPanel copyHolder = new JPanel(new GridBagLayout());
         copyHolder.setOpaque(false);
-        copyHolder.add(new CopyButton("Copy", 90, 30, joinCodeLabel::getText));
+        copyHolder.add(new CopyButton("Copy", 90, 30, this.joinCodeLabel::getText));
         codeRow.add(copyHolder, BorderLayout.EAST);
         box.add(codeRow, BorderLayout.CENTER);
         final SecondaryButton done = new SecondaryButton("Done", Theme.INK, Theme.INK, Theme.LIME);
@@ -113,27 +117,31 @@ public class CreateGroupView extends JPanel implements PropertyChangeListener {
     }
 
     private void submit() {
-        if (!createButton.isEnabled()) {
-            return;
+        if (this.createButton.isEnabled()) {
+            setFormEnabled(false);
+            AuthLayout.showError(this.errorLabel, null);
+            this.createGroupController.execute(this.nameField.getText(), this.creatorEmail,
+                    (String) this.currencyBox.getSelectedItem());
         }
-        setFormEnabled(false);
-        AuthLayout.showError(errorLabel, null);
-        createGroupController.execute(nameField.getText(), creatorEmail, (String) currencyBox.getSelectedItem());
     }
 
+    /**
+     * Prepares.
+     * @param email the email
+     */
     public void prepare(String email) {
         this.creatorEmail = email;
-        nameField.setText("");
-        currencyBox.setSelectedIndex(0);
-        AuthLayout.showError(errorLabel, null);
-        successBox.setVisible(false);
+        this.nameField.setText("");
+        this.currencyBox.setSelectedIndex(0);
+        AuthLayout.showError(this.errorLabel, null);
+        this.successBox.setVisible(false);
         setFormEnabled(true);
     }
 
     private void setFormEnabled(boolean enabled) {
-        createButton.setEnabled(enabled);
-        nameField.setEnabled(enabled);
-        currencyBox.setEnabled(enabled);
+        this.createButton.setEnabled(enabled);
+        this.nameField.setEnabled(enabled);
+        this.currencyBox.setEnabled(enabled);
     }
 
     private void close() {
@@ -145,23 +153,31 @@ public class CreateGroupView extends JPanel implements PropertyChangeListener {
 
     @Override
     public void propertyChange(PropertyChangeEvent evt) {
-        final CreateGroupState state = createGroupViewModel.getState();
-        AuthLayout.showError(errorLabel, state.getErrorMessage());
+        final CreateGroupState state = this.createGroupViewModel.getState();
+        AuthLayout.showError(this.errorLabel, state.getErrorMessage());
         final boolean created = state.getErrorMessage() == null && !state.getJoinCode().isEmpty();
         if (created) {
-            successTitle.setText("“" + state.getGroupName() + "” is ready");
-            joinCodeLabel.setText(state.getJoinCode());
+            this.successTitle.setText("\u201c" + state.getGroupName() + "\u201d is ready");
+            this.joinCodeLabel.setText(state.getJoinCode());
         }
-        successBox.setVisible(created);
+        this.successBox.setVisible(created);
         setFormEnabled(!created);
         revalidate();
         repaint();
     }
 
+    /**
+     * Returns the view name.
+     * @return the view name
+     */
     public String getViewName() {
-        return createGroupViewModel.getViewName();
+        return this.createGroupViewModel.getViewName();
     }
 
+    /**
+     * Sets the create group controller.
+     * @param createGroupController the new create group controller
+     */
     public void setCreateGroupController(CreateGroupController createGroupController) {
         this.createGroupController = createGroupController;
     }

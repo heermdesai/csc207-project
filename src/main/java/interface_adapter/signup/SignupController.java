@@ -10,6 +10,10 @@ public class SignupController {
 
     private final SignupInputBoundary userSignupUseCaseInteractor;
 
+    /**
+     * Creates a new signup controller.
+     * @param userSignupUseCaseInteractor the user signup use case interactor
+     */
     public SignupController(SignupInputBoundary userSignupUseCaseInteractor) {
         this.userSignupUseCaseInteractor = userSignupUseCaseInteractor;
     }
@@ -24,13 +28,13 @@ public class SignupController {
         final SignupInputData signupInputData = new SignupInputData(
                 name, email, password1, password2);
 
-        userSignupUseCaseInteractor.execute(signupInputData);
+        this.userSignupUseCaseInteractor.execute(signupInputData);
     }
 
     /**
      * Executes the "switch to LoginView" Use Case.
      */
     public void switchToLoginView() {
-        userSignupUseCaseInteractor.switchToLoginView();
+        this.userSignupUseCaseInteractor.switchToLoginView();
     }
 }

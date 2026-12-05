@@ -27,13 +27,13 @@ class CreateGroupInteractorTest {
 
         @Override
         public boolean existsByJoinCode(String joinCode) {
-            existsCalls++;
-            return existsCalls <= codesToRejectFirst;
+            this.existsCalls++;
+            return this.existsCalls <= this.codesToRejectFirst;
         }
 
         @Override
         public void save(Group group) {
-            savedGroups.add(group);
+            this.savedGroups.add(group);
         }
     }
 
@@ -44,7 +44,7 @@ class CreateGroupInteractorTest {
 
         @Override
         public void prepareSuccessView(CreateGroupOutputData outputData) {
-            successData = outputData;
+            this.successData = outputData;
         }
 
         @Override
@@ -55,22 +55,22 @@ class CreateGroupInteractorTest {
 
     @BeforeEach
     void setUp() {
-        storage = new FakeGroupStorage();
-        presenter = new FakePresenter();
-        interactor = new CreateGroupInteractor(storage, presenter);
+        this.storage = new FakeGroupStorage();
+        this.presenter = new FakePresenter();
+        this.interactor = new CreateGroupInteractor(this.storage, this.presenter);
     }
 
     private void createGroup(String name) {
-        interactor.execute(new CreateGroupInputData(name, ANAHITA, "CAD"));
+        this.interactor.execute(new CreateGroupInputData(name, ANAHITA, "CAD"));
     }
 
     @Test
     void validGroupIsSavedWithCreatorAsMember() {
         createGroup("Trip to Montreal");
 
-        assertNull(presenter.errorMessage);
-        assertEquals(1, storage.savedGroups.size());
-        Group saved = storage.savedGroups.get(0);
+        assertNull(this.presenter.errorMessage);
+        assertEquals(1, this.storage.savedGroups.size());
+        final Group saved = this.storage.savedGroups.get(0);
         assertEquals("Trip to Montreal", saved.getName());
         assertEquals(List.of(ANAHITA), saved.getMemberEmails());
         assertEquals("CAD", saved.getBaseCurrency());
@@ -80,15 +80,15 @@ class CreateGroupInteractorTest {
     void successViewGetsNameAndJoinCode() {
         createGroup("Roommates");
 
-        assertEquals("Roommates", presenter.successData.getGroupName());
-        assertEquals(storage.savedGroups.get(0).getJoinCode(), presenter.successData.getJoinCode());
+        assertEquals("Roommates", this.presenter.successData.getGroupName());
+        assertEquals(this.storage.savedGroups.get(0).getJoinCode(), this.presenter.successData.getJoinCode());
     }
 
     @Test
     void joinCodeIsSixAllowedCharacters() {
         createGroup("Roommates");
 
-        String code = presenter.successData.getJoinCode();
+        final String code = this.presenter.successData.getJoinCode();
         assertEquals(6, code.length());
         assertTrue(code.matches("[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}"));
     }
@@ -97,34 +97,34 @@ class CreateGroupInteractorTest {
     void nameIsTrimmed() {
         createGroup("   Roommates   ");
 
-        assertEquals("Roommates", storage.savedGroups.get(0).getName());
+        assertEquals("Roommates", this.storage.savedGroups.get(0).getName());
     }
 
     @Test
     void takenJoinCodeIsReplaced() {
-        storage.codesToRejectFirst = 2;
+        this.storage.codesToRejectFirst = 2;
 
         createGroup("Roommates");
 
-        assertEquals(3, storage.existsCalls);
-        assertEquals(1, storage.savedGroups.size());
+        assertEquals(3, this.storage.existsCalls);
+        assertEquals(1, this.storage.savedGroups.size());
     }
 
     @Test
     void emptyNameFailsAndNothingIsSaved() {
         createGroup("   ");
 
-        assertEquals("Group name cannot be empty.", presenter.errorMessage);
-        assertNull(presenter.successData);
-        assertTrue(storage.savedGroups.isEmpty());
+        assertEquals("Group name cannot be empty.", this.presenter.errorMessage);
+        assertNull(this.presenter.successData);
+        assertTrue(this.storage.savedGroups.isEmpty());
     }
 
     @Test
     void nullNameFails() {
         createGroup(null);
 
-        assertEquals("Group name cannot be empty.", presenter.errorMessage);
-        assertTrue(storage.savedGroups.isEmpty());
+        assertEquals("Group name cannot be empty.", this.presenter.errorMessage);
+        assertTrue(this.storage.savedGroups.isEmpty());
     }
 
     @Test
@@ -132,14 +132,14 @@ class CreateGroupInteractorTest {
         createGroup("Group A");
         createGroup("Group B");
 
-        assertNotEquals(storage.savedGroups.get(0).getId(), storage.savedGroups.get(1).getId());
+        assertNotEquals(this.storage.savedGroups.get(0).getId(), this.storage.savedGroups.get(1).getId());
     }
     @Test
     void missingCurrencyDefaultsToCad() {
-        interactor.execute(new CreateGroupInputData("Roommates", ANAHITA, null));
-        assertEquals("CAD", storage.savedGroups.get(0).getBaseCurrency());
+        this.interactor.execute(new CreateGroupInputData("Roommates", ANAHITA, null));
+        assertEquals("CAD", this.storage.savedGroups.get(0).getBaseCurrency());
 
-        interactor.execute(new CreateGroupInputData("Roommates", ANAHITA, "   "));
-        assertEquals("CAD", storage.savedGroups.get(1).getBaseCurrency());
+        this.interactor.execute(new CreateGroupInputData("Roommates", ANAHITA, "   "));
+        assertEquals("CAD", this.storage.savedGroups.get(1).getBaseCurrency());
     }
 }

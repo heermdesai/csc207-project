@@ -52,7 +52,7 @@ public class SupabaseClient {
         if (!Files.exists(configFile)) {
             return Optional.empty();
         }
-        Properties properties = new Properties();
+        final Properties properties = new Properties();
         try (Reader reader = Files.newBufferedReader(configFile)) {
             properties.load(reader);
         }
@@ -79,7 +79,7 @@ public class SupabaseClient {
      * @return the matching rows, oldest first
      */
     public JSONArray select(String table, String filter) {
-        HttpRequest request = withKey(table, "?select=*&order=created_at.asc&" + filter)
+        final HttpRequest request = withKey(table, "?select=*&order=created_at.asc&" + filter)
                 .GET()
                 .build();
         return new JSONArray(send(request));
@@ -92,7 +92,7 @@ public class SupabaseClient {
      * @param row the row to save
      */
     public void upsert(String table, String keyColumn, JSONObject row) {
-        HttpRequest request = withKey(table, "?on_conflict=" + keyColumn)
+        final HttpRequest request = withKey(table, "?on_conflict=" + keyColumn)
                 .header("Content-Type", "application/json")
                 .header("Prefer", "resolution=merge-duplicates,return=minimal")
                 .POST(HttpRequest.BodyPublishers.ofString(new JSONArray().put(row).toString()))
@@ -109,7 +109,7 @@ public class SupabaseClient {
         if (filter == null || filter.isBlank()) {
             throw new IllegalArgumentException("Refusing to delete without a filter.");
         }
-        HttpRequest request = withKey(table, "?" + filter)
+        final HttpRequest request = withKey(table, "?" + filter)
                 .header("Prefer", "return=minimal")
                 .DELETE()
                 .build();
@@ -118,10 +118,10 @@ public class SupabaseClient {
 
     /** Starts a request to a table and adds the key. Older anon keys (starting eyJ) also go in Authorization. */
     private HttpRequest.Builder withKey(String table, String query) {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(projectUrl + "/rest/v1/" + table + query))
-                .header("apikey", apiKey);
-        if (apiKey.startsWith("eyJ")) {
-            builder.header("Authorization", "Bearer " + apiKey);
+        final URI uri = URI.create(this.projectUrl + "/rest/v1/" + table + query);
+        final HttpRequest.Builder builder = HttpRequest.newBuilder(uri).header("apikey", this.apiKey);
+        if (this.apiKey.startsWith("eyJ")) {
+            builder.header("Authorization", "Bearer " + this.apiKey);
         }
         return builder;
     }
@@ -129,11 +129,15 @@ public class SupabaseClient {
     /** Sends a request and returns the response body, or throws if Supabase reports an error. */
     private String send(HttpRequest request) {
         try {
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            final HttpResponse<String> response = this.http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() / 100 != 2) {
                 throw new RuntimeException("Supabase error " + response.statusCode() + ": " + response.body());
             }
-            return response.body().isEmpty() ? "[]" : response.body();
+            String body = response.body();
+            if (body.isEmpty()) {
+                body = "[]";
+            }
+            return body;
         }
         catch (IOException ex) {
             throw new RuntimeException("Could not reach Supabase. Check your internet connection.", ex);

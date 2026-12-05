@@ -10,6 +10,10 @@ public class ViewBalancesController {
 
     private final ViewBalancesInputBoundary viewBalancesUseCaseInteractor;
 
+    /**
+     * Creates a new view balances controller.
+     * @param viewBalancesUseCaseInteractor the view balances use case interactor
+     */
     public ViewBalancesController(ViewBalancesInputBoundary viewBalancesUseCaseInteractor) {
         this.viewBalancesUseCaseInteractor = viewBalancesUseCaseInteractor;
     }
@@ -19,6 +23,6 @@ public class ViewBalancesController {
      * @param groupId
      */
     public void execute(String groupId) {
-        viewBalancesUseCaseInteractor.execute(new ViewBalancesInputData(groupId));
+        this.viewBalancesUseCaseInteractor.execute(new ViewBalancesInputData(groupId));
     }
 }

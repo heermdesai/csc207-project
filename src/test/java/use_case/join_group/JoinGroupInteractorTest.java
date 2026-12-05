@@ -28,7 +28,7 @@ class JoinGroupInteractorTest {
 
         @Override
         public Group getByJoinCode(String joinCode) {
-            for (Group group : groups) {
+            for (Group group : this.groups) {
                 if (group.getJoinCode().equals(joinCode)) {
                     return group;
                 }
@@ -38,7 +38,7 @@ class JoinGroupInteractorTest {
 
         @Override
         public void save(Group group) {
-            saveCalls++;
+            this.saveCalls++;
         }
     }
 
@@ -49,7 +49,7 @@ class JoinGroupInteractorTest {
 
         @Override
         public void prepareSuccessView(JoinGroupOutputData outputData) {
-            successData = outputData;
+            this.successData = outputData;
         }
 
         @Override
@@ -60,63 +60,63 @@ class JoinGroupInteractorTest {
 
     @BeforeEach
     void setUp() {
-        storage = new FakeGroupStorage();
-        presenter = new FakePresenter();
-        interactor = new JoinGroupInteractor(storage, presenter);
-        trip = new Group("g1", "Trip to Montreal", "K7X2QP", "CAD", CREATOR);
-        storage.groups.add(trip);
+        this.storage = new FakeGroupStorage();
+        this.presenter = new FakePresenter();
+        this.interactor = new JoinGroupInteractor(this.storage, this.presenter);
+        this.trip = new Group("g1", "Trip to Montreal", "K7X2QP", "CAD", CREATOR);
+        this.storage.groups.add(this.trip);
     }
 
     @Test
     void validCodeAddsTheUserAndSaves() {
-        interactor.execute(new JoinGroupInputData("K7X2QP", FRIEND));
+        this.interactor.execute(new JoinGroupInputData("K7X2QP", FRIEND));
 
-        assertNull(presenter.errorMessage);
-        assertTrue(trip.isMember(FRIEND));
-        assertEquals(1, storage.saveCalls);
-        assertEquals("Trip to Montreal", presenter.successData.getGroupName());
-        assertFalse(presenter.successData.isAlreadyMember());
+        assertNull(this.presenter.errorMessage);
+        assertTrue(this.trip.isMember(FRIEND));
+        assertEquals(1, this.storage.saveCalls);
+        assertEquals("Trip to Montreal", this.presenter.successData.getGroupName());
+        assertFalse(this.presenter.successData.isAlreadyMember());
     }
 
     @Test
     void lowercaseCodeWithSpacesStillWorks() {
-        interactor.execute(new JoinGroupInputData("  k7x2qp ", FRIEND));
+        this.interactor.execute(new JoinGroupInputData("  k7x2qp ", FRIEND));
 
-        assertTrue(trip.isMember(FRIEND));
-        assertEquals("K7X2QP", presenter.successData.getJoinCode());
+        assertTrue(this.trip.isMember(FRIEND));
+        assertEquals("K7X2QP", this.presenter.successData.getJoinCode());
     }
 
     @Test
     void unknownCodeFails() {
-        interactor.execute(new JoinGroupInputData("ZZZ999", FRIEND));
+        this.interactor.execute(new JoinGroupInputData("ZZZ999", FRIEND));
 
-        assertEquals("Invalid join code.", presenter.errorMessage);
-        assertNull(presenter.successData);
-        assertEquals(0, storage.saveCalls);
+        assertEquals("Invalid join code.", this.presenter.errorMessage);
+        assertNull(this.presenter.successData);
+        assertEquals(0, this.storage.saveCalls);
     }
 
     @Test
     void emptyCodeFails() {
-        interactor.execute(new JoinGroupInputData("   ", FRIEND));
+        this.interactor.execute(new JoinGroupInputData("   ", FRIEND));
 
-        assertEquals("Please enter a join code.", presenter.errorMessage);
-        assertEquals(0, storage.saveCalls);
+        assertEquals("Please enter a join code.", this.presenter.errorMessage);
+        assertEquals(0, this.storage.saveCalls);
     }
 
     @Test
     void existingMemberIsNotAddedTwice() {
-        interactor.execute(new JoinGroupInputData("K7X2QP", "Anahita@Mail.com"));
+        this.interactor.execute(new JoinGroupInputData("K7X2QP", "Anahita@Mail.com"));
 
-        assertTrue(presenter.successData.isAlreadyMember());
-        assertEquals(List.of(CREATOR), trip.getMemberEmails());
-        assertEquals(0, storage.saveCalls);
+        assertTrue(this.presenter.successData.isAlreadyMember());
+        assertEquals(List.of(CREATOR), this.trip.getMemberEmails());
+        assertEquals(0, this.storage.saveCalls);
     }
 
     @Test
     void missingEmailFails() {
-        interactor.execute(new JoinGroupInputData("K7X2QP", ""));
+        this.interactor.execute(new JoinGroupInputData("K7X2QP", ""));
 
-        assertEquals("You need to be logged in to join a group.", presenter.errorMessage);
-        assertEquals(List.of(CREATOR), trip.getMemberEmails());
+        assertEquals("You need to be logged in to join a group.", this.presenter.errorMessage);
+        assertEquals(List.of(CREATOR), this.trip.getMemberEmails());
     }
 }

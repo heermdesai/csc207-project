@@ -25,16 +25,20 @@ public class SettleUpView extends JPanel implements PropertyChangeListener {
 
     private final SettleUpViewModel viewModel;
     private final DefaultListModel<String> paymentLines = new DefaultListModel<>();
-    private final JList<String> paymentsList = new JList<>(paymentLines);
+    private final JList<String> paymentsList = new JList<>(this.paymentLines);
     private final JLabel statusLabel = AuthLayout.text(" ", Font.PLAIN, 13f, Theme.MUTED);
     private final JLabel errorLabel = AuthLayout.text(" ", Font.PLAIN, 13f, Theme.ERROR);
     private String groupId;
     private SettleUpController controller;
 
+    /**
+     * Creates a new settle up view.
+     * @param viewModel the view model
+     */
     public SettleUpView(SettleUpViewModel viewModel) {
         this.viewModel = viewModel;
         this.viewModel.addPropertyChangeListener(this);
-        paymentsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        this.paymentsList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         setLayout(new BorderLayout(0, 12));
         setBackground(Theme.CANVAS);
@@ -42,65 +46,80 @@ public class SettleUpView extends JPanel implements PropertyChangeListener {
         add(AuthLayout.heading("Settle up", "Choose a suggested payment after it has been made."),
                 BorderLayout.NORTH);
 
-        JScrollPane paymentsScroll = new JScrollPane(paymentsList);
+        final JScrollPane paymentsScroll = new JScrollPane(this.paymentsList);
         paymentsScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         add(paymentsScroll, BorderLayout.CENTER);
 
-        JButton markPaidButton = new PrimaryButton("Mark selected payment as paid");
+        final JButton markPaidButton = new PrimaryButton("Mark selected payment as paid");
         markPaidButton.addActionListener(event -> markSelectedPaymentAsPaid());
-        JPanel footer = AuthLayout.formColumn();
-        footer.add(errorLabel);
-        footer.add(statusLabel);
+        final JPanel footer = AuthLayout.formColumn();
+        footer.add(this.errorLabel);
+        footer.add(this.statusLabel);
         footer.add(markPaidButton);
         add(footer, BorderLayout.SOUTH);
     }
 
+    /**
+     * Returns the view name.
+     * @return the view name
+     */
     public String getViewName() {
         return SettleUpViewModel.VIEW_NAME;
     }
 
+    /**
+     * Sets the group id.
+     * @param groupId the new group id
+     */
     public void setGroupId(String groupId) {
         this.groupId = groupId;
     }
 
+    /**
+     * Sets the settle up controller.
+     * @param controller the new controller
+     */
     public void setSettleUpController(SettleUpController controller) {
         this.controller = controller;
     }
 
     private void markSelectedPaymentAsPaid() {
-        int selectedIndex = paymentsList.getSelectedIndex();
-        SettleUpState state = viewModel.getState();
+        final int selectedIndex = this.paymentsList.getSelectedIndex();
+        final SettleUpState state = this.viewModel.getState();
         if (selectedIndex < 0 || selectedIndex >= state.getTransfers().size()) {
-            statusLabel.setText("Select a suggested payment first.");
-            return;
+            this.statusLabel.setText("Select a suggested payment first.");
         }
-
-        PaymentRow transfer = state.getTransfers().get(selectedIndex);
-        controller.recordSettlement(groupId, transfer.getFromEmail(), transfer.getToEmail(),
-                transfer.getAmount().toPlainString());
+        else {
+            final PaymentRow transfer = state.getTransfers().get(selectedIndex);
+            this.controller.recordSettlement(this.groupId, transfer.getFromEmail(), transfer.getToEmail(),
+                    transfer.getAmount().toPlainString());
+        }
     }
 
     @Override
     public void propertyChange(PropertyChangeEvent event) {
-        SettleUpState state = (SettleUpState) event.getNewValue();
-        paymentsList.clearSelection();
-        paymentLines.clear();
-        errorLabel.setText(state.getError() == null ? " " : state.getError());
+        final SettleUpState state = (SettleUpState) event.getNewValue();
+        this.paymentsList.clearSelection();
+        this.paymentLines.clear();
+        String errorText = " ";
+        if (state.getError() != null) {
+            errorText = state.getError();
+        }
+        this.errorLabel.setText(errorText);
 
         if (state.getError() != null) {
-            statusLabel.setText(" ");
-            return;
+            this.statusLabel.setText(" ");
         }
-        if (state.isNothingToSettle()) {
-            statusLabel.setText("Nothing to settle.");
-            return;
+        else if (state.isNothingToSettle()) {
+            this.statusLabel.setText("Nothing to settle.");
         }
-
-        statusLabel.setText("Mark a payment as paid after you have sent it.");
-        for (PaymentRow transfer : state.getTransfers()) {
-            paymentLines.addElement(transfer.getFromEmail() + " pays "
-                    + transfer.getToEmail() + ": " + transfer.getAmount().toPlainString()
-                    + " " + state.getCurrencyCode());
+        else {
+            this.statusLabel.setText("Mark a payment as paid after you have sent it.");
+            for (PaymentRow transfer : state.getTransfers()) {
+                this.paymentLines.addElement(transfer.getFromEmail() + " pays "
+                        + transfer.getToEmail() + ": " + transfer.getAmount().toPlainString()
+                        + " " + state.getCurrencyCode());
+            }
         }
     }
 }

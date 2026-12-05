@@ -38,7 +38,11 @@ class PrimaryButton extends JButton {
             g2.setColor(DISABLED);
         }
         else {
-            g2.setColor(getModel().isRollover() || getModel().isPressed() ? HOVER : Theme.INK);
+            Color fill = Theme.INK;
+            if (getModel().isRollover() || getModel().isPressed()) {
+                fill = HOVER;
+            }
+            g2.setColor(fill);
         }
         g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
         g2.setColor(getForeground());

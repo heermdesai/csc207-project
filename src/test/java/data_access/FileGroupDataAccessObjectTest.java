@@ -17,12 +17,12 @@ class FileGroupDataAccessObjectTest {
     Path tempDir;
 
     private String groupsFile() {
-        return tempDir.resolve("groups.json").toString();
+        return this.tempDir.resolve("groups.json").toString();
     }
 
     @Test
     void savedGroupCanBeFoundByJoinCode() {
-        FileGroupDataAccessObject dao = new FileGroupDataAccessObject(groupsFile());
+        final FileGroupDataAccessObject dao = new FileGroupDataAccessObject(groupsFile());
         dao.save(new Group("g1", "Roommates", "ABC234", "CAD", "a@mail.com"));
 
         assertTrue(dao.existsByJoinCode("ABC234"));
@@ -31,7 +31,7 @@ class FileGroupDataAccessObjectTest {
 
     @Test
     void unknownJoinCodeDoesNotExist() {
-        FileGroupDataAccessObject dao = new FileGroupDataAccessObject(groupsFile());
+        final FileGroupDataAccessObject dao = new FileGroupDataAccessObject(groupsFile());
 
         assertEquals(false, dao.existsByJoinCode("ZZZ999"));
         assertNull(dao.getByJoinCode("ZZZ999"));
@@ -39,14 +39,14 @@ class FileGroupDataAccessObjectTest {
 
     @Test
     void groupsAreStillThereAfterReopening() {
-        FileGroupDataAccessObject first = new FileGroupDataAccessObject(groupsFile());
-        Group group = new Group("g1", "Trip", "XYZ789", "USD", "a@mail.com");
+        final FileGroupDataAccessObject first = new FileGroupDataAccessObject(groupsFile());
+        final Group group = new Group("g1", "Trip", "XYZ789", "USD", "a@mail.com");
         group.addMember("b@mail.com");
         first.save(group);
 
         // A new DAO reading the same file, like restarting the app
-        FileGroupDataAccessObject reopened = new FileGroupDataAccessObject(groupsFile());
-        Group loaded = reopened.getGroup("g1");
+        final FileGroupDataAccessObject reopened = new FileGroupDataAccessObject(groupsFile());
+        final Group loaded = reopened.getGroup("g1");
 
         assertEquals("Trip", loaded.getName());
         assertEquals("XYZ789", loaded.getJoinCode());
@@ -56,12 +56,12 @@ class FileGroupDataAccessObjectTest {
 
     @Test
     void deletedGroupIsGoneAfterReopening() {
-        FileGroupDataAccessObject dao = new FileGroupDataAccessObject(groupsFile());
+        final FileGroupDataAccessObject dao = new FileGroupDataAccessObject(groupsFile());
         dao.save(new Group("g1", "Roommates", "ABC234", "CAD", "a@mail.com"));
         dao.save(new Group("g2", "Trip", "XYZ789", "CAD", "a@mail.com"));
 
         dao.deleteGroup("g1");
-        FileGroupDataAccessObject reopened = new FileGroupDataAccessObject(groupsFile());
+        final FileGroupDataAccessObject reopened = new FileGroupDataAccessObject(groupsFile());
 
         assertNull(reopened.getGroup("g1"));
         assertEquals("Trip", reopened.getGroup("g2").getName());

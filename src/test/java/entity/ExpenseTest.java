@@ -26,7 +26,7 @@ class ExpenseTest {
 
     @Test
     void validConvertedExpenseKeepsAllValues() {
-        Expense expense = converted(new BigDecimal("50.00"), "EUR", new BigDecimal("1.5"));
+        final Expense expense = converted(new BigDecimal("50.00"), "EUR", new BigDecimal("1.5"));
 
         assertEquals(new BigDecimal("75.00"), expense.getAmount());
         assertEquals(new BigDecimal("50.00"), expense.getOriginalAmount());
@@ -36,7 +36,7 @@ class ExpenseTest {
 
     @Test
     void sameCurrencyConstructorUsesRateOne() {
-        Expense expense = new Expense("e1", "g1", "Groceries", ALICE, List.of(ALICE), new BigDecimal("30.00"),
+        final Expense expense = new Expense("e1", "g1", "Groceries", ALICE, List.of(ALICE), new BigDecimal("30.00"),
                 "CAD", DAY, new EqualSplitStrategy());
 
         assertEquals(new BigDecimal("30.00"), expense.getOriginalAmount());
@@ -46,7 +46,7 @@ class ExpenseTest {
 
     @Test
     void originalAmountMustBeAboveZero() {
-        String message = "Original amount must be greater than zero.";
+        final String message = "Original amount must be greater than zero.";
         assertEquals(message, errorFrom(null, "EUR", new BigDecimal("1.5")));
         assertEquals(message, errorFrom(BigDecimal.ZERO, "EUR", new BigDecimal("1.5")));
         assertEquals(message, errorFrom(new BigDecimal("-5"), "EUR", new BigDecimal("1.5")));
@@ -54,14 +54,14 @@ class ExpenseTest {
 
     @Test
     void originalCurrencyCannotBeEmpty() {
-        String message = "Original currency cannot be empty.";
+        final String message = "Original currency cannot be empty.";
         assertEquals(message, errorFrom(new BigDecimal("50"), null, new BigDecimal("1.5")));
         assertEquals(message, errorFrom(new BigDecimal("50"), "  ", new BigDecimal("1.5")));
     }
 
     @Test
     void exchangeRateMustBeAboveZero() {
-        String message = "Exchange rate must be greater than zero.";
+        final String message = "Exchange rate must be greater than zero.";
         assertEquals(message, errorFrom(new BigDecimal("50"), "EUR", null));
         assertEquals(message, errorFrom(new BigDecimal("50"), "EUR", BigDecimal.ZERO));
         assertEquals(message, errorFrom(new BigDecimal("50"), "EUR", new BigDecimal("-1")));

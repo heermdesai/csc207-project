@@ -14,17 +14,17 @@ class TransferSuggesterTest {
 
     @Test
     void findsTheSmallestNumberOfPayments() {
-        Map<String, BigDecimal> balances = new LinkedHashMap<>();
+        final Map<String, BigDecimal> balances = new LinkedHashMap<>();
         balances.put("owed-four@mail.com", new BigDecimal("4"));
         balances.put("owed-three@mail.com", new BigDecimal("3"));
         balances.put("owed-two@mail.com", new BigDecimal("2"));
         balances.put("owes-five@mail.com", new BigDecimal("-5"));
         balances.put("owes-four@mail.com", new BigDecimal("-4"));
 
-        List<SuggestedTransfer> transfers = new TransferSuggester().suggest(balances);
+        final List<SuggestedTransfer> transfers = new TransferSuggester().suggest(balances);
 
         assertEquals(3, transfers.size());
-        Map<String, BigDecimal> afterPayments = new LinkedHashMap<>(balances);
+        final Map<String, BigDecimal> afterPayments = new LinkedHashMap<>(balances);
         for (SuggestedTransfer transfer : transfers) {
             afterPayments.merge(transfer.getFromEmail(), transfer.getAmount(), BigDecimal::add);
             afterPayments.merge(transfer.getToEmail(), transfer.getAmount().negate(), BigDecimal::add);
@@ -34,12 +34,12 @@ class TransferSuggesterTest {
 
     @Test
     void personOwedMoneyListedFirstStillGetsPaid() {
-        Map<String, BigDecimal> balances = new LinkedHashMap<>();
+        final Map<String, BigDecimal> balances = new LinkedHashMap<>();
         balances.put("alice@mail.com", new BigDecimal("40.00"));
         balances.put("bob@mail.com", new BigDecimal("-15.00"));
         balances.put("chen@mail.com", new BigDecimal("-25.00"));
 
-        List<SuggestedTransfer> transfers = new TransferSuggester().suggest(balances);
+        final List<SuggestedTransfer> transfers = new TransferSuggester().suggest(balances);
 
         assertEquals(2, transfers.size());
         for (SuggestedTransfer transfer : transfers) {
@@ -49,7 +49,7 @@ class TransferSuggesterTest {
 
     @Test
     void noBalancesMeansNoPayments() {
-        Map<String, BigDecimal> balances = new LinkedHashMap<>();
+        final Map<String, BigDecimal> balances = new LinkedHashMap<>();
         balances.put("alice@mail.com", BigDecimal.ZERO);
         balances.put("bob@mail.com", BigDecimal.ZERO);
 

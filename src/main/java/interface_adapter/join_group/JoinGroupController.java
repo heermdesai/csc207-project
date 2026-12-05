@@ -9,12 +9,21 @@ import use_case.join_group.JoinGroupInputData;
 public class JoinGroupController {
     private final JoinGroupInputBoundary joinGroupInteractor;
 
+    /**
+     * Creates a new join group controller.
+     * @param joinGroupInteractor the join group interactor
+     */
     public JoinGroupController(JoinGroupInputBoundary joinGroupInteractor) {
         this.joinGroupInteractor = joinGroupInteractor;
     }
 
+    /**
+     * Starts the Join Group use case with what the user entered.
+     * @param joinCode the join code
+     * @param email the email
+     */
     public void execute(String joinCode, String email) {
-        joinGroupInteractor.execute(new JoinGroupInputData(joinCode, email));
+        this.joinGroupInteractor.execute(new JoinGroupInputData(joinCode, email));
     }
 }
 

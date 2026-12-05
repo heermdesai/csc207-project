@@ -14,37 +14,41 @@ import java.util.Map;
 public class AddExpensePresenter implements AddExpenseOutputBoundary {
     private final AddExpenseViewModel addExpenseViewModel;
 
+    /**
+     * Creates a new add expense presenter.
+     * @param addExpenseViewModel the view model for add expense
+     */
     public AddExpensePresenter(AddExpenseViewModel addExpenseViewModel) {
         this.addExpenseViewModel = addExpenseViewModel;
     }
 
     @Override
     public void prepareSuccessView(AddExpenseOutputData outputData) {
-        String row = formatRow(outputData.getDescription(), outputData.getOriginalAmount(),
+        final String row = formatRow(outputData.getDescription(), outputData.getOriginalAmount(),
                 outputData.getOriginalCurrency(), outputData.getAmount(), outputData.getCurrency(),
                 outputData.getPayerEmail(), outputData.getShares());
-        ExpenseFormValues values = new ExpenseFormValues(outputData.getDescription(),
+        final ExpenseFormValues values = new ExpenseFormValues(outputData.getDescription(),
                 outputData.getOriginalAmount().toPlainString(), outputData.getOriginalCurrency(),
                 outputData.getPayerEmail(),
                 new ArrayList<>(outputData.getShares().keySet()));
 
-        AddExpenseState state = addExpenseViewModel.getState();
+        final AddExpenseState state = this.addExpenseViewModel.getState();
         state.addExpenseRow(row);
         state.addExpenseId(outputData.getExpenseId());
         state.addExpenseValues(values);
         state.setErrorMessage(null);
         state.setSuccessMessage("Added " + outputData.getDescription() + ".");
-        addExpenseViewModel.setState(state);
-        addExpenseViewModel.firePropertyChanged();
+        this.addExpenseViewModel.setState(state);
+        this.addExpenseViewModel.firePropertyChanged();
     }
 
     @Override
     public void prepareFailView(String errorMessage) {
-        AddExpenseState state = addExpenseViewModel.getState();
+        final AddExpenseState state = this.addExpenseViewModel.getState();
         state.setErrorMessage(errorMessage);
         state.setSuccessMessage(null);
-        addExpenseViewModel.setState(state);
-        addExpenseViewModel.firePropertyChanged();
+        this.addExpenseViewModel.setState(state);
+        this.addExpenseViewModel.firePropertyChanged();
     }
 
     /**
@@ -55,14 +59,14 @@ public class AddExpensePresenter implements AddExpenseOutputBoundary {
     public static String formatRow(String description, BigDecimal originalAmount, String originalCurrency,
                                    BigDecimal amount, String currency,
                                    String payerEmail, Map<String, BigDecimal> shares) {
-        List<String> shareTexts = new ArrayList<>();
+        final List<String> shareTexts = new ArrayList<>();
         for (Map.Entry<String, BigDecimal> share : shares.entrySet()) {
             shareTexts.add(share.getKey() + " " + share.getValue());
         }
-        // Converted from another currency: show both, e.g. "50.00 EUR → 73.00 CAD"
+        // Converted from another currency: show both, e.g. "50.00 EUR -> 73.00 CAD"
         String amountText = amount + " " + currency;
         if (!originalCurrency.equals(currency)) {
-            amountText = originalAmount + " " + originalCurrency + " → " + amountText;
+            amountText = originalAmount + " " + originalCurrency + " \u2192 " + amountText;
         }
         return description + ": " + amountText + " paid by " + payerEmail
                 + " (" + String.join(", ", shareTexts) + ")";

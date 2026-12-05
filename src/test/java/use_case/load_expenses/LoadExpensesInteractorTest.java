@@ -20,8 +20,8 @@ class LoadExpensesInteractorTest {
 
         @Override
         public List<Expense> getExpenses(String groupId) {
-            List<Expense> groupExpenses = new ArrayList<>();
-            for (Expense expense : expenses) {
+            final List<Expense> groupExpenses = new ArrayList<>();
+            for (Expense expense : this.expenses) {
                 if (expense.getGroupId().equals(groupId)) {
                     groupExpenses.add(expense);
                 }
@@ -47,15 +47,15 @@ class LoadExpensesInteractorTest {
 
     @Test
     void loadsOnlyThatGroupsExpensesInOrder() {
-        FakeStorage storage = new FakeStorage();
+        final FakeStorage storage = new FakeStorage();
         storage.expenses.add(expense("e1", "g1", "Dinner", "60.00"));
         storage.expenses.add(expense("e2", "g2", "Other group", "5.00"));
         storage.expenses.add(expense("e3", "g1", "Taxi", "20.00"));
-        FakePresenter presenter = new FakePresenter();
+        final FakePresenter presenter = new FakePresenter();
 
         new LoadExpensesInteractor(storage, presenter).execute(new LoadExpensesInputData("g1"));
 
-        List<ExpenseSummary> loaded = presenter.outputData.getExpenses();
+        final List<ExpenseSummary> loaded = presenter.outputData.getExpenses();
         assertEquals(2, loaded.size());
         assertEquals("e1", loaded.get(0).getExpenseId());
         assertEquals("Taxi", loaded.get(1).getDescription());
@@ -64,7 +64,7 @@ class LoadExpensesInteractorTest {
 
     @Test
     void groupWithNoExpensesLoadsAnEmptyList() {
-        FakePresenter presenter = new FakePresenter();
+        final FakePresenter presenter = new FakePresenter();
 
         new LoadExpensesInteractor(new FakeStorage(), presenter)
                 .execute(new LoadExpensesInputData("g1"));

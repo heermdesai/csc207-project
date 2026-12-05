@@ -11,6 +11,11 @@ public class JoinGroupInteractor implements JoinGroupInputBoundary {
     private final JoinGroupDataAccessInterface groupDataAccess;
     private final JoinGroupOutputBoundary presenter;
 
+    /**
+     * Creates a new join group interactor.
+     * @param groupDataAccess the storage to use
+     * @param presenter the presenter
+     */
     public JoinGroupInteractor(JoinGroupDataAccessInterface groupDataAccess,
                                JoinGroupOutputBoundary presenter) {
         this.groupDataAccess = groupDataAccess;
@@ -19,38 +24,43 @@ public class JoinGroupInteractor implements JoinGroupInputBoundary {
 
     @Override
     public void execute(JoinGroupInputData inputData) {
-        // 1. Must be logged in
-        String email = inputData.getEmail();
+        final String email = inputData.getEmail();
+        final String code = inputData.getJoinCode();
+
         if (email == null || email.trim().isEmpty()) {
-            presenter.prepareFailView("You need to be logged in to join a group.");
-            return;
+            // 1. Must be logged in
+            this.presenter.prepareFailView("You need to be logged in to join a group.");
         }
-
-        // 2. Must have typed a code
-        String code = inputData.getJoinCode();
-        if (code == null || code.trim().isEmpty()) {
-            presenter.prepareFailView("Please enter a join code.");
-            return;
+        else if (code == null || code.trim().isEmpty()) {
+            // 2. Must have typed a code
+            this.presenter.prepareFailView("Please enter a join code.");
         }
-        // Codes are stored in capitals, so "k7x2qp " should still work
-        code = code.trim().toUpperCase(Locale.ROOT);
+        else {
+            // Codes are stored in capitals, so "k7x2qp " should still work
+            joinWithCode(email, code.trim().toUpperCase(Locale.ROOT));
+        }
+    }
 
+    /**
+     * Finds the group with this code and adds the user to it.
+     * @param email the user joining
+     * @param code the join code, already trimmed and in capitals
+     */
+    private void joinWithCode(String email, String code) {
         // 3. Find the group
-        Group group = groupDataAccess.getByJoinCode(code);
+        final Group group = this.groupDataAccess.getByJoinCode(code);
         if (group == null) {
-            presenter.prepareFailView("Invalid join code.");
-            return;
+            this.presenter.prepareFailView("Invalid join code.");
         }
-
-        // 4. Already in the group: just open it, don't add them twice
-        if (group.isMember(email)) {
-            presenter.prepareSuccessView(new JoinGroupOutputData(group.getName(), group.getJoinCode(), true));
-            return;
+        else if (group.isMember(email)) {
+            // 4. Already in the group: just open it, don't add them twice
+            this.presenter.prepareSuccessView(new JoinGroupOutputData(group.getName(), group.getJoinCode(), true));
         }
-
-        // 5. Add them, save, and report success
-        group.addMember(email);
-        groupDataAccess.save(group);
-        presenter.prepareSuccessView(new JoinGroupOutputData(group.getName(), group.getJoinCode(), false));
+        else {
+            // 5. Add them, save, and report success
+            group.addMember(email);
+            this.groupDataAccess.save(group);
+            this.presenter.prepareSuccessView(new JoinGroupOutputData(group.getName(), group.getJoinCode(), false));
+        }
     }
 }
