@@ -80,4 +80,25 @@ class FrankfurterExchangeRateDataAccessObjectTest {
                 () -> new FrankfurterExchangeRateDataAccessObject(url).getRate("EUR", "CAD"));
         assertEquals("Couldn't get the exchange rate. Check your internet connection.", e.getMessage());
     }
+
+    @Test
+    void tooManyRequestsSaysTryLater() {
+        status = 429;
+        body = "{}";
+
+        ExchangeRateException e = assertThrows(ExchangeRateException.class,
+                () -> new FrankfurterExchangeRateDataAccessObject(url).getRate("EUR", "CAD"));
+        assertEquals("Too many exchange-rate requests. Please try again later.", e.getMessage());
+    }
+
+    @Test
+    void serverErrorSaysUnavailable() {
+        status = 503;
+        body = "{}";
+
+        ExchangeRateException e = assertThrows(ExchangeRateException.class,
+                () -> new FrankfurterExchangeRateDataAccessObject(url).getRate("EUR", "CAD"));
+        assertEquals("The exchange-rate service is temporarily unavailable. Please try again later.",
+                e.getMessage());
+    }
 }
