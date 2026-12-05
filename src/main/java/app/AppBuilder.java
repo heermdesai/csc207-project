@@ -111,12 +111,18 @@ import interface_adapter.settle_up.SettleUpPresenter;
 import interface_adapter.settle_up.SettleUpViewModel;
 import view.SettleUpView;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.CardLayout;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.WindowConstants;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 
+/**
+ * Builds the app: creates the storage (Supabase if supabase.properties exists, otherwise local files),
+ * the views, and each use case's presenter, interactor and controller, and connects them together.
+ */
 public class AppBuilder {
     private final JPanel cardPanel = new JPanel();
     private final CardLayout cardLayout = new CardLayout();

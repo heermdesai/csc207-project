@@ -70,6 +70,9 @@ public class SettleUpState {
         this.error = error;
     }
 
+    /**
+     * One suggested payment shown in the Settle up window: who pays whom, and how much.
+     */
     public static class PaymentRow {
         private final String fromEmail;
         private final String toEmail;

@@ -1,5 +1,8 @@
 package use_case.create_group;
 
+/**
+ * The result of creating a group: its name and the join code to share.
+ */
 public class CreateGroupOutputData {
     private final String groupName;
     private final String joinCode;

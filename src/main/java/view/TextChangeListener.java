@@ -3,6 +3,9 @@ package view;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
+/**
+ * Runs the same action whenever the text in a field changes (typed, deleted or replaced).
+ */
 class TextChangeListener implements DocumentListener {
 
     private final Runnable onChange;

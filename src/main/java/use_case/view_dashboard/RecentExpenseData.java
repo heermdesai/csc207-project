@@ -3,6 +3,9 @@ package use_case.view_dashboard;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * One recent expense to show on the dashboard (description, group, payer, amount and date).
+ */
 public class RecentExpenseData {
     private final String description;
     private final String groupName;

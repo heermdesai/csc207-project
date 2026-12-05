@@ -9,6 +9,9 @@ import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The dashboard list of the user's balance in each group.
+ */
 class BalanceSummaryPanel extends DashboardListPanel {
 
     BalanceSummaryPanel(ViewDashboardViewModel viewModel) {

@@ -2,6 +2,9 @@ package interface_adapter.logout;
 
 import use_case.logout.LogoutInputBoundary;
 
+/**
+ * The Controller for the Logout use case: passes the user's request to the interactor.
+ */
 public class LogoutController {
 
     private final LogoutInputBoundary logoutInteractor;

@@ -3,6 +3,9 @@ package use_case.view_dashboard;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The result of the View Dashboard use case: the user's balance per group and their recent expenses.
+ */
 public class ViewDashboardOutputData {
     private final List<GroupBalanceData> balances;
     private final List<RecentExpenseData> recentExpenses;

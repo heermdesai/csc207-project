@@ -1,5 +1,8 @@
 package use_case.settle_up;
 
+/**
+ * The Input Boundary for recording that a suggested payment was made.
+ */
 public interface RecordSettlementInputBoundary {
 
     /**

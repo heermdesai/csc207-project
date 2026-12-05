@@ -22,6 +22,11 @@ public final class PasswordHasher {
     private static final int ITERATIONS = 120_000;
     private static final int SALT_BYTES = 16;
     private static final int HASH_BITS = 256;
+    // A stored hash looks like pbkdf2$iterations$salt$hash: 4 parts
+    private static final int PARTS = 4;
+    private static final int ITERATIONS_PART = 1;
+    private static final int SALT_PART = 2;
+    private static final int HASH_PART = 3;
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private PasswordHasher() {
@@ -51,13 +56,13 @@ public final class PasswordHasher {
             return false;
         }
         final String[] parts = stored.split("\\$");
-        if (parts.length != 4 || !PREFIX.equals(parts[0])) {
+        if (parts.length != PARTS || !PREFIX.equals(parts[0])) {
             return false;
         }
         try {
-            final int iterations = Integer.parseInt(parts[1]);
-            final byte[] salt = Base64.getDecoder().decode(parts[2]);
-            final byte[] expected = Base64.getDecoder().decode(parts[3]);
+            final int iterations = Integer.parseInt(parts[ITERATIONS_PART]);
+            final byte[] salt = Base64.getDecoder().decode(parts[SALT_PART]);
+            final byte[] expected = Base64.getDecoder().decode(parts[HASH_PART]);
             // isEqual takes the same time whether the first byte or the last byte differs,
             // so timing can't leak how close a guess was
             return MessageDigest.isEqual(expected, pbkdf2(password, salt, iterations));

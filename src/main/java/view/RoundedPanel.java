@@ -7,6 +7,9 @@ import java.awt.Graphics2D;
 import java.awt.LayoutManager;
 import java.awt.RenderingHints;
 
+/**
+ * A panel with rounded corners and an optional border colour.
+ */
 class RoundedPanel extends JPanel {
 
     private final int arc;

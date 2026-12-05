@@ -39,6 +39,9 @@ public class ViewBalancesOutputData {
         return this.allSettledUp;
     }
 
+    /**
+     * One member's balance in the group (positive: they get money back, negative: they owe).
+     */
     public static class BalanceRow {
         private final String memberEmail;
         private final BigDecimal amount;

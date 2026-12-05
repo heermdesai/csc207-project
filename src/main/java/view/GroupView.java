@@ -31,12 +31,14 @@ import java.awt.Insets;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import interface_adapter.settle_up.SettleUpController;
 
+/**
+ * The screen for one group: members, balances, and the Add expense, Settle up and Delete group buttons.
+ */
 public class GroupView extends JPanel implements PropertyChangeListener {
 
     static final Color OWED = new Color(30, 120, 70);
@@ -106,11 +108,11 @@ public class GroupView extends JPanel implements PropertyChangeListener {
         deleteButton.addActionListener(evt -> confirmDeleteGroup());
         buttons.add(deleteButton);
         buttons.add(new CopyButton("Copy code", 120, 40, this::openJoinCode));
-        
+
         this.settleUpButton.setPreferredSize(new Dimension(130, 40));
         this.settleUpButton.setEnabled(false);
         this.settleUpButton.addActionListener(evt -> openSettleUp());
-        
+
         buttons.add(this.settleUpButton);
         buttons.add(this.addExpenseButton);
         final JPanel actions = new JPanel(new BorderLayout());

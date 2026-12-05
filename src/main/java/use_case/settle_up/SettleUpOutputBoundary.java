@@ -1,5 +1,8 @@
 package use_case.settle_up;
 
+/**
+ * The Output Boundary for the Settle Up use cases (suggesting and recording payments).
+ */
 public interface SettleUpOutputBoundary {
 
     /**

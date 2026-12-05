@@ -1,5 +1,8 @@
 package use_case.logout;
 
+/**
+ * The Output Boundary for the Logout use case.
+ */
 public interface LogoutOutputBoundary {
 
     /**

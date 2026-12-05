@@ -45,30 +45,42 @@ public class Settlement {
      * Returns the id.
      * @return the id
      */
-    public String getId() { return this.id; }
+    public String getId() {
+        return this.id;
+    }
     /**
      * Returns the group id.
      * @return the group id
      */
-    public String getGroupId() { return this.groupId; }
+    public String getGroupId() {
+        return this.groupId;
+    }
     /**
      * Returns the from email.
      * @return the from email
      */
-    public String getFromEmail() { return this.fromEmail; }
+    public String getFromEmail() {
+        return this.fromEmail;
+    }
     /**
      * Returns the to email.
      * @return the to email
      */
-    public String getToEmail() { return this.toEmail; }
+    public String getToEmail() {
+        return this.toEmail;
+    }
     /**
      * Returns the amount.
      * @return the amount
      */
-    public BigDecimal getAmount() { return this.amount; }
+    public BigDecimal getAmount() {
+        return this.amount;
+    }
     /**
      * Returns the date.
      * @return the date
      */
-    public LocalDate getDate() { return this.date; }
+    public LocalDate getDate() {
+        return this.date;
+    }
 }

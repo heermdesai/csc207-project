@@ -10,6 +10,9 @@ import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The dashboard list of the most recent expenses across the user's groups.
+ */
 class RecentExpensesPanel extends DashboardListPanel {
 
     RecentExpensesPanel(ViewDashboardViewModel viewModel) {

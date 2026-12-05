@@ -1,0 +1,3 @@
+# Store text files with Unix (LF) line endings in the repo, so Mac and Windows
+# teammates see the same lines and diffs only show real changes
+* text=auto

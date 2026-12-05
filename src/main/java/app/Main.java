@@ -1,8 +1,14 @@
 package app;
 
-import javax.swing.*;
+import javax.swing.JFrame;
 
+/**
+ * Starts the Splitter app: builds every view and use case with AppBuilder and shows the window.
+ */
 public class Main {
+    private static final int MIN_WIDTH = 1100;
+    private static final int MIN_HEIGHT = 720;
+
     /**
      * Starts the program.
      * @param args the command-line arguments (not used)
@@ -33,7 +39,7 @@ public class Main {
                 .addViewDashboardUseCase()
                 .build();
 
-        application.setMinimumSize(new java.awt.Dimension(1100, 720));
+        application.setMinimumSize(new java.awt.Dimension(MIN_WIDTH, MIN_HEIGHT));
         application.pack();
         application.setLocationRelativeTo(null);
         application.setVisible(true);

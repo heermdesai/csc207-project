@@ -15,6 +15,9 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.List;
 
+/**
+ * A list on the home dashboard that redraws itself whenever the dashboard view model changes.
+ */
 abstract class DashboardListPanel extends JPanel implements PropertyChangeListener {
 
     private final ViewDashboardViewModel viewModel;

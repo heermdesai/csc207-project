@@ -26,6 +26,8 @@ public class Expense {
     private final BigDecimal exchangeRate;
 
     /** An expense entered in the group's own currency (no conversion, rate 1). */
+    // An Expense is immutable, so every field has to be given when it is created
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public Expense(String id, String groupId, String description, String payerEmail,
                    List<String> participantEmails, BigDecimal amount, String currency,
                    LocalDate date, SplitStrategy splitStrategy) {
@@ -34,6 +36,8 @@ public class Expense {
     }
 
     /** An expense entered in another currency and converted to the group's currency. */
+    // An Expense is immutable, so every field has to be given when it is created
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public Expense(String id, String groupId, String description, String payerEmail,
                    List<String> participantEmails, BigDecimal amount, String currency,
                    LocalDate date, SplitStrategy splitStrategy,

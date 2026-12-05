@@ -7,6 +7,9 @@ import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.util.function.Supplier;
 
+/**
+ * A button that copies text (like a join code) to the clipboard and briefly shows "Copied!".
+ */
 class CopyButton extends SecondaryButton {
 
     private static final int RESET_DELAY_MS = 1500;

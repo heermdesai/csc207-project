@@ -8,6 +8,9 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.Arc2D;
 
+/**
+ * Draws the Splitter logo (two half circles).
+ */
 class LogoMark extends JComponent {
 
     private static final double GAP_RATIO = 0.16;

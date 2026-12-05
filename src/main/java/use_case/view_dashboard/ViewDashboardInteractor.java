@@ -12,6 +12,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The View Dashboard use case: works out the user's balance in each of their groups
+ * and finds their most recent expenses.
+ */
 public class ViewDashboardInteractor implements ViewDashboardInputBoundary {
     static final int RECENT_LIMIT = 5;
 

@@ -1,5 +1,8 @@
 package use_case.logout;
 
+/**
+ * What the Logout use case needs from storage: read and clear the logged-in user.
+ */
 public interface LogoutUserDataAccessInterface {
 
     /**

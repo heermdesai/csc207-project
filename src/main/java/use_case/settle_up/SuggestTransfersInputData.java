@@ -1,5 +1,8 @@
 package use_case.settle_up;
 
+/**
+ * The input for suggesting payments: which group to settle up.
+ */
 public class SuggestTransfersInputData {
 
     private final String groupId;
