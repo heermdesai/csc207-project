@@ -228,125 +228,191 @@ Supabase is a hosted Postgres database that gives every table a REST API. The ap
 ### UML Class Diagram
 ```mermaid
 classDiagram
-    class Money {
-        -BigDecimal amount
-        -Currency currency
-        +add(Money) Money
-        +subtract(Money) Money
-        +convert(BigDecimal, Currency) Money
-    }
-    class User {
-        -String email
-        -String password
-    }
-    class Group {
-        -String id
-        -String name
-        -String joinCode
-        -Currency baseCurrency
-        -List~User~ members
-        -List~Expense~ expenses
-        -List~Settlement~ settlements
-        +addMember(User)
-        +isMember(User) boolean
-        +addExpense(Expense)
-        +replaceExpense(Expense)
-        +removeExpense(String)
-        +addSettlement(Settlement)
-    }
-    class Expense {
-        -String id
-        -String description
-        -User payer
-        -List~User~ participants
-        -Money original
-        -BigDecimal exchangeRate
-        -Money amount
-        -LocalDate date
-        +getShares() Map
-    }
-    class Settlement {
-        -String id
-        -User from
-        -User to
-        -Money amount
-        -LocalDate date
-    }
-    class SplitStrategy {
-        <<interface>>
-        +split(Money, List~User~) Map
-    }
-    class EqualSplitStrategy
-    class BalanceCalculator {
-        +calculate(Group) Map
-    }
+direction TB
 
-Group "1" o-- "*" User : members
-Group "1" *-- "*" Expense
-Group "1" *-- "*" Settlement
-Expense --> User : payer, participants
-Expense --> Money
-Expense --> SplitStrategy
-Settlement --> Money
-SplitStrategy <|.. EqualSplitStrategy
-BalanceCalculator ..> Group
-```
+namespace View {
+  class AddExpenseView
+  class SettleUpView
+  class ViewManager
+}
+namespace InterfaceAdapter {
+  class ViewModel~T~ {
+    -PropertyChangeSupport support
+    -T state
+    +firePropertyChanged()
+    +addPropertyChangeListener()
+  }
+  class ViewManagerModel
+  class AddExpenseController
+  class AddExpensePresenter
+  class AddExpenseViewModel
+  class AddExpenseState
+  class EditExpenseController
+  class EditExpensePresenter
+  class SettleUpController
+  class SettleUpPresenter
+  class SettleUpViewModel
+  class ViewBalancesController
+  class ViewBalancesPresenter
+  class ViewBalancesViewModel
+}
+namespace UseCase {
+  class AddExpenseInputBoundary { <<interface>> }
+  class AddExpenseOutputBoundary { <<interface>> }
+  class AddExpenseInteractor
+  class AddExpenseDataAccessInterface { <<interface>> }
+  class AddExpenseInputData
+  class AddExpenseOutputData
+  class EditExpenseInputBoundary { <<interface>> }
+  class EditExpenseOutputBoundary { <<interface>> }
+  class EditExpenseInteractor
+  class EditExpenseDataAccessInterface { <<interface>> }
+  class SuggestTransfersInputBoundary { <<interface>> }
+  class RecordSettlementInputBoundary { <<interface>> }
+  class SettleUpOutputBoundary { <<interface>> }
+  class SuggestTransfersInteractor
+  class RecordSettlementInteractor
+  class SettleUpDataAccessInterface { <<interface>> }
+  class ViewBalancesInputBoundary { <<interface>> }
+  class ViewBalancesOutputBoundary { <<interface>> }
+  class ViewBalancesInteractor
+  class ViewBalancesDataAccessInterface { <<interface>> }
+  class GroupFinancialDataAccessInterface { <<interface>> }
+  class ExpenseInputChecker
+  class ExchangeRateDataAccessInterface { <<interface>> }
+}
+namespace Entity {
+  class Expense {
+    -String id
+    -String groupId
+    -BigDecimal amount
+    -BigDecimal originalAmount
+    -String originalCurrency
+    -BigDecimal exchangeRate
+    +getShares() Map
+  }
+  class SplitStrategy { <<interface>>
+    +split(total, emails) Map
+  }
+  class EqualSplitStrategy
+  class Group
+  class User
+  class UserFactory
+  class Settlement
+  class SuggestedTransfer
+  class BalanceCalculator
+  class TransferSuggester
+}
+namespace DataAccess {
+  class ExpenseDataAccess { <<interface>> }
+  class GroupDataAccess { <<interface>> }
+  class UserDataAccess { <<interface>> }
+  class FileExpenseDataAccessObject
+  class SupabaseExpenseDataAccessObject
+  class FileGroupDataAccessObject
+  class SupabaseGroupDataAccessObject
+  class FileUserDataAccessObject
+  class SupabaseUserDataAccessObject
+  class FrankfurterExchangeRateDataAccessObject
+  class SupabaseClient
+}
+class AppBuilder
 
-## Sequence Diagrams
+%% Views listen to their ViewModels (Observer); the ViewModel never imports the view
+AddExpenseView ..|> PropertyChangeListener
+AddExpenseView --> AddExpenseController : calls
+AddExpenseView --> AddExpenseViewModel : listens, reads state
+SettleUpView ..|> PropertyChangeListener
+SettleUpView --> SettleUpController : calls
+SettleUpView --> SettleUpViewModel : listens, reads state
+AddExpenseViewModel --|> ViewModel
+SettleUpViewModel --|> ViewModel
+ViewBalancesViewModel --|> ViewModel
+ViewManagerModel --|> ViewModel
+AddExpenseViewModel o-- AddExpenseState
+ViewManager --> ViewManagerModel : listens
 
-### Add Expense (including a foreign currency):
-```mermaid
-sequenceDiagram
-    actor User
-    participant View as AddExpenseView
-    participant Ctrl as AddExpenseController
-    participant UC as AddExpenseInteractor
-    participant Check as ExpenseInputChecker
-    participant DAO as AddExpenseDataAccessInterface<br/>(SupabaseExpenseDataAccessObject)
-    participant FX as ExchangeRateDataAccessInterface<br/>(FrankfurterExchangeRateDataAccessObject)
-    participant Exp as Expense
-    participant Split as SplitStrategy<br/>(EqualSplitStrategy)
-    participant Pres as AddExpensePresenter
-    participant VM as AddExpenseViewModel
+%% Add Expense
+AddExpenseController --> AddExpenseInputBoundary
+AddExpenseController ..> AddExpenseInputData : creates
+AddExpenseInteractor ..|> AddExpenseInputBoundary
+AddExpenseInteractor --> AddExpenseOutputBoundary
+AddExpenseInteractor --> AddExpenseDataAccessInterface
+AddExpenseInteractor --> SplitStrategy
+AddExpenseInteractor --> ExchangeRateDataAccessInterface
+AddExpenseInteractor ..> ExpenseInputChecker
+AddExpenseInteractor ..> Expense : creates
+AddExpenseInteractor ..> Group : reads
+AddExpenseInteractor ..> AddExpenseOutputData : creates
+AddExpensePresenter ..|> AddExpenseOutputBoundary
+AddExpensePresenter --> AddExpenseViewModel
 
-    User->>View: fill in description, amount, currency, payer, people involved
-    User->>View: click "Add expense"
-    View->>Ctrl: execute(groupId, description, amount, currency, payerEmail, participantEmails)
-    Ctrl->>UC: execute(AddExpenseInputData)
-    UC->>DAO: getGroup(groupId)
-    DAO-->>UC: Group
+%% Edit Expense
+EditExpenseController --> EditExpenseInputBoundary
+EditExpenseInteractor ..|> EditExpenseInputBoundary
+EditExpenseInteractor --> EditExpenseOutputBoundary
+EditExpenseInteractor --> EditExpenseDataAccessInterface
+EditExpenseInteractor --> SplitStrategy
+EditExpenseInteractor --> ExchangeRateDataAccessInterface
+EditExpensePresenter ..|> EditExpenseOutputBoundary
 
-    alt group not found
-        UC->>Pres: prepareFailView("Group not found.")
-    else group found
-        UC->>Check: check(group, description, amount, payer, participants)
-        Check-->>UC: error message or null
-        alt input is invalid (empty, not a number, not a member)
-            UC->>Pres: prepareFailView(error)
-        else input is valid
-            opt currency differs from the group's base currency
-                UC->>FX: getRate(originalCurrency, baseCurrency)
-                FX-->>UC: rate (or ExchangeRateException)
-            end
-            UC->>UC: amount = originalAmount x rate, rounded to cents
-            alt rate failed or amount rounds to 0
-                UC->>Pres: prepareFailView(error)
-            else success
-                UC->>Exp: new Expense(..., amount, baseCurrency, splitStrategy, originalAmount, originalCurrency, rate)
-                UC->>DAO: saveExpense(expense)
-                UC->>Exp: getShares()
-                Exp->>Split: split(amount, participantEmails)
-                Split-->>Exp: each person's share
-                Exp-->>UC: shares
-                UC->>Pres: prepareSuccessView(AddExpenseOutputData)
-            end
-        end
-    end
+%% Settle Up (two use cases share one output boundary and presenter)
+SettleUpController --> SuggestTransfersInputBoundary
+SettleUpController --> RecordSettlementInputBoundary
+SuggestTransfersInteractor ..|> SuggestTransfersInputBoundary
+RecordSettlementInteractor ..|> RecordSettlementInputBoundary
+SuggestTransfersInteractor --> SettleUpOutputBoundary
+RecordSettlementInteractor --> SettleUpOutputBoundary
+SuggestTransfersInteractor --> SettleUpDataAccessInterface
+RecordSettlementInteractor --> SettleUpDataAccessInterface
+SuggestTransfersInteractor ..> BalanceCalculator
+SuggestTransfersInteractor ..> TransferSuggester
+RecordSettlementInteractor ..> Settlement : creates
+RecordSettlementInteractor ..> TransferSuggester : checks payment against suggestions
+SettleUpPresenter ..|> SettleUpOutputBoundary
+SettleUpPresenter --> SettleUpViewModel
 
-    Pres->>VM: update state (new expense row, or error message)
-    Pres->>VM: firePropertyChanged()
-    VM-->>View: propertyChange(event)
-    View-->>User: expense list redraws, or the error is shown
+%% View Balances
+ViewBalancesController --> ViewBalancesInputBoundary
+ViewBalancesInteractor ..|> ViewBalancesInputBoundary
+ViewBalancesInteractor --> ViewBalancesOutputBoundary
+ViewBalancesInteractor --> ViewBalancesDataAccessInterface
+ViewBalancesPresenter ..|> ViewBalancesOutputBoundary
+ViewBalancesPresenter --> ViewBalancesViewModel
+
+%% Shared financial-data access
+SettleUpDataAccessInterface --|> GroupFinancialDataAccessInterface
+ViewBalancesDataAccessInterface --|> GroupFinancialDataAccessInterface
+BalanceCalculator ..> Expense
+BalanceCalculator ..> Settlement
+TransferSuggester ..> SuggestedTransfer
+
+%% Strategy
+Expense o-- SplitStrategy
+EqualSplitStrategy ..|> SplitStrategy
+
+%% Entities
+UserFactory ..> User : creates
+
+%% Data access (dependency inversion: arrows point inward)
+ExpenseDataAccess --|> AddExpenseDataAccessInterface
+ExpenseDataAccess --|> EditExpenseDataAccessInterface
+ExpenseDataAccess --|> SettleUpDataAccessInterface
+ExpenseDataAccess --|> ViewBalancesDataAccessInterface
+FileExpenseDataAccessObject ..|> ExpenseDataAccess
+SupabaseExpenseDataAccessObject ..|> ExpenseDataAccess
+FileGroupDataAccessObject ..|> GroupDataAccess
+SupabaseGroupDataAccessObject ..|> GroupDataAccess
+FileUserDataAccessObject ..|> UserDataAccess
+SupabaseUserDataAccessObject ..|> UserDataAccess
+FrankfurterExchangeRateDataAccessObject ..|> ExchangeRateDataAccessInterface
+SupabaseExpenseDataAccessObject --> SupabaseClient
+SupabaseGroupDataAccessObject --> SupabaseClient
+SupabaseUserDataAccessObject --> SupabaseClient
+
+%% Wiring
+AppBuilder ..> AddExpenseInteractor : constructs + injects
+AppBuilder ..> EqualSplitStrategy : injects
 ```
 
 ### Settle Up:
