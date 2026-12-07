@@ -294,37 +294,59 @@ BalanceCalculator ..> Group
 
 ## Sequence Diagrams
 
-### Add Expense in foreign currency:
-```mermaid 
-
+### Add Expense (including a foreign currency):
+```mermaid
 sequenceDiagram
     actor User
     participant View as AddExpenseView
     participant Ctrl as AddExpenseController
     participant UC as AddExpenseInteractor
-    participant DAO as AddExpenseDataAccessInterface
-    participant Conv as CurrencyConversionService
-    participant FX as ExchangeRateGateway (Frankfurter)
+    participant Check as ExpenseInputChecker
+    participant DAO as AddExpenseDataAccessInterface<br/>(SupabaseExpenseDataAccessObject)
+    participant FX as ExchangeRateDataAccessInterface<br/>(FrankfurterExchangeRateDataAccessObject)
+    participant Exp as Expense
+    participant Split as SplitStrategy<br/>(EqualSplitStrategy)
     participant Pres as AddExpensePresenter
+    participant VM as AddExpenseViewModel
 
-    User->>View: enter amount, currency, payer, participants
-    View->>Ctrl: submit
-    Ctrl->>UC: execute(inputData)
+    User->>View: fill in description, amount, currency, payer, people involved
+    User->>View: click "Add expense"
+    View->>Ctrl: execute(groupId, description, amount, currency, payerEmail, participantEmails)
+    Ctrl->>UC: execute(AddExpenseInputData)
     UC->>DAO: getGroup(groupId)
     DAO-->>UC: Group
-    UC->>UC: check input (empty, not a number)
-    alt currency differs from base currency
-        UC->>Conv: convert(money, baseCurrency, date)
-        Conv->>FX: getRate(from, to, date)
-        FX-->>Conv: rate
-        Conv-->>UC: rate and converted Money
-    end
-    UC->>UC: create Expense (entity checks amount and participants)
-    UC->>UC: group.addExpense (entity checks membership)
-    UC->>DAO: save(group)
-    UC->>Pres: prepareSuccessView(outputData)
-    Pres-->>View: update view model, refresh expense list
 
+    alt group not found
+        UC->>Pres: prepareFailView("Group not found.")
+    else group found
+        UC->>Check: check(group, description, amount, payer, participants)
+        Check-->>UC: error message or null
+        alt input is invalid (empty, not a number, not a member)
+            UC->>Pres: prepareFailView(error)
+        else input is valid
+            opt currency differs from the group's base currency
+                UC->>FX: getRate(originalCurrency, baseCurrency)
+                FX-->>UC: rate (or ExchangeRateException)
+            end
+            UC->>UC: amount = originalAmount x rate, rounded to cents
+            alt rate failed or amount rounds to 0
+                UC->>Pres: prepareFailView(error)
+            else success
+                UC->>Exp: new Expense(..., amount, baseCurrency, splitStrategy, originalAmount, originalCurrency, rate)
+                UC->>DAO: saveExpense(expense)
+                UC->>Exp: getShares()
+                Exp->>Split: split(amount, participantEmails)
+                Split-->>Exp: each person's share
+                Exp-->>UC: shares
+                UC->>Pres: prepareSuccessView(AddExpenseOutputData)
+            end
+        end
+    end
+
+    Pres->>VM: update state (new expense row, or error message)
+    Pres->>VM: firePropertyChanged()
+    VM-->>View: propertyChange(event)
+    View-->>User: expense list redraws, or the error is shown
 ```
 
 ### Settle Up:
