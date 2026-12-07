@@ -1,4 +1,4 @@
-# Splitter (??? we NEED a better name)
+# Splitter
 ## Team Information
 ### Team Members
 - Anahita Pathak
@@ -11,7 +11,7 @@
 Personal finance: shared expense tracking and splitting.
 
 ### Description
-Splitter is a Java Swing desktop app that helps groups of people (roommates, friends on a trip, club members) keep track of shared expenses and work out who owes whom. Users create a group, log expenses as they happen, and the app splits each cost among the members involved. It keeps a running balance for every member and suggests the fewest payments needed to settle all debts. As an implemented extension, expenses can be entered in different currencies and converted using the Frankfurter exchange-rate API, and group data is saved so it's still there the next time the app is opened.
+Splitter is a Java Swing desktop app that helps groups of people (roommates, friends on a trip, club members) keep track of shared expenses and work out who owes whom. Users create a group, log expenses as they happen, and the app splits each cost among the members involved. It keeps a running balance for every member and suggests the fewest payments needed to settle all debts. As an implemented extension, expenses can be entered in different currencies and converted using the Frankfurter exchange-rate API. Accounts, groups, expenses and settlements are stored online in a shared Supabase database, so every member sees the same data from their own computer, and the app falls back to local files when no database is configured.
 
 ---
 ## User Stories
@@ -30,22 +30,25 @@ As a group member, I want to see a summary of who owes whom, and get a suggestio
 ### Use Case 1: Sign Up (MVP)
 #### Main Success Scenario:
 + User opens the app and chooses "Sign Up".
-+ User enters a username, a password, and confirms the password.
-+ System validates the input, checks the username is not already taken, and saves the new account.
++ User enters their name, email, a password, and confirms the password.
++ System validates the input, checks that no account already uses that email, hashes the password, and saves the new account.
 + System logs the user in and shows their home screen.
 
 #### Alternate Scenarios:
-+ A field is empty or the passwords don't match: show an error, nothing saved.
-+ Username is already taken: show an error, nothing saved.
++ A field is empty: show "Please fill in every field.", nothing saved.
++ Name is longer than 40 characters or has invalid characters: show an error, nothing saved.
++ Email is not a valid address: show an error, nothing saved.
++ Password is shorter than 8 characters or the passwords don't match: show an error, nothing saved.
++ An account with this email already exists: show an error, nothing saved.
 
 ### Use Case 2: Log In (MVP)
 #### Main Success Scenario:
-+ User enters their username and password and chooses "Log In".
-+ System checks the credentials against saved accounts.
++ User enters their email and password and chooses "Log In".
++ System checks the password against the saved hash for that email.
 + System loads the user's groups and shows their home screen.
 
 #### Alternate Scenarios:
-+ Username doesn't exist or password is wrong: show "Incorrect username or password".
++ No account has that email or the password is wrong: show "Incorrect email or password".
 + A field is empty: show an error.
 
 ### Use Case 3: Log Out
@@ -81,6 +84,17 @@ As a group member, I want to see a summary of who owes whom, and get a suggestio
 
 #### Alternate Scenarios:
 + User is the only member: show the list with just them and remind them to share the join code.
+
+### Use Case 4: Delete Group
+#### Main Success Scenario:
++ The group's creator opens the group and chooses "Delete group".
++ System asks for confirmation.
++ System deletes the group along with all of its expenses and settlements, and returns to the home screen.
+
+#### Alternate Scenarios:
++ User is not the group's creator: show "Only the person who created the group can delete it", nothing deleted.
++ Group no longer exists: show an error.
++ User cancels at the confirmation step and nothing changes.
 
 ### Story 3
 ### Use Case 1: Add Expense (MVP)
@@ -156,52 +170,58 @@ As a group member, I want to see a summary of who owes whom, and get a suggestio
 | Heer Desai | View Balances, Settle Up |
 ---
 ## Entities
-### Entity 1: Money (value object)
+Members are identified by their email address throughout the app, and money amounts are stored as `BigDecimal` rounded to 2 decimal places.
 
-An immutable amount of money in one currency.
-+ amount and currency 
-+ Rounds to the currency's minor unit (2 decimals for CAD)
-+ add, subtract, and convert(rate, targetCurrency)
-+ Rejects mixing currencies in add and subtract
-
-### Entity 2: User
+### Entity 1: User
 
 A person with an account.
-+ username (unique)
-+ password
++ name, email (unique), password (stored only as a salted PBKDF2 hash, never in plain text)
++ checkPassword(typedPassword)
++ Created by `UserFactory`, which hashes the password for new users and restores saved users from their stored hash
 
-### Entity 3: Group
+### Entity 2: Group
 
-An aggregate that holds the members, expenses, and settlements of one group.
-+ id, name, joinCode (unique), baseCurrency 
-+ members, expenses, settlements 
-+ No duplicate members, and an expense's payer and participants must all be members 
-+ Methods: addMember, isMember, addExpense, replaceExpense, removeExpense, addSettlement 
+A group of people sharing expenses.
++ id, name, joinCode (unique, 6 characters), baseCurrency (CAD by default)
++ creatorEmail, memberEmails
++ addMember(email) and isMember(email); a member is never added twice
 
-### Entity 4: Expense
+### Entity 3: Expense
 
-One shared cost that is immutable.
-+ id, description, payer, participants, date
-+ originalCurrency 
-+ exchangeRate (1 if no conversion)
-+ amount
-+ Positive amount, at least one participant
+One shared cost. Immutable once created.
++ id, groupId, description, payerEmail, participantEmails, date
++ amount and currency (in the group's base currency)
++ originalAmount, originalCurrency, exchangeRate (1 if no conversion was needed)
++ A `SplitStrategy` (currently `EqualSplitStrategy`) decides each participant's share
++ Description can't be empty, amount must be positive, and there must be at least one participant
 + getShares() returns what each participant owes
 
-### Entity 5: Settlement
+### Entity 4: Settlement
 
 A recorded payment from one member to another.
-+ id, from, to, amount, date
-+ Positive amount, and from must differ from to
++ id, groupId, fromEmail, toEmail, amount, date
++ Amount must be positive, and a member can't pay themselves
+
+### Supporting classes
++ `BalanceCalculator`: works out each member's net balance from a group's expenses and settlements
++ `TransferSuggester`: turns those balances into the fewest payments that clear all debts, as a list of `SuggestedTransfer` (from, to, amount)
++ `PasswordHasher`: hashes and checks passwords
 
 ---
 ## API Usage
-**API Name: Frankfurter**
+### API 1: Frankfurter
 
-**Documentation: frankfuter.dev** [https://frankfurter.dev/]
+**Documentation:** [https://frankfurter.dev/](https://frankfurter.dev/)
 
 **How it is used in the program:**
-Frankfurter is a free exchange-rate API that needs no API key. It is used by the Add Expense in a Foreign Currency use case, and again when an edited expense changes its amount, currency, or date.
+Frankfurter is a free exchange-rate API that needs no API key. It is used by the Add Expense in a Foreign Currency use case, and again when an edited expense changes its amount, currency, or date. If the API can't be reached, the user sees a clear error and the expense is not saved.
+
+### API 2: Supabase
+
+**Documentation:** [https://supabase.com/docs](https://supabase.com/docs)
+
+**How it is used in the program:**
+Supabase is a hosted Postgres database that gives every table a REST API. The app stores users, groups, expenses, and settlements there, so all group members see the same data from their own computers. The table definitions are in `supabase/schema.sql`, and `SupabaseClient` handles the HTTP requests used by the Supabase data access objects.
 
 ---
 ## Design Diagrams
@@ -353,14 +373,19 @@ sequenceDiagram
 
 ---
 ## How to Run
-[Instructions for running the program.]
-1. Clone the repository.
-2. Build the project and run tests.
-3. Run the app by launching the Main class (app.Main) from your IDE, or from the command line.
+### Requirements
++ Java 11 or newer
++ Maven (built into IntelliJ IDEA)
+
+### Steps
+1. Clone the repository and open it in IntelliJ IDEA as a Maven project.
+2. Run `mvn test` (or the Maven `test` task in IntelliJ) to build the project and run the tests.
+3. Run `app.Main` from your IDE.
 4. Sign up for an account, create a group, and share its join code. To try joining, log out, sign up as a second user, and enter the code.
 
-Data is saved to local JSON files in the data/folder, which is created on first run. Delete this folder to reset the app.
+### Where data is stored
++ If `supabase.properties` (with a `url` and a `key` line) is in the project folder, the app uses the shared Supabase database. This file is included in the repository, so the app is online by default.
++ If the file is missing, the app stores data locally in `users.csv`, `groups.json`, and `expenses.json` in the project folder. Delete these files to reset the local data.
 
----
-## Notes
-[Any additional project information.]
+### Code style
+The project uses Checkstyle with the team's configuration in `checkstyle.xml`. Run `mvn checkstyle:check` to check the code.
